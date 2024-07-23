@@ -41,14 +41,15 @@
 
                         {{-- <b>{!!$product->price_numeric ?? ''!!}</b> --}}
 
-                        <b> {{ showPriceWithCurrency($product->price_numeric ?? 0) }} </b>
+                        <b> {{ session()->get('currencySymbol').' '.($product->price_numeric ?? 0) }} </b>
 
                         <!-- <p><i class="fa fa-clock-o"></i> 30-40 min</p>  -->
                         @php
                         $comp = @$product->compare_price_numeric??0;
                         @endphp
                         @if(@$comp && $comp>0)
-                            {!!showPriceWithCurrency($product->compare_price_numeric,'1') !!}
+                           
+                            <del class="ml-2 compare_at_price" >{{  session()->get('currencySymbol').' '.($product->compare_price_numeric ?? 0) }} </del>
                         @endif
                     </div>
                     @endif

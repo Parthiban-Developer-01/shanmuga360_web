@@ -9,6 +9,15 @@
 $getAdditionalPreference = getAdditionalPreference(['is_phone_signup']);
 $signUpImage = $preferences->signup_image ?? null;
 @endphp
+@if(Session::get('config_theme') == 'dark')
+    <style>
+        .divider_line span {background: #000000 !important;}
+    </style>
+@else
+    <style>
+        .divider_line span {background: #fff !important;}
+    </style>
+@endif
 <section class="wrapper-main py-lg-5 py-3 d-flex align-items-center main-login-page">
     <div class="container">
         <div class="row align-items-center h-100" id="login-section">
@@ -383,27 +392,31 @@ $signUpImage = $preferences->signup_image ?? null;
                         }
                     }
                 }, error: function (error) {
-                    console.log(error); // added for testing geting html in response
-                    var response = error.responseJSON;
-                    // let error_messages = response.message;
-                    if((response.data != null) && (response.data.user_exists != undefined) && (response.data.user_exists == false)){
-                        Swal.fire({
-                            title: "{{__('User Not Found')}}",
-                            text: response.message,
-                            icon: 'info',
-                            iconColor: '{{getClientPreferenceDetail()->web_color}}',
-                            showCancelButton: true,
-                            confirmButtonText: 'Signup',
-                            confirmButtonColor: '{{getClientPreferenceDetail()->web_color}}'
-                        }).then((result) => {
-                            if(result.value)
-                            {
-                                window.location.href = "{{ route('customer.register') }}";
-                            }
-                        });
-                    }
-                    else{
-                        $("#error-msg").html(response.message);
+                    if (error.hasOwnProperty('responseJSON') && error.status === 404) {
+                        var response = error.responseJSON;
+                        // let error_messages = response.message;
+                        if((response.data != null) && (response.data.user_exists != undefined) && (response.data.user_exists == false)){
+                            Swal.fire({
+                                title: "{{__('User Not Found')}}",
+                                text: response.message,
+                                icon: 'info',
+                                iconColor: '{{getClientPreferenceDetail()->web_color}}',
+                                showCancelButton: true,
+                                confirmButtonText: 'Signup',
+                                confirmButtonColor: '{{getClientPreferenceDetail()->web_color}}'
+                            }).then((result) => {
+                                if(result.value)
+                                {
+                                    window.location.href = "{{ route('customer.register') }}";
+                                }
+                            });
+                        }
+                        else{
+                            $("#error-msg").html(response.message);
+                            $("#error-msg").show();
+                        }
+                    } else {
+                        $("#error-msg").html('Something went wrong');
                         $("#error-msg").show();
                     }
                 }

@@ -3,10 +3,10 @@
 @endsection
 @section('content')
 
-
     @php
         $sms_crendential = json_decode($preference->sms_credentials);
     @endphp
+
 
     <div class="container-fluid custom-toggle al">
         @if ($client_preference_detail->business_type != 'taxi')
@@ -1176,7 +1176,7 @@
         </div>
         <div class="col-lg-6 mb-3">
             <!-- Firebase Notification Configuration start -->
-            <form method="POST" action="{{ route('configure.update', Auth::user()->code) }}" class="h-100">
+            <form method="POST" action="{{ route('configure.update', Auth::user()->code) }}" class="h-100" enctype="multipart/form-data">
                 @csrf
                 <div class="card-box h-100 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-2">
@@ -1185,15 +1185,13 @@
                         <button class="btn btn-info d-block" type="submit"> {{ __('Save') }} </button>
                     </div>
                     <p class="sub-header">{{ __('View and update your Firebase Keys') }}</p>
-
                     <div class="row">
                         <div class="col-md-6">
-                             <select class="form-control col-6" name="fire_base_type">
-                            <option value="FB" >Fire Base</option>
-                            <option value="AF" {{((getAdditionalPreference(['fire_base_type'])['fire_base_type'] == "AF" )? 'selected' : '')}}>App Flyer</option>
+                             <select class="form-control col-6"  name="fire_base_type" >
+                            <option  value="FB" {{((getAdditionalPreference(['fire_base_type'])['fire_base_type'] == "FB" )? 'selected' : '')}}>Fire Base</option>
+                            <option  value="AF" {{((getAdditionalPreference(['fire_base_type'])['fire_base_type'] == "AF" )? 'selected' : '')}}>App Flyer</option>
                             </select>
                         </div>
-
                         <div class="col-md-6">
                             <div class="form-group mb-2">
                                 <label for="fcm_server_key">{{ __('Server Key') }}</label>
@@ -1256,6 +1254,44 @@
                                 @if ($errors->has('fcm_project_id'))
                                     <span class="text-danger" role="alert">
                                         <strong>{{ $errors->first('fcm_project_id') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-2">
+                                <label for="fcm_vendor_project_id">{{ __('Vendor Project ID') }}</label>
+                                <input type="text" name="fcm_vendor_project_id" id="fcm_vendor_project_id" placeholder=""
+                                    class="form-control"
+                                    value="{{ old('fcm_vendor_project_id', $getAdditionalPreference['fcm_vendor_project_id']?? '') }}" required>
+                                @if ($errors->has('fcm_vendor_project_id'))
+                                    <span class="text-danger" role="alert">
+                                        <strong>{{ $errors->first('fcm_vendor_project_id') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-2">
+                                <label for="firebase_account_json_file">{{ __('Firebase Service Account Json File') }}</label>
+                                <input type="file" accept="json"  name="firebase_account_json_file" data-plugins="dropify"/>
+
+                                @if ($errors->has('firebase_account_json_file'))
+                                    <span class="text-danger" role="alert">
+                                        <strong>{{ $errors->first('firebase_account_json_file') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-2">
+                                <label for="firebase_vendor_account_json_file">{{ __('Firebase Service Vendor Account Json File') }}</label>
+                                <input type="file" accept="json"  name="firebase_vendor_account_json_file" data-plugins="dropify"/>
+
+                                @if ($errors->has('firebase_vendor_account_json_file'))
+                                    <span class="text-danger" role="alert">
+                                        <strong>{{ $errors->first('firebase_vendor_account_json_file') }}</strong>
                                     </span>
                                 @endif
                             </div>
@@ -1433,7 +1469,7 @@
                                     </span>
                                 @endif
                             </div>
-                        </div>
+                        </div>FB
                     </div>
                 </form>
             </div><!-- Twitter card end -->
@@ -3801,7 +3837,6 @@
             var id = $("#sms_provider").find(':selected').attr('data-id');
             $('.sms_fields').css('display', 'none');
             $('#' + id).css('display', 'flex');
-            console.log(id);
         }
 
         var square_enable_status_switch = $('#gofrugal_enable_status_switch');

@@ -542,7 +542,7 @@
                                 <div class="form-row">
                                     <div class="col-12 checkbox-input" id="check_conditionsCheckbox">
                                         <input type="checkbox" id="check_conditions" name="check_conditions" value="1">
-                                        <label for="check_conditions" class="font-weight-bold" style="font-size: 1.25rem !important;">{{__('I accept the')}} <a href="{{url('page/terms-conditions')}}" target="_blank">{{__('Terms And Conditions')}}</a> {{__('and have read the')}} <a href="{{url('page/privacy-policy')}}" target="_blank"> {{__('Privacy Policy.')}}</a></label>
+                                        <label for="check_conditions" class="font-weight-bold">{{__('I accept the')}} <a href="{{url('page/terms-conditions')}}" target="_blank" class="text-primary">{{__('Terms And Conditions')}}</a> {{__('and have read the')}} <a href="{{url('page/privacy-policy')}}" target="_blank" class="text-primary"> {{__('Privacy Policy.')}}</a></label>
                                         <span class="invalid-feedback" id="check_conditions_error"><strong></strong></span>
                                     </div>
                                 </div>
@@ -563,13 +563,13 @@
                 <div class="card faq-card">
                     <div class="card-header faq-header" id="heading_{{$key}}">
                       <h2 class="mb-0">
-                        <button class="btn btn-link btn-block text-left collase1" type="button" data-toggle="collapse" data-target="#collapse_{{$key}}" aria-expanded="false" aria-controls="collapseOne">
+                        <button class="btn btn-link btn-block text-left collase1" type="button" data-toggle="collapse" data-target="#collapse_{{$key}}" aria-expanded="false" aria-controls="collapseOne" style="color: black !important">
                             {{$value->question}}
                         </button>
                       </h2>
                     </div>
 
-                    <div id="collapse_{{$key}}" class="collapse faq-collapse" aria-labelledby="heading_{{$key}}" data-parent="#accordionExample_{{$key}}">
+                    <div id="collapse_{{$key}}" class="collapse faq-collapse" aria-labelledby="heading_{{$key}}" data-parent="#accordionExample_{{$key}}" style="color: black !important">
                       <div class="card-body open">
                         {{$value->answer}}
                       </div>
