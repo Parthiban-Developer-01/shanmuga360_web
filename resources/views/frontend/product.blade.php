@@ -420,7 +420,7 @@ $category_name =  ($category->translation->first()) ? $category->translation->fi
                                                     <a href="#" id="readMoreLink" class="read-more-button btn btn-solid">Read More</a>
                                                   </span>
                                                 @endif
-                                            </p>                                         
+                                            </p>
                                         </div>
                                     @endif
                                     @if($getAdditionalPreference['product_measurment'] == 1)
@@ -439,7 +439,7 @@ $category_name =  ($category->translation->first()) ? $category->translation->fi
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        
+
                                                         @if($product->has_variant)
                                                             @foreach($variants as $varnt)
                                                                 @php
@@ -453,7 +453,7 @@ $category_name =  ($category->translation->first()) ? $category->translation->fi
                                                                         </td>
                                                                         @foreach($measurements as $data)
                                                                             <td>
-                                                                                <span>{{$productMeasurementData[$data->id][$varnt->id] ?? '' }}</span>
+                                                                                <span>{{@$productMeasurementData[$data->id][$varnt->id] ?? '' }}</span>
                                                                             </td>
                                                                         @endforeach
                                                                     </tr>
@@ -462,7 +462,7 @@ $category_name =  ($category->translation->first()) ? $category->translation->fi
                                                             <tr class="measurement-row">
                                                                 @foreach($measurements as $data)
                                                                 <td>
-                                                                    <span>{{ $productMeasurementData[$data->id][null] .'(cm)' ? : '' }}</span>
+                                                                    <span>{{ @$productMeasurementData[$data->id][null] .'(cm)' ? : '' }}</span>
                                                                 </td>
                                                                 @endforeach
                                                             </tr>

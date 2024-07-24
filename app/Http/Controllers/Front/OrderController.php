@@ -46,6 +46,7 @@ use App\Models\OrderProductPrescription;
 use App\Models\SubscriptionInvoicesUser;
 use App\Models\UserRegistrationDocuments;
 use App\Models\DriverRegistrationDocument;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Session as FacadesSession;
 
 use App\Models\{
@@ -1791,7 +1792,7 @@ class OrderController extends FrontController
 
     public function placeOrder(Request $request, $domain = '')
     {
-
+        
         $primaryCurrency = ClientCurrency::where('is_primary', '=', 1)->first();
         if ($request->payment_option_id == '52') {
             if ($primaryCurrency->currency->iso_code != 'QAR') {
@@ -1817,9 +1818,6 @@ class OrderController extends FrontController
             return $this->errorResponse($response->message, $response->code ?? 400);
         }
     }
-
-
-
     public function orderSave($request, $paymentStatus)
     {
         try {
@@ -2034,6 +2032,7 @@ class OrderController extends FrontController
             /* Save initial details of order */
             $order->payable_amount = $request->total_amount;
             $order->total_amount = $request->total_amount;
+            $order->attachment_path=$request->path_from_cart;
 
             $order->save();
 

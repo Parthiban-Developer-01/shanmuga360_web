@@ -1,4 +1,3 @@
-
 <style>
     .alInfoIocn .tooltiptext {
         visibility: hidden;
@@ -65,6 +64,8 @@
     .cart-checkout_btn #order_placed_btn{padding: 10px 5px !important;display: inline-block;font-size: 14px !important;}
 
 </style>
+<link href="{{asset('assets/css/dropzone.css')}}" rel="stylesheet" />
+<script src="{{asset('assets/js/dropzone.js')}}"></script>
 
 @php
     $serviceType = Session::get('vendorType');
@@ -1178,7 +1179,6 @@
 
                             @endif {{-- //isset($cart) && !empty($cart) && $client_preference_detail->business_type == 'laundry' --}}
 
-
                         </div>
 
 
@@ -1731,7 +1731,33 @@
                             </div>
 
                         </div>
-
+                        @if($getAdditionalPreference['product_measurment'] ==  1)
+                                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">{{ __("Product Images") }}</h5>
+                                    <div class="row mb-2">
+                                        @if(isset($cart_details->attachment_path) && !empty($cart_details->attachment_path))
+                                        <input type="hidden" name="path_from_cart" id="path_from_cart" value="{{$cart_details->attachment_path}}">
+                                            {{-- @php
+                                                $attachment_path = Storage::disk('s3')->url('default/default_image.png');
+                                                if (isset($cart_details->attachment_path) ) {
+                                                    $attachment_path = "https://s3.us-west-2.amazonaws.com/royoorders2.0-assets".'/'.$cart_details->attachment_path;
+                                                }
+                                            @endphp
+                                            <div class="col-4 product-box editPage mt-1" style="overflow: hidden;"> --}}
+                                                {{-- <div class="product-action">
+                                                    @if(isset($cart_details->attachment_path))
+                                                    <a href="{{route('product.deleteImg',[$cart_details->id,  $cart_details->id])}}" class="btn btn-danger btn-xs waves-effect waves-light" onclick="return confirm('Are you sure? You want to delete the image.')"><i class="mdi mdi-close" {{$attachment_path->image}}></i></a>
+                                                    @endif
+                                                </div> --}}
+                                                {{-- <div class="bg-light">
+                                                    <img src="{{$attachment_path}}" style="width:100%;" class="vimg_{{$cart_details->id}}" />
+                                                </div>
+                                            </div> --}}
+                                        @endif
+                                </div>
+                                <div class="dropzone dropzone-previews" id="my-awesome-dropzone-attachment"></div>
+                                <label class="logo-size d-block text-right mt-1">{{ __("Image Size") }} 540x715</label>
+                                <div class="imageDivHidden"></div>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -1931,7 +1957,39 @@
         $("#order_placed_btn").attr('disabled', false);
         $('#consent_form_rental').modal('hide');
     });
+    var uploadedFile; // Variable to store the uploaded file
 
+    var uploadedDocumentMap = {};
+    Dropzone.autoDiscover = false;
+    $("div#my-awesome-dropzone-attachment").dropzone({
+            acceptedFiles: ".jpeg,.jpg,.png,.svg",
+            addRemoveLinks: true,
+            url: "{{route('cart.attachment')}}",
+            params: {
+                cartId: "{{$cart_details->id}}"
+            },
+            parameter: "{{route('cart.attachment')}}",
+            headers: {
+                'X-CSRF-TOKEN': "{{ csrf_token() }}"
+            },
+            success: function(file, res) {
+
+                $('.imageDivHidden').append('<input type="hidden" name="fileIds[]" value="' + res.imageId + '">')
+                uploadedDocumentMap[file.name] = res.imageId;
+
+            },
+            removedfile: function(file) {
+                file.previewElement.remove();
+                console.log(file);
+                var name = ''
+                if (typeof file.file_name !== 'undefined') {
+                    name = file.file_name
+                } else {
+                    name = uploadedDocumentMap[file.name]
+                }
+                $('form').find('input[name="fileIds[]"][value="' + name + '"]').remove();
+            },
+        });
 
 </script>
 
