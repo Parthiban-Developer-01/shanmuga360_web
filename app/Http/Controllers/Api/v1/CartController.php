@@ -38,6 +38,11 @@ class CartController extends BaseController
 
     private $field_status = 2;
 
+    public function __construct()
+    {
+        $code = Client::orderBy('id','asc')->value('code');
+        $this->folderName = '/'.$code.'/cart';
+    }
     public function index(Request $request)
     {
 
@@ -2713,11 +2718,40 @@ class CartController extends BaseController
             return response()->json(['status'=>'Success', 'data' => 'Booking Option has been deleted successfully'], 200);
         }
 
-        $cartBookingOption = new CartBookingOption();
+        $cartBookingOption = new CarBookingOption();
         $cartBookingOption->product_id = $request->product_id;
         $cartBookingOption->booking_option_id = $bookingOption->id;
         $cartBookingOption->cart_id = $request->cart_id;
         $cartBookingOption->save();
         return response()->json(['status'=>'Success', 'data' => 'Booking Option has been updated successfully'], 200);
+     }
+     public function cartAttachment(Request $request){
+        try{
+            $validator = Validator::make(request()->all(),[
+                'cart_id' => 'required'
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['status' => 201,'message' => $validator->errors()->first()], 201);
+            }
+            if($request->has('cart_id')){
+                $cart=Cart::where('id',$request->cart_id);
+                if($request->has('file')){
+                    $file = $request->file('file');
+                    $attachment_path = Storage::disk('s3')->put($this->folderName, $file, 'public');
+                    $url = Storage::disk('s3')->url($attachment_path);
+                    $cart->update(['attachment_path'=>$attachment_path]);
+
+                    return response()->json(['status'=>'Success', 'message' => 'Attchment Added Successfully','data'=>[
+                        'url'=>$url
+                    ]], 200);
+                }
+                else{
+                    return response()->json(['status'=>'Error', 'data' => 'Attchment Not Found'], 400);
+                }
+            }
+        }
+        catch(\Exception $ex){
+            return response()->json(['status'=>'Error', 'message'=>$ex->getMessage()]);       
+        }
      }
 }

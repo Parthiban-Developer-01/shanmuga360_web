@@ -299,7 +299,9 @@ class OrderController extends BaseController
                     $order->additional_price = $additional_price ?? null;
                     // $order->specific_instructions = $cart->specific_instructions ?? null;
                     $order->specific_instructions = $request->specific_instructions ?? null;
-
+                    if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                        $order->attachment_path=$cart->attachment_path;
+                    }
                     $order->is_gift = $request->is_gift ?? 0;
                     $order->user_latitude = $latitude ? $latitude : null;
                     $order->user_longitude = $longitude ? $longitude : null;
@@ -1260,6 +1262,13 @@ class OrderController extends BaseController
                             $this->sendOrderPushNotificationVendors($super_admin, $vendor_order_detail);
                         }
                         $this->sendSuccessSMS($request, $order);
+                        if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                            $cart = Cart::where('user_id', $user->id)->first();
+                            if($cart->attachment_path){
+                                $cart->attachment_path=Null;
+                            }
+                            $cart->save();
+                        }
                     }
                     DB::commit();
 

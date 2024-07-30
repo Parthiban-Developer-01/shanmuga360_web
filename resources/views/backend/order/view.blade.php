@@ -1139,6 +1139,33 @@ $timezone = Auth::user()->timezone;
                         </div>         
                     @endif
                 </div>
+                @if($user_measurement->isNotEmpty())
+                    <div>
+                        <h4 class="header-title mb-3">{{ __('User Measurements') }}</h4>
+                        <div class="col-md-6">
+                            <div class="container mt-5">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Key Name</th>
+                                            <th scope="col">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($user_measurement as $key => $value)
+                                        @if($value->measurement_value >0)
+                                        <tr>
+                                            <td>{{@$value->measurementDetails->key_name}}</td>
+                                            <td>{{@$value->measurement_value}}</td>
+                                        </tr>
+                                        @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     @endif

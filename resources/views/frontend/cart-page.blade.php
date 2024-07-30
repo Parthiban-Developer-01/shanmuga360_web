@@ -986,6 +986,8 @@
 
                     </div>
                 @endif
+
+
             </div>
             {{-- End Left Section --}}
 
@@ -1147,7 +1149,7 @@
                                             id="specific_instructions"
                                             value="{{ $cart_details->specific_instructions ?? '' }}"
                                             name="specific_instructions">
-                                             {{-- @if($getAdditionalPreference['is_file_cart_instructions'])
+                                             {{-- @if(getAdditionalPreference$['is_file_cart_instructions'])
                                                 <div class="Instructions_file">
                                                         <label>{{ __('Instructions file') }}</label>
                                                         <div class="instructions_image">
@@ -1961,6 +1963,7 @@
 
     var uploadedDocumentMap = {};
     Dropzone.autoDiscover = false;
+
     $("div#my-awesome-dropzone-attachment").dropzone({
             acceptedFiles: ".jpeg,.jpg,.png,.svg",
             addRemoveLinks: true,
@@ -1973,22 +1976,9 @@
                 'X-CSRF-TOKEN': "{{ csrf_token() }}"
             },
             success: function(file, res) {
-
                 $('.imageDivHidden').append('<input type="hidden" name="fileIds[]" value="' + res.imageId + '">')
                 uploadedDocumentMap[file.name] = res.imageId;
-
-            },
-            removedfile: function(file) {
-                file.previewElement.remove();
-                console.log(file);
-                var name = ''
-                if (typeof file.file_name !== 'undefined') {
-                    name = file.file_name
-                } else {
-                    name = uploadedDocumentMap[file.name]
-                }
-                $('form').find('input[name="fileIds[]"][value="' + name + '"]').remove();
-            },
+            }
         });
 
 </script>

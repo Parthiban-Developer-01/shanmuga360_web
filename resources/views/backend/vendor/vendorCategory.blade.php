@@ -224,8 +224,15 @@
                                                                 <div class="col-12">
                                                                     <div class="form-group mb-2">
                                                                         <label for="copy_to" class="mr-3">{{ __("Key Name ") }}</label>
-                                                                        <input class="form-control" type="text" name="key_name" id="key_name" placeholder="Enter Key Name e.g Shoulder,Arms" required>
-                                                                    </div>
+                                                                        <select class="form-control" type="text" name="measurement_key_id" id="measurement_key_id">
+                                                                            <option disabled selected>Select Key name</option>
+                                                                            @foreach($keys as $key => $value)
+                                                                                <option value="{{$value->id}}">{{$value->key_name}}</option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                        <button type="button" class="btn btn-info waves-effect waves-light text-sm-right openAddMeasurementKeyModal" data-toggle="modal" data-target="#addMeasurementKeyModal">
+                                                                            <i class="mdi mdi-plus-circle mr-1"></i> {{ __("Add") }}
+                                                                        </button>                                                                    </div>
                                                                 </div>
                                                                 <div class="col-12">
                                                                     <div class="form-group mb-2">
@@ -256,7 +263,7 @@
                                                             <tbody>
                                                                 @foreach($measurementsOpted as $opted)
                                                                 <tr>
-                                                                    <td>{{$opted->key}}</td>
+                                                                    <td>{{$opted->masterMeasurementKey->key_name}}</td>
                                                                     <td>{{$opted->field_type ==0 ? 'Text Box' : 'Check Box'}}</td>
                                                                     <td>{{$opted->category->slug}}</td>
                                                                     {{-- <td>
@@ -481,6 +488,30 @@
                 <div class="modal-footer justify-content-start mb-2 @if(Auth::user()->is_superadmin==0)editcatmodal @endif">
                     <p id="p-error1" style="color:red;font-size:20px;text-align:left;justify-content: flex-start;"></p>
                     <button type="button" class="btn btn-info waves-effect waves-light editCategorySubmit">{{ __("Submit") }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addMeasurementKeyModal" tabindex="-1" role="dialog" aria-labelledby="addMeasurementKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title" id="addMeasurementKeyModalLabel">{{ __("Add Measurement Key") }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+
+            </div>
+            <form id="addMeasurementKeyForm" method="POST" action="{{route('measurement-key.add')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="measurement_key_name">{{ __("Measurement Key Name") }}</label>
+                        <input type="text" class="form-control" id="measurement_key_name" name="measurement_key_name" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __("Close") }}</button>
+                    <button type="submit" class="btn btn-primary">{{ __("Save") }}</button>
                 </div>
             </form>
         </div>

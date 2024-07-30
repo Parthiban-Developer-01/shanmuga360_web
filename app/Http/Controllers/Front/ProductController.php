@@ -36,6 +36,8 @@ class ProductController extends FrontController{
     public function index(Request $request, $domain = '',$vendor,$url_slug)
     {
         $productMeasurementData=0;
+        $measurements='';
+        $variants="";
         $startTime = microtime(true); // Start time in seconds with microseconds
         $getAdditionalPreference = getAdditionalPreference(['is_price_by_role','product_measurment']);
         $pickup_time = $request->pickup;
@@ -461,20 +463,20 @@ class ProductController extends FrontController{
    
         // Your code to be measured goes here
         //Product Measurements Code
-        $measurements =Measurements::where('category_id',$product->category_id)->where('vendor_id',$product->vendor_id)->get();
-        $variants = '';
-        if($getAdditionalPreference['product_measurment'] == 1){
-            $productMeasurements=ProductMeasurement::with('measurements')->where('product_id',$product->id)->get();
-            $uniqueVariantIds = ProductMeasurement::where('product_id', $product->id)
-            ->pluck('product_variant_id')
-            ->unique();
-            $variants = ProductVariant::whereIn('id', $uniqueVariantIds)->get();
-            $productMeasurementData = [];
-            foreach ($productMeasurements as $mment) {
-                $productMeasurementData[$mment->key_id][$mment->product_variant_id] = $mment->key_value;
-            }
+        // $measurements =Measurements::where('category_id',$product->category_id)->where('vendor_id',$product->vendor_id)->get();
+        // $variants = '';
+        // if($getAdditionalPreference['product_measurment'] == 1){
+        //     $productMeasurements=ProductMeasurement::with('measurements')->where('product_id',$product->id)->get();
+        //     $uniqueVariantIds = ProductMeasurement::where('product_id', $product->id)
+        //     ->pluck('product_variant_id')
+        //     ->unique();
+        //     $variants = ProductVariant::whereIn('id', $uniqueVariantIds)->get();
+        //     $productMeasurementData = [];
+        //     foreach ($productMeasurements as $mment) {
+        //         $productMeasurementData[$mment->key_id][$mment->product_variant_id] = $mment->key_value;
+        //     }
         
-        }
+        // }
         //end here
         
         $endTime = microtime(true); // End time in seconds with microseconds

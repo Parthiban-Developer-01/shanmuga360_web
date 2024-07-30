@@ -45,7 +45,7 @@ class ProductMeasurmentController extends Controller
             $rule = array(
                 'category_id' => 'required',
                 'field_type' => 'required',
-                'key_name' => 'required',
+                'measurement_key_id' => 'required',
                 'vendor_id' => 'required'
             );
             $validation  = Validator::make($request->all(), $rule);
@@ -53,13 +53,12 @@ class ProductMeasurmentController extends Controller
                 return redirect()->back()->withInput()->withErrors($validation);
             }
 
-            $measurementsExists=Measurements::where('category_id',$request->category_id)->where('vendor_id',$request->vendor_id)->where('key',$request->key_name)->first();
+            $measurementsExists=Measurements::where('category_id',$request->category_id)->where('vendor_id',$request->vendor_id)->where('measurement_key_id',$request->measurement_key_id)->first();
             if(!empty($measurementsExists)){
                 return redirect()->back()->with('error', 'This Measurement  already exists');
-
             }
             $measurements= new Measurements();
-            $measurements->key = $request->key_name;
+            $measurements->measurement_key_id = $request->measurement_key_id;
             $measurements->category_id = $request->category_id;
             $measurements->field_type = $request->field_type;
             $measurements->vendor_id = $request->vendor_id;
