@@ -94,7 +94,6 @@ class PaystackGatewayController extends FrontController
     }
     public function paystackCompletePurchase(Request $request)
     {
-       pr($request->all());
         // Once the transaction has been approved, we need to complete it.
         if($request->has(['reference'])){
             $amount = $this->getDollarCompareAmount($request->amount);
