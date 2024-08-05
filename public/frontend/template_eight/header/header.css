@@ -1236,8 +1236,8 @@ body.al_body_template_eight ul#header_cart_main_ul li .total {
         display: flex !important;
     }
 
-    .slick-initialized .slick-slide {
-        width: 130px !important;
+    .al_body_template_eight #main-menu.slick-initialized .slick-slide {
+        width: auto !important;
     }
 
     .al_body_template_eight .al_toggle-menu {
