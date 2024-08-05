@@ -1233,7 +1233,11 @@ body.al_body_template_eight ul#header_cart_main_ul li .total {
 
 @media(max-width:767px) {
     .al_body_template_eight .menu-slider.slick-slider {
-        display: none !important;
+        display: flex !important;
+    }
+
+    .slick-initialized .slick-slide {
+        width: 130px !important;
     }
 
     .al_body_template_eight .al_toggle-menu {
