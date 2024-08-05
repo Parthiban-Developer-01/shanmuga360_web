@@ -34,7 +34,7 @@
             </span>
         </a>
 
-        <a href="{{route('client.dashboard')}}" class="logo logo-light text-center">
+        <a href="{{route('client.dashboard')}}" class="logo logo-light text-center d-none d-sm-block">
             <span class="logo-sm">
                 <img src="{{$urlImg}}"
                     alt="" height="30" style="padding-top: 4px;">
