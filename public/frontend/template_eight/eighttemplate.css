@@ -3402,7 +3402,7 @@ body.dark .number .counter-container {
     }
 
     .navbar-brand img.logo-image {
-        height: 35px  !important;
+        height: 35px !important;
     }
 
     body.al_body_template_eight .custom_banner img {
@@ -3622,7 +3622,8 @@ body.dark .number .counter-container {
     }
 
     body.al_body_template_eight .custom-vender-card .suppliers-img-outer img {
-        height: auto;
+        height: 100%;
+        object-fit: contain;
     }
 
     body.al_body_template_eight .custom-vender-card {
@@ -3741,9 +3742,9 @@ body.dark .number .counter-container {
         padding: 0px 0 !important;
     }
 
-    body.al_body_template_eight .custom-vender-card .suppliers-img-outer {
+    /* body.al_body_template_eight .custom-vender-card .suppliers-img-outer {
         padding-bottom: 86%;
-    }
+    } */
 
     body.al_body_template_eight section.section-b-space.new-pages.pb-265.ad.al_new_all_venders .col-lg-3.col-md-6.col-sm-6.col-xs-12.mb-3 {
         width: 50%;
@@ -3756,7 +3757,8 @@ body.dark .number .counter-container {
     }
 
     body.al_body_template_eight .custom-vender-card .suppliers-img-outer img {
-        height: auto;
+        height: 100%;
+        object-fit: contain;
     }
 
     body.al_body_template_eight form#vendor_signup_form .form-row .col.mb-3 {
@@ -4173,9 +4175,9 @@ body.dark .number .counter-container {
         padding: 0px 0 !important;
     }
 
-    body.al_body_template_eight .custom-vender-card .suppliers-img-outer {
+    /* body.al_body_template_eight .custom-vender-card .suppliers-img-outer {
         padding-bottom: 86%;
-    }
+    } */
 
     body.al_body_template_eight section.section-b-space.new-pages.pb-265.ad.al_new_all_venders .col-lg-3.col-md-6.col-sm-6.col-xs-12.mb-3 {
         width: 50%;
@@ -4188,7 +4190,8 @@ body.dark .number .counter-container {
     }
 
     body.al_body_template_eight .custom-vender-card .suppliers-img-outer img {
-        height: auto;
+        height: 100%;
+        object-fit: contain;
     }
 
     body.al_body_template_eight form#vendor_signup_form .form-row .col.mb-3 {
@@ -4448,6 +4451,7 @@ body.dark .number .counter-container {
     .al_body_template_eight #our_vendor_main_div .vendors section .top-heading {
         /* display: inherit !important;
         justify-content: inherit; */
+        margin-bottom: 10px;
     }
 
     .al_body_template_eight #our_vendor_main_div .vendors section .top-heading h2.h2-heading {
@@ -4470,7 +4474,7 @@ body.dark .number .counter-container {
     }
 
     body.al_body_template_eight .suppliers-box .suppliers-img-outer {
-        height: auto !important;
+        height: 200px !important;
         min-height: auto;
     }
 
