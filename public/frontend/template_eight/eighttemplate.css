@@ -4115,6 +4115,10 @@ body.dark .number .counter-container {
         border-radius: 10px;
     }
 
+    .al_body_template_eight #al_new_design .pixelstrap li a {
+        padding: 0 15px;
+    }
+
 }
 
 @media(max-width:767.98px) {
