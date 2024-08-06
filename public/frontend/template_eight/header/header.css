@@ -1232,13 +1232,6 @@ body.al_body_template_eight ul#header_cart_main_ul li .total {
 /*---------------mobile view media css----------*/
 
 @media(max-width:767px) {
-    .al_body_template_eight .menu-slider.slick-slider {
-        display: flex !important;
-    }
-
-    .al_body_template_eight #main-menu.slick-initialized .slick-slide {
-        width: auto !important;
-    }
 
     .al_body_template_eight .al_toggle-menu {
         top: -0;
@@ -1303,6 +1296,16 @@ body.al_body_template_eight ul#header_cart_main_ul li .total {
     .al_body_template_eight svg,
     span.icon-icLang.align-middle svg {
         vertical-align: inherit !important;
+    }
+
+    .menu-navigation.alThreeMenu .slick-slider .slick-next {
+        right: 0;
+        top: 10px;
+    }
+
+    .menu-navigation.alThreeMenu .slick-slider .slick-prev {
+        left: 0;
+        top: 10px;
     }
 }
 
