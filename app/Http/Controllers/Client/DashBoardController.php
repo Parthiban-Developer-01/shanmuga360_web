@@ -432,6 +432,7 @@ class DashBoardController extends BaseController
 
             # Revenue sum
             $orders = new Order;
+            $orders = $orders->where('payment_status', 1);
             $order_revenue = $total_revenue = clone $orders;
             if (Auth::user()->is_superadmin == 0) {
                 $orders = $orders->whereHas('vendors.vendor.permissionToUser', function ($query) {
