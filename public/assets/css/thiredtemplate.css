@@ -662,11 +662,6 @@ li.grand_total.d-flex.align-items-center.justify-content-between label.m-0 {
         border-radius: 20px;
     }
 
-    .sm.slick-initialized .slick-slide div {
-        width: max-content;
-        margin: 0 auto;
-    }
-
     .al_menu-drawer.open li.onhover-dropdown ul.onhover-show-div li {
         display: block;
         padding: 10px 30px
