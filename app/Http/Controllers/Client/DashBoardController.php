@@ -432,7 +432,7 @@ class DashBoardController extends BaseController
 
             # Revenue sum
             $orders = new Order;
-            $orders = $orders->where('payment_status', 1);
+
             $order_revenue = $total_revenue = clone $orders;
             if (Auth::user()->is_superadmin == 0) {
                 $orders = $orders->whereHas('vendors.vendor.permissionToUser', function ($query) {
@@ -529,9 +529,9 @@ class DashBoardController extends BaseController
             $currentyear_ordercount = clone $order_revenue;
 
             # Current week revenue sum
-            $revenueCurrentWeek = $revenueCurrentWeek->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])->sum('payable_amount');
+            $revenueCurrentWeek = $revenueCurrentWeek->where('payment_status', 1)->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])->sum('payable_amount');
             # Previous week revenue sum
-            $revenueLastWeek = $revenueLastWeek->whereBetween('created_at', [Carbon::now()->startOfWeek()->subWeek(), Carbon::now()->endOfWeek()->subWeek()])->sum('payable_amount');
+            $revenueLastWeek = $revenueLastWeek->where('payment_status', 1)->whereBetween('created_at', [Carbon::now()->startOfWeek()->subWeek(), Carbon::now()->endOfWeek()->subWeek()])->sum('payable_amount');
         
             $currentmonth_start = Carbon::now()->startOfMonth();
             $currentmonth_end = Carbon::now()->endOfMonth();
