@@ -374,7 +374,8 @@ class HomeController extends BaseController
                 Redis::expire($this->loc_key, $this->cache_minutes);
             }
         }
-
+            $distance_unit=$clientPreferences->distance_unit_for_time;
+            $homeData['distance_unit'] = $distance_unit;
             return $this->successResponse($homeData);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode());
