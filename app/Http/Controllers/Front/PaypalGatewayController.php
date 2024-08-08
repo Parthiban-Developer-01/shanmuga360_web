@@ -2,26 +2,22 @@
 
 namespace App\Http\Controllers\Front;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
-use Config;
-use Session;
 use Omnipay\Omnipay;
 use Illuminate\Http\Request;
-use Omnipay\Common\CreditCard;
-use App\Models\{PaymentOption, Client, ClientPreference, ClientCurrency, Payment, User};
+use App\Models\{PaymentOption, ClientCurrency, Payment, User};
 use App\Http\Traits\ApiResponser;
 use App\Http\Controllers\Front\FrontController;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
-use DB;
+use ReflectionClass;
 
 class PaypalGatewayController extends FrontController
 {
     use ApiResponser;
     public $gateway;
     public $currency;
+    public $testmode;
 
     public function __construct()
     {
@@ -36,6 +32,8 @@ class PaypalGatewayController extends FrontController
         $this->gateway->setPassword($password);
         $this->gateway->setSignature($signature);
         $this->gateway->setTestMode($testmode); //set it to 'false' when go live
+
+        $this->testmode = $testmode;
 
         $primaryCurrency = ClientCurrency::where('is_primary', '=', 1)->first();
         $this->currency = (isset($primaryCurrency->currency->iso_code)) ? $primaryCurrency->currency->iso_code : 'USD';
@@ -87,12 +85,31 @@ class PaypalGatewayController extends FrontController
                     $payment->save();
                 }
 
-                return $response->redirect();
+
+                if (method_exists($response, 'redirect')) {
+                    ['TOKEN' => $token] = $response->getData();
+
+                    $params   = http_build_query(['token' => $token, 'cmd' => '_express-checkout', 'useraction' => 'commit']);
+                    $url      = strtr('https://www{sandbox}paypal.com', ['{sandbox}' => $this->testmode ? '.sandbox.' : '']);
+                    $location = sprintf('%s/cgi-bin/webscr?%s', $url, $params);
+
+                    return $this->successResponse($location, 'Payment link generated', 200);
+                }
+
+                $responseClassReflection = new ReflectionClass($response);
+
+                return $this->errorResponse('Gateway response is invalid', 500, config('app.debug') ? [
+                    'found'           => $responseClassReflection->getName(),
+                    'methods_found'   => $responseClassReflection->getMethods(),
+                    'method_required' => 'redirect',
+                ] : null);
             } else {
-                return $this->errorResponse($response->getData(), 400);
+                $this->failMail();
+                return $this->errorResponse('Payment failed', 400, $response->getData());
             }
         } catch (\Exception $ex) {
             Log::error($ex);
+
             $this->failMail();
             return $this->errorResponse($ex->getMessage(), 400);
         }
