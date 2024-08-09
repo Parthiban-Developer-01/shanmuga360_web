@@ -148,7 +148,7 @@ class CartController extends BaseController
                 return $this->errorResponse(__('Invalid product.'), 404);
             }
             $productVariant = ProductVariant::where('product_id', $product->id)->where('id', $request->product_variant_id)->first();
-      
+
             if (!$productVariant) {
                 return $this->errorResponse(__('Invalid product variant.'), 404);
             }
@@ -178,7 +178,7 @@ class CartController extends BaseController
             $already_added_product_in_cart = CartProduct::where(["product_id" => $request->product_id, 'cart_id' => $cart_detail->id])->first();
             $already_added_product_variant_in_cart = CartProduct::where(["variant_id" => $request->product_variant_id, 'cart_id' => $cart_detail->id])->first();
             $totalQuantity = (!empty($already_added_product_variant_in_cart) ? $already_added_product_variant_in_cart->quantity : 0) + $request->quantity;
- 
+
             if($totalQuantity > $productVariant->quantity){
                 return response()->json(['error' => __('You can not add more product.')], 404);
             }
@@ -1930,8 +1930,8 @@ class CartController extends BaseController
         }else{
             $cart->deliver_status = $delivery_status;
         }
-        if($delivery_status == 0){
-            $cart->cart_error_message = "stock is not available"; 
+        if($cart->deliver_status == 0){
+            $cart->cart_error_message = __("We cannot deliver this product product");
         }
         $cart->loyalty_amount = $loyalty_amount_saved;
 
