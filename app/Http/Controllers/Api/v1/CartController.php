@@ -1932,7 +1932,7 @@ class CartController extends BaseController
             $cart->deliver_status = $delivery_status;
         }
         if($cart->deliver_status == 0){
-            $cart->cart_error_message = __("We cannot deliver this product product");
+            $cart->cart_error_message = __("We cannot deliver this product");
         }
         $cart->loyalty_amount = $loyalty_amount_saved;
 

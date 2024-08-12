@@ -225,7 +225,7 @@ class OrderController extends BaseController
                         $query->where('cart_id', $cart->id);
                     },'coupon.promo', 'product.addon','vendorProducts.productVariantByRoles'])->where('cart_id', $cart->id)->where('is_cart_checked', 1)->where('status', [0, 1])->orderBy('created_at', 'asc')->whereHas('product', function ($q) {
                         $q->where('is_live', 1);
-                    });
+                    })->get();
 
                     $total_subscription_discount = $total_delivery_fee = $total_service_fee = 0;
                     $total_subscription_discount = 0;
