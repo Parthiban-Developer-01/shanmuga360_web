@@ -1734,7 +1734,7 @@
 
                         </div>
                         @if($getAdditionalPreference['product_measurment'] ==  1)
-                                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">{{ __("Product Images") }}</h5>
+                                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">{{ __("Cart Attachment") }}</h5>
                                     <div class="row mb-2">
                                         @if(isset($cart_details->attachment_path) && !empty($cart_details->attachment_path))
                                         <input type="hidden" name="path_from_cart" id="path_from_cart" value="{{$cart_details->attachment_path}}">
@@ -1965,21 +1965,33 @@
     Dropzone.autoDiscover = false;
 
     $("div#my-awesome-dropzone-attachment").dropzone({
-            acceptedFiles: ".jpeg,.jpg,.png,.svg",
-            addRemoveLinks: true,
-            url: "{{route('cart.attachment')}}",
-            params: {
-                cartId: "{{$cart_details->id}}"
-            },
-            parameter: "{{route('cart.attachment')}}",
-            headers: {
-                'X-CSRF-TOKEN': "{{ csrf_token() }}"
-            },
-            success: function(file, res) {
-                $('.imageDivHidden').append('<input type="hidden" name="fileIds[]" value="' + res.imageId + '">')
-                uploadedDocumentMap[file.name] = res.imageId;
-            }
+    acceptedFiles: ".jpeg,.jpg,.png,.svg",
+    addRemoveLinks: true,
+    url: "{{route('cart.attachment')}}",
+    params: {
+        cartId: "{{$cart_details->id}}"
+    },
+    headers: {
+        'X-CSRF-TOKEN': "{{ csrf_token() }}"
+    },
+    maxFiles: 1,  // Limit to one file
+    init: function() {
+        this.on("maxfilesexceeded", function(file) {
+            this.removeAllFiles();  // Remove previous files
+            this.addFile(file);  // Add the new file
         });
+        this.on("success", function(file, res) {
+            // Handle successful upload
+            $('.imageDivHidden').html('<input type="hidden" name="fileIds[]" value="' + res.imageId + '">');
+            uploadedDocumentMap[file.name] = res.imageId;
+        });
+        this.on("removedfile", function(file) {
+            // Optional: Handle file removal
+            $('.imageDivHidden').empty();  // Clear hidden input when file is removed
+        });
+    }
+});
+
 
 </script>
 

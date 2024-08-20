@@ -959,7 +959,7 @@ class OrderController extends BaseController
         }
         $user_measurement='';
         if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
-            $userId=Auth::user()->id;
+            $userId=$order->user_id;
             $user_measurement=UserMeasurement::with('measurementDetails')->where('user_id',$userId)->get();
             $user_measurement=$user_measurement;
         }
