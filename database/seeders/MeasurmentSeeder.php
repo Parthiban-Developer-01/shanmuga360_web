@@ -6,7 +6,7 @@ use DB;
 use Illuminate\Database\Seeder;
 use App\Models\MasterMeasurementKey;
 
-class AddMeasurementsKeysInMasterMeasurementKeysTable extends Seeder
+class MeasurmentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
