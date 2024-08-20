@@ -13,16 +13,16 @@ class AddColumnInProductMeasurementTable extends Migration
      */
     public function up()
     {
-        Schema::table('product_measurement', function (Blueprint $table) {
-        $table->dropForeign(['key_id']);
+        // Schema::table('product_measurement', function (Blueprint $table) {
+        // $table->dropForeign(['key_id']);
                 
 
-        $table->foreign('key_id')
-                ->references('measurement_key_id')
-                ->on('measurements')
-                ->onDelete('cascade')
-                ->onUpdate('restrict');
-        });      
+        // $table->foreign('key_id')
+        //         ->references('measurement_key_id')
+        //         ->on('measurements')
+        //         ->onDelete('cascade')
+        //         ->onUpdate('restrict');
+        // });      
     }
 
     /**
