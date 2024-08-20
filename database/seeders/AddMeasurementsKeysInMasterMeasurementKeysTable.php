@@ -31,6 +31,7 @@ class AddMeasurementsKeysInMasterMeasurementKeysTable extends Seeder
             ['key_name' => 'Arm Hole'],
         ];
 
+
         DB::table('master_measurements_keys')->insert($measurementKeys);
     }
 }
