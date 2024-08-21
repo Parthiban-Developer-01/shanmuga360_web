@@ -365,7 +365,7 @@ trait ProductActionTrait{
                     $completeWhere = ' AND `products`.`'.$type.'` = 1';
                 }
                 if($type = 'on_sale' || $type = 'spotlight_deals' ){
-               
+
                     $completeWhere = "";
                 }
                 $raw_query = "SELECT
@@ -759,6 +759,14 @@ trait ProductActionTrait{
                     $value->closed_store_order_scheduled = 0;
                 }
             }
+
+            $closed_vendors = array_filter($vendors, fn ($v) => $v->is_vendor_closed == 1);
+            $vendors        = array_filter($vendors, fn ($v) => $v->is_vendor_closed == 0);
+
+            foreach ($closed_vendors as $cv) {
+                $vendors []= $cv;
+            }
+
             $keyToFilter = 'is_vendor_closed';
             $valueToFilter = $venderFilterOpenClose;
             // $my_array = ['foo' => 1, 'bar' => 'baz', 'hello' => 'wld'];
@@ -768,7 +776,7 @@ trait ProductActionTrait{
                 });
                 $filtered = array_values($filteredArray);
             }else {
-                $filtered = $vendors;
+                $filtered = array_values($vendors);
             }
             return $filtered;
         }
