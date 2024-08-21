@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
-use DB;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\Order;
 use App\Models\Country;
@@ -180,7 +180,7 @@ class CartController extends BaseController
             $totalQuantity = (!empty($already_added_product_variant_in_cart) ? $already_added_product_variant_in_cart->quantity : 0) + $request->quantity;
 
             if($totalQuantity > $productVariant->quantity){
-                return response()->json(['error' => __('You can not add more product.')], 404);
+                return response()->json(['error' => __('You have exceeded the maximum quantity for this product, please reduce it!')], 404);
             }
 
             $additionalPreference = getAdditionalPreference(['is_service_product_price_from_dispatch']);
@@ -576,7 +576,7 @@ class CartController extends BaseController
             }
         ])->find($cartProduct->product_id);
         if($productDetail->variant[0]->quantity < $request->quantity){
-            return response()->json(['error' => __('You can not add more product.')], 404);
+            return response()->json(['error' => __('You have exceeded the maximum quantity for this product, please reduce it!')], 404);
         }
         $cartProduct->quantity = $request->quantity;
         $cartProduct->save();
@@ -1932,7 +1932,9 @@ class CartController extends BaseController
             $cart->deliver_status = $delivery_status;
         }
         if($cart->deliver_status == 0){
-            $cart->cart_error_message = __("We cannot deliver this product");
+            $cart->cart_error_message = Auth::check()
+                ? __("We cannot deliver this product!")
+                : __("Please login before placing an order!");
         }
         $cart->loyalty_amount = $loyalty_amount_saved;
 
