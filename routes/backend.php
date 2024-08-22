@@ -477,6 +477,8 @@ Route::group(['middleware' => 'adminLanguageSwitch'], function () {
         Route::get('borzoe/delivery', 'Client\BorzoeDeliveryController@borzoeDelivery')->name('borzoeDelivery');
         Route::resource('measurement','Client\ProductMeasurmentController');
         Route::post('measurement/storeData','Client\ProductMeasurmentController@storeData')->name('measurement.storeData');
+        Route::post('measurement-key/add','MasterMeasurementKeyController@addMeasurementKey')->name('measurement-key.add');
+
 
         Route::resource('inquiry', 'Client\ProductInquiryController');
         Route::get('inquiry/filter', [ProductInquiryController::class, 'show'])->name('inquiry.filter');

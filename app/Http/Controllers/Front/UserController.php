@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers\Front;
 
+use URL;
 use Auth;
 use Image;
-use URL;
 use Session;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Models\UserMeasurement;
 use App\Notifications\VerifyEmail;
+use App\Models\MasterMeasurementKey;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Front\FrontController;
-use App\Models\{Currency, Banner, Client, Category, Cart, Brand, Product, ClientLanguage, User, ClientCurrency, ClientPreference, Country, UserAddress, UserVerification,EmailTemplate, VerificationOption, WebStylingOption};
 use App\Http\Traits\CustomerSignupSuccessEmailTrait;
+use App\Models\{Currency, Banner, Client, Category, Cart, Brand, Product, ClientLanguage, User, ClientCurrency, ClientPreference, Country, UserAddress, UserVerification,EmailTemplate, VerificationOption, WebStylingOption};
 
 class UserController extends FrontController{
     use CustomerSignupSuccessEmailTrait;
@@ -258,5 +260,58 @@ class UserController extends FrontController{
             $country = Country::where('id' , $address->country_id)->first();
         }
         return response()->json(['address' => $address, 'country'=>$country]);
+    }
+
+    public function getMeasurementKeys(){
+
+        $keys=MasterMeasurementKey::all();
+        $userId = Auth::user()->id;
+
+        $user_measurement=UserMeasurement::where('user_id',$userId)->get()->toArray();
+        return view('frontend/account/myMeasurement')->with(['keys' => $keys,'user_measurement'=>$user_measurement]);
+    }
+    public function userMeasurement(Request $request){
+        // dd($request);
+        try{
+
+            $userId = Auth::user()->id;
+        $user_measurements = UserMeasurement::where('user_id', $userId)->get();
+
+        if ($user_measurements->isNotEmpty()) {
+            foreach ($request->measurement_value as $measurement_key_id => $measurement_value) {
+                $user_measurement = $user_measurements->where('measurement_key_id', $measurement_key_id)->first();
+                if ($user_measurement) {
+                    $user_measurement->update([
+                        'measurement_value' => $measurement_value
+                    ]);
+                }
+            }
+            return redirect()->back()->with("success","Measurement Data Updated");
+        } else {
+            $saved = true;
+
+            foreach ($request->measurement_value as $measurement_key_id => $measurement_value) {
+                $user_measurement = new UserMeasurement();
+                $result = $user_measurement->create([
+                    'user_id' => $userId,
+                    'measurement_key_id' => $measurement_key_id,
+                    'measurement_value' => $measurement_value
+                ]);
+
+                if (!$result) {
+                    $saved = false;
+                    break;
+                }
+            }
+
+            if ($saved) {
+                return redirect()->back()->with("success","Measurement Data Saved");
+            } else {
+                return redirect()->back()->with("error","Failed to save Measurement Data");
+            }
+        }
+        }catch(\Exception $ex){
+            return response()->json(['message' => $ex->getMessage()]);
+        }
     }
 }

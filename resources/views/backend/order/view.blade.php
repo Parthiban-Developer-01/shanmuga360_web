@@ -545,7 +545,7 @@ $timezone = Auth::user()->timezone;
 
                                             {{-- mohit sir branch code added by sohail --}}
                                             @php
-                                                $getAdditionalPreference = getAdditionalPreference(['update_order_product_price','is_enable_allergic_items','blockchain_route_formation']);
+                                                $getAdditionalPreference = getAdditionalPreference(['update_order_product_price','is_enable_allergic_items','blockchain_route_formation','product_measurment']);
                                             @endphp
                                             @if( @getAdditionalPreference(['update_order_product_price'])['update_order_product_price'] == '1')
                                                 <a href="javascript:void(0);" data-toggle="modal" data-target="#addModal" class="badge badge-info ml-3 update_product_price" data-or_prod_old_price="{{decimal_format($product->total_amount)}}" data-or_vend_prod_id="{{$product->id}}">Update Price <img src=""> </a>
@@ -1119,6 +1119,56 @@ $timezone = Auth::user()->timezone;
 
         </div>
     </div>
+    @if($getAdditionalPreference['product_measurment'] ==  1)
+        <div class="col-lg-6 mb-3">
+            <div class="card mb-0 h-100">
+                <div class="card-body">
+                    @if(isset($order->attachment_path) && !empty($order->attachment_path))
+                    <h4 class="header-title mb-3">{{ __('Cart Attachment') }}</h4>
+
+                        <input type="hidden" name="path_from_cart" id="path_from_cart" value="{{$order->attachment_path}}">
+                        @php
+                            if (isset($order->attachment_path) ) {
+                                $attachment_path = "https://s3.us-west-2.amazonaws.com/royoorders2.0-assets".'/'.$order->attachment_path;
+                            }
+                        @endphp
+                        <div class="col-4 product-box editPage mt-1" style="overflow: hidden;">
+                            <div class="bg-light">
+                                <img src="{{$attachment_path}}" style="width:100%;" class="vimg_{{$order->id}}" />
+                            </div>
+                        </div>         
+                    @endif
+                </div>
+                @if($user_measurement->isNotEmpty())
+                    <div>
+                        <h4 class="header-title mb-3">{{ __('User Measurements') }}</h4>
+                        <div class="col-md-6">
+                            <div class="container mt-5">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Key Name</th>
+                                            <th scope="col">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($user_measurement as $key => $value)
+                                        @if($value->measurement_value >0)
+                                        <tr>
+                                            <td>{{@$value->measurementDetails->key_name}}</td>
+                                            <td>{{@$value->measurement_value}}</td>
+                                        </tr>
+                                        @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
     @if (!empty($processorProduct) && $processorProduct->is_processor_enable == 1)
         <div class="col-lg-6 mb-3">
             <div class="card mb-0 h-100">
