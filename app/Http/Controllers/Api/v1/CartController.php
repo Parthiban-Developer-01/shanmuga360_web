@@ -179,7 +179,7 @@ class CartController extends BaseController
             $already_added_product_variant_in_cart = CartProduct::where(["variant_id" => $request->product_variant_id, 'cart_id' => $cart_detail->id])->first();
             $totalQuantity = (!empty($already_added_product_variant_in_cart) ? $already_added_product_variant_in_cart->quantity : 0) + $request->quantity;
 
-            if($totalQuantity > $productVariant->quantity){
+            if($product->has_inventory == 1 && $totalQuantity > $productVariant->quantity){
                 return response()->json(['error' => __('You have exceeded the maximum quantity for this product, please reduce it!')], 404);
             }
 
@@ -575,7 +575,7 @@ class CartController extends BaseController
                 $sel->groupBy('product_id');
             }
         ])->find($cartProduct->product_id);
-        if($productDetail->variant[0]->quantity < $request->quantity){
+        if($cartProduct->has_inventory == 1 && $productDetail->variant[0]->quantity < $request->quantity){
             return response()->json(['error' => __('You have exceeded the maximum quantity for this product, please reduce it!')], 404);
         }
         $cartProduct->quantity = $request->quantity;
