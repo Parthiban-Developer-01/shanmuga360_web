@@ -10,7 +10,7 @@ class Measurements extends Model
     use HasFactory;
     protected $table="measurements";
 
-    protected $fillable=['key','category_id','field_type','vendor_id'];
+    protected $fillable=['measurement_key_id','category_id','field_type','vendor_id'];
     public function category()
 	{
 		return $this->hasOne('App\Models\Category', 'id', 'category_id');
@@ -23,5 +23,9 @@ class Measurements extends Model
             'key_id',
             'product_variant_id'
         )->withPivot('product_id', 'key_value');
+    }
+
+    public function masterMeasurementKey(){
+        return $this->hasOne('App\Models\MasterMeasurementKey','id','measurement_key_id');
     }
 }

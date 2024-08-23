@@ -85,6 +85,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['ApiLocalization']], function (
         Route::post('place/order', 'Api\v1\OrderController@postPlaceOrder');
         Route::post('update/image', 'Api\v1\ProfileController@updateAvatar');
         Route::post('user/getAddress', 'Api\v1\ProfileController@getAddress');
+        Route::post('user/measurement','Api\v1\UserMesurementController@storeMeasurement');
+        Route::get('my/measurement','Api\v1\UserMesurementController@getUserMeasurement');
         Route::post('order-detail', 'Api\v1\OrderController@postOrderDetail');
         Route::post('order-detail_p2p', 'Api\v1\OrderController@postOrderDetailP2p');
         Route::post('order-update', 'Api\v1\OrderController@orderUpdate');

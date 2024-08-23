@@ -631,10 +631,13 @@ Route::group(['middleware' => ['domain', 'webAuth']], function () {
 	Route::post('verifyAccountProcess', 'Front\UserController@sendToken')->name('email.send');
 	Route::post('sendToken/{id}', 'Front\UserController@sendToken')->name('verifyInformation');
 	Route::post('user/placeorder', 'Front\OrderController@placeOrder')->name('user.placeorder');
+	Route::post('cart/attachment','Front\CartController@orderAttachment')->name('cart.attachment');
 	Route::post('user/rescheduleOrder', 'Front\OrderController@rescheduleOrder')->name('user.rescheduleOrder'); // Added by Ovi
 	Route::get('user/newsLetter', 'Front\ProfileController@newsLetter')->name('user.newsLetter');
 	Route::get('user/verify_account', 'Front\UserController@verifyAccount')->name('user.verify');
 	Route::post('wishlist/update', 'Front\WishlistController@updateWishlist')->name('addWishlist');
+	Route::get('get/measurementKeys', 'Front\UserController@getMeasurementKeys')->name('get.measurementKeys');
+    Route::post('user/measurement', 'Front\UserController@userMeasurement')->name('user.measurement');
 	Route::post('verifTokenProcess', 'Front\UserController@verifyToken')->name('user.verifyToken');
 	Route::get('user/addressBook', 'Front\AddressController@index')->name('user.addressBook');
 	Route::get('user/wallet', 'Front\WalletController@index')->name('user.wallet');

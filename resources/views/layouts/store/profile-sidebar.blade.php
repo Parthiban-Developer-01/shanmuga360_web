@@ -8,7 +8,7 @@ use App\Models\PaymentOption;
 $urlImg = URL::to('/').'/assets/images/users/user-1.jpg';
 $clientData = \App\Models\Client::select('id', 'logo','socket_url')->first();
 $azulExist =  PaymentOption::where('code', 'azul')->where('status', 1)->first();
-$getAdditionalPreference = getAdditionalPreference(['is_gift_card','is_token_currency_enable', 'is_rental_weekly_monthly_price']);
+$getAdditionalPreference = getAdditionalPreference(['is_gift_card','is_token_currency_enable', 'is_rental_weekly_monthly_price','product_measurment']);
 @endphp
 @switch($client_preference_detail->business_type)
     @case('taxi')
@@ -66,7 +66,11 @@ $getAdditionalPreference = getAdditionalPreference(['is_gift_card','is_token_cur
             @endif
             
             <li class="{{ (request()->is('user/orders*')) ? 'active' : '' }}"><a href="{{route('user.orders')}}">{{ __('My '.getNomenclatureName($ordertitle, true) )}}</a></li>
-
+            @if(@$getAdditionalPreference['product_measurment'] == 1)
+                <li class="active"><a href="{{route('get.measurementKeys')}}">
+                    {{ __('My Measurement') }}
+                </a></li>
+            @endif
             @if(@$getAdditionalPreference['is_rental_weekly_monthly_price'] == 1)
                 <li class="{{ (request()->is('user/lander-orders*')) ? 'active' : '' }}"><a href="{{route('user.lander-orders')}}">{{ __('My Order As Lender')}}</a></li>
                 <li class="{{ (request()->is('user/borrower-orders*')) ? 'active' : '' }}"><a href="{{route('user.borrower-orders')}}">{{ __('My Order As Borrower')}}</a></li>
