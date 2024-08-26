@@ -4116,7 +4116,10 @@ body.dark .number .counter-container {
     }
 
     .al_body_template_eight #al_new_design .pixelstrap li a {
-        padding: 0 15px;
+        padding: 0 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
 }
