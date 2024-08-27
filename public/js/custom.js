@@ -179,7 +179,7 @@ window.easyZoomInitialize = function easyZoomInitialize() {
 window.loadMainMenuSlider = function loadMainMenuSlider() {
     $('.slick-track').css("display", "flex");
     // $(".menu-slider").slick({arrows:true,dots:!1,infinite:!1,variableWidth:!0,autoplay:!1,speed:300,slidesToShow:6,slidesToScroll:1});
-    $(".menu-slider, .menu-slider1").slick({
+    $(".menu-slider").slick({
         dots: false,
         infinite: false,
         speed: 300,
@@ -191,6 +191,44 @@ window.loadMainMenuSlider = function loadMainMenuSlider() {
                 breakpoint: 1366,
                 settings: {
                     slidesToShow: 8,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 1024,
+                settings: {
+                    slidesToShow: 6,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 600,
+                settings: {
+                    slidesToShow: 4,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 480,
+                settings: {
+                    slidesToShow: 3,
+                    slidesToScroll: 1
+                }
+            }
+        ]
+    });
+    $(" .menu-slider1").slick({
+        dots: false,
+        infinite: false,
+        speed: 300,
+        slidesToShow: 7,
+        slidesToScroll: 1,
+        arrows: true,
+        responsive: [
+            {
+                breakpoint: 1366,
+                settings: {
+                    slidesToShow: 7,
                     slidesToScroll: 1
                 }
             },
