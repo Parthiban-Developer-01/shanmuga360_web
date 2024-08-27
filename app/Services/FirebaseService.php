@@ -209,11 +209,26 @@ class FirebaseService
                     ],
                 ];
 
-                Arr::set($message, 'apns.payload.aps', [
-                    'sound'        => Arr::get($data, 'notification.sound', ''),
-                    'icon'         => Arr::get($data, 'notification.icon', ''),
-                    'click_action' => Arr::get($data, 'notification.click_action', ''),
-                ]);
+                $message['apns'] = [
+                    'headers' => [
+                        'apns-priority' => '10',
+                    ],
+                    'payload' => [
+                        'aps' => [
+                            'alert' => [
+                                'title' => $data['notification']['title'] ?? '',
+                                'body' => $data['notification']['body'] ?? '',
+                            ],
+                            'sound' => $data['notification']['sound'] ?? 'default', // Specify the sound key here
+                        ],
+                    ],
+                ]; 
+
+                // Arr::set($message, 'apns.payload.aps', [
+                //     'sound'        => Arr::get($data, 'notification.sound', ''),
+                //     'icon'         => Arr::get($data, 'notification.icon', ''),
+                //     'click_action' => Arr::get($data, 'notification.click_action', ''),
+                // ]);
 
                 // Process the data section, converting specific fields to strings
                 //$newData['data'] = [];
