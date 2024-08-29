@@ -1127,9 +1127,9 @@ body.al_body_template_eight section.container.popular-brands.left-shape_.positio
     padding: 0;
 }
 
-.al_body_template_eight .slick-track {
+/* .al_body_template_eight .slick-track {
     margin-left: 0 !important;
-}
+} */
 
 .al_body_template_eight .suppliers-box .suppliers-img-outer img {
     margin: 0;
