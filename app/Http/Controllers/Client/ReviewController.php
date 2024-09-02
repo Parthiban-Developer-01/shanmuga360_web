@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Client;
 
-use DB;
 use Auth;
 use DataTables;
 use Illuminate\Http\Request;
@@ -11,6 +10,9 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Client\BaseController;
 
 use App\Models\{Product, ClientCurrency, ClientPreference, LoyaltyCard,OrderProductRating,OrderDriverRating, Vendor};
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 
 class ReviewController extends BaseController
 {
@@ -91,17 +93,17 @@ class ReviewController extends BaseController
     public function update_vendor_rating(Request $request){
         try{
            $ratings= Vendor::where('id', $request->vendor_id)->update(['admin_rating' => $request->rating]);
-           
+
            if(isset($ratings)) {
             return 'Success';
         }
         return $this->errorResponse('Invalid order', 200);
-        
+
         } catch (Exception $e) {
         return $this->errorResponse($e->getMessage(), 400);
         }
             }
-        
+
 
     /**
      * Store a newly created country resource in storage.
@@ -122,7 +124,7 @@ class ReviewController extends BaseController
      */
     public function show(Request $request,$domain = '',$product_sku)
     {
-        $product =  Product::with('translation_one','media.image','vendor','reviews.reviewFiles','reviews.user')->where('sku',$product_sku)->first();
+        $product =  Product::with('translation_one','media.image','vendor','allReviews.reviewFiles','allReviews.user')->where('sku',$product_sku)->first();
         // echo '<pre>';
         // print_r($product->toArray());
         return view('backend.review.detail',compact('product'));
@@ -145,9 +147,32 @@ class ReviewController extends BaseController
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request)
+    public function update(Request $request, string $domain = '', int $id = 0)
     {
+        $update = Arr::only($request->input(), ['status']);
+
+        DB::transaction(function () use ($id, $update) {
+            $orderProductRating = OrderProductRating::findOrFail($id);
+            $orderProductRating->status = Arr::get($update, 'status', $orderProductRating->status);
+
+            $orderProductRating->save();
+
+            $product = Product::find($orderProductRating->product_id);
+            $average = $product->reviews()->avg('rating') ?? 0;
+
+            $product->averageRating = $average;
+            $product->save();
+        });
+
+        Session::flash('success', 'Review updated successfully');
+
+        if ($request->ajax()) {
+            return response()->json([
+                'status' => 'Success',
+                'message' => 'Review updated successfully',
+            ]);
         }
+    }
 
     /**
      * Remove the specified country resource from storage.
