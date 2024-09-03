@@ -164,14 +164,15 @@ class ReviewController extends BaseController
             $product->save();
         });
 
-        Session::flash('success', 'Review updated successfully');
-
         if ($request->ajax()) {
+            Session::flash('success', 'Review updated successfully');
             return response()->json([
                 'status' => 'Success',
                 'message' => 'Review updated successfully',
             ]);
         }
+
+        return back()->with('success', 'Review updated successfully');
     }
 
     /**
