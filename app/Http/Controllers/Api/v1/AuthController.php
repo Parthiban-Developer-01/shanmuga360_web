@@ -26,6 +26,7 @@ use App\Models\{User,UserVendor, Client, ClientPreference, BlockedToken, Otp, Co
 use Log;
 use App\Http\Traits\CustomerSignupSuccessEmailTrait;
 use App\Http\Traits\InfluencerTrait;
+use Illuminate\Validation\Rule;
 
 class AuthController extends BaseController
 {
@@ -302,20 +303,25 @@ class AuthController extends BaseController
         $preferences = ClientPreference::first();
         $user_registration_documents = UserRegistrationDocuments::with('primary')->get();
         $rules = [
-            'dial_code'   => 'required|string',
+            'dial_code'     => 'required|string',
             'device_type'   => 'required|string',
             'device_token'  => 'required|string',
             'country_code'  => 'required|string',
             'name'          => 'required|string|min:3|max:50',
             'password'      => 'required|string|min:6|max:50',
             'refferal_code' => 'nullable|exists:user_refferals,refferal_code',
+            'email'         => ['unique:users,email'],
+            'phone_number'  => [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code)],
         ];
+
         if($preferences->verify_email == 1){
-            $rules['email'] = 'required|email|unique:users';
+            $rules['email'][] = 'required';
         }
+
         if($preferences->verify_phone == 1){
-            $rules['phone_number'] = 'required|string|min:7|max:15|unique:users';
+            $rules['phone_number'][] = 'required';
         }
+
         if($signReq->has('has_address') && $signReq->has_address ==1 ){
             $rules['address_type']  = 'required';
             $rules['address']       = 'required';
@@ -325,31 +331,25 @@ class AuthController extends BaseController
             $rules['house_number']  = 'required';
             $rules['pincode']       = 'required';
         }
+
         if($signReq->has('has_Payment_card') && $signReq->has_Payment_card ==1 ){
             $rules['card_number']        = 'required';
             $rules['card_holder_name']   = 'required';
             $rules['card_cvv']           = 'required';
             $rules['expiry_date']        = 'required';
         }
+
         foreach ($user_registration_documents as $user_registration_document) {
             if($user_registration_document->is_required == 1){
                 $rules[$user_registration_document->primary->slug] = 'required';
             }
         }
 
-        if( (empty($signReq->email)) && (empty($signReq->phone_number)) ){
-            $rules['email']  = 'required';
-            $rules['phone_number']  = 'required';
+        if (empty($signReq->email) && empty($signReq->phone_number)){
+            if (! in_array('phone_number', $rules['phone_number'])) $rules['phone_number'][]  = 'required';
+            if (! in_array('email', $rules['email']))               $rules['email'][] = 'required';
         }
-        else{
-            if(!empty($signReq->email) && ($preferences->verify_email == 0)){
-                $rules['email'] = 'email|unique:users';
-            }
 
-            if(!empty($signReq->phone_number) && ($preferences->verify_phone == 0)){
-                $rules['phone_number'] = 'string|min:7|max:15|unique:users';
-            }
-        }
         $message['email.required'] = __('The email or phone number field is required.');
         $message['phone_number.required'] = __('The email or phone number field is required.');
         $validator = Validator::make($signReq->all(), $rules,$message);
