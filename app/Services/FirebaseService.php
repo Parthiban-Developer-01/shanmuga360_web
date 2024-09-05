@@ -5,6 +5,7 @@ namespace App\Services;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use App\Models\{ClientPreference, Order};
+use Illuminate\Support\Arr;
 
 class FirebaseService
 {
@@ -62,6 +63,7 @@ class FirebaseService
 
     public function sendNotification($data,$is_vendor = 0) //$token, $title, $body
     {
+
         $client = new Client();
          if($is_vendor == 1){
            $preference = getAdditionalPreference(['fcm_vendor_project_id']);
@@ -77,7 +79,7 @@ class FirebaseService
             return false;
         }
 
-        
+
 
 
         \Log::info('projectId');
@@ -87,8 +89,8 @@ class FirebaseService
         $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
         //$accessToken = $this->getAccessToken();
         // $accessToken = Self::getAccessToken();
-          
-        
+
+
 
 
         if (!$accessToken) {
@@ -174,10 +176,11 @@ class FirebaseService
         //print_r($newData);
 
 
-        try {
+         try {
 
             $messages = [];
             foreach ($data['registration_ids'] as $token) {
+
                 // $message = [
                 //     'token' => $token,
                 //     'notification' => [
@@ -196,7 +199,7 @@ class FirebaseService
                     }
                 }
 
-                $message['android'] = [
+                @$message['android'] = [
                     'priority' => $data['priority'] ?? 'HIGH',
                     'notification' => [
                         'icon' => $data['notification']['icon'] ?? '',
@@ -205,9 +208,31 @@ class FirebaseService
                         'channel_id' => $data['notification']['android_channel_id'] ?? '',
                     ],
                 ];
-        
+
+                $message['apns'] = [
+                    'headers' => [
+                        'apns-priority' => '10',
+                    ],
+                    'payload' => [
+                        'aps' => [
+                            'alert' => [
+                                'title' => $data['notification']['title'] ?? '',
+                                'body' => $data['notification']['body'] ?? '',
+                            ],
+                            'sound' => $data['notification']['sound'] ?? 'default', // Specify the sound key here
+                        ],
+                    ],
+                ]; 
+
+                // Arr::set($message, 'apns.payload.aps', [
+                //     'sound'        => Arr::get($data, 'notification.sound', ''),
+                //     'icon'         => Arr::get($data, 'notification.icon', ''),
+                //     'click_action' => Arr::get($data, 'notification.click_action', ''),
+                // ]);
+
                 // Process the data section, converting specific fields to strings
                 //$newData['data'] = [];
+                if(isset($data['data'])){
                 foreach ($data['data'] as $key => $value) {
                     //if (in_array($key, ['order_id', 'order_status', 'redirect_type'])) {
                         $message['data'][$key] = (string)$value;
@@ -215,6 +240,7 @@ class FirebaseService
                         //$newData['data'][$key] = $value;
                     //}
                 }
+            }
 
                 //$messages[] = $message;
 
@@ -229,7 +255,7 @@ class FirebaseService
                             'message' => $message,
                         ],
                     ]);
-    
+
                     $results[] = [
                         'status' => 'fulfilled',
                         'body' => (string) $response->getBody()
@@ -271,7 +297,7 @@ class FirebaseService
             // ->then($handleResponses)
             // ->wait();
 
-       
+
             \Log::info('response');
             \Log::info($data);
             \Log::info($messages);
@@ -287,7 +313,7 @@ class FirebaseService
             //         'message' => $messages,
             //     ],
             // ]);
-            
+
             // return json_decode($response->getBody(), true);
         } catch (RequestException $e) {
             // Handle the error appropriately

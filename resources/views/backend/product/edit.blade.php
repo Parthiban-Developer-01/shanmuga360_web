@@ -864,7 +864,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                     </div>
                     @endif
                 @endif
-                @if($getAdditionalPreference['product_measurment'] == 1)
+                {{-- @if($getAdditionalPreference['product_measurment'] == 1)
                         <div class="card-box">
                             <div class="col-md-12">
                                 <div class="table-responsive">
@@ -875,7 +875,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                                                 <th>{{__('Variant')}}</th>
                                                 @endif
                                                 @foreach($measurements as $data)
-                                                    <th>{{ $data->key }} (In cm)</th>
+                                                    <th>{{ $data->masterMeasurementKey->key_name }} (In cm)</th>
                                                 @endforeach
                                                
                                             </tr>
@@ -896,8 +896,8 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                                                         </td>
                                                         @foreach($measurements as $data)
                                                         <td>
-                                                            <input type="hidden" name="key_id[]" value="{{ $data->id }}">
-                                                            <input type="{{ $data->field_type == 0 ? 'text' : '' }}" class="form-control" name="key_value[{{ $data->id }}][{{ $varnt->id }}][]" value="{{ isset($productMeasurementData[$data->id][$varnt->id]) ? $productMeasurementData[$data->id][$varnt->id] : '' }}" placeholder="Enter the measurement in cm" required>
+                                                            <input type="hidden" name="key_id[]" value="{{ $data->masterMeasurementKey->id }}">
+                                                            <input type="{{ $data->field_type == 0 ? 'text' : '' }}" class="form-control" name="key_value[{{ $data->masterMeasurementKey->id }}][{{ $varnt->id }}][]" value="{{ isset($productMeasurementData[ $data->masterMeasurementKey->id ][$varnt->id]) ? $productMeasurementData[ $data->masterMeasurementKey->id ][$varnt->id] : '' }}" placeholder="Enter the measurement in cm" required>
                                                         </td>
                                                         @endforeach
 
@@ -909,8 +909,8 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                                                 <tr class="measurement-row">
                                                     @foreach($measurements as $data)
                                                     <td>
-                                                        <input type="hidden" name="key_id[]" value="{{ $data->id }}">
-                                                        <input type="{{ $data->field_type == 0 ? 'text' : '' }}" class="form-control" name="key_value[]" value="{{ isset($productMeasurementData[$data->id][null]) ? $productMeasurementData[$data->id][null] : '' }}" placeholder="Enter the measurement in cm" required>
+                                                        <input type="hidden" name="key_id[]" value="{{ $data->masterMeasurementKey->id }}">
+                                                        <input type="{{ $data->field_type == 0 ? 'text' : '' }}" class="form-control" name="key_value[]" value="{{ isset($productMeasurementData[$data->masterMeasurementKey->id][null]) ? $productMeasurementData[ $data->masterMeasurementKey->id ][null] : '' }}" placeholder="Enter the measurement in cm" required>
                                                     </td>
                                                     @endforeach
                                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -921,7 +921,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                                 </div>
                             </div>
                         </div>
-                    @endif
+                    @endif --}}
 
                 @if( p2p_module_status() || is_attribute_enabled())
                     @if(!empty($productAttributes))

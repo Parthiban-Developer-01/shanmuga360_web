@@ -35,7 +35,7 @@ use App\Exports\VendorPaymentReportExport;
 use App\Models\VendorRegistrationDocument;
 use App\Http\Controllers\ShiprocketController;
 use App\Http\Controllers\Client\{BaseController, VendorPayoutController};
-use App\Models\{AddonOption, AddonOptionTranslation, CsvProductImport, Vendor, CsvVendorImport, VendorSlot, VendorDineinCategory, VendorBlockDate, Category, ServiceArea, ClientLanguage, ClientCurrency, AddonSet, AddonSetTranslation, Bid, BidRequest, ProductTranslation, Client, ClientPreference, Country, EstimateAddonOption, EstimateProduct, Product, Type, VendorCategory,UserPermissions, VendorDocs, SubscriptionPlansVendor, SubscriptionInvoicesVendor, SubscriptionInvoiceFeaturesVendor, SubscriptionFeaturesListVendor, VendorDineinTable, Woocommerce,TaxCategory, PayoutOption, VendorConnectedAccount, OrderVendor, ProductAddon,ProductVariant, ProductCategory, ProductImage, ShippingOption, VendorPayout,VendorRegistrationSelectOption,TaxRate, VendorMedia,CsvQrcodeImport,VendorFacilty,Facilty, OrderVendorProduct, RoleOld, VendorSection,VendorMultiBanner, VendorMinAmount, VendorAdditionalInfo};
+use App\Models\{MasterMeasurementKey,AddonOption, AddonOptionTranslation, CsvProductImport, Vendor, CsvVendorImport, VendorSlot, VendorDineinCategory, VendorBlockDate, Category, ServiceArea, ClientLanguage, ClientCurrency, AddonSet, AddonSetTranslation, Bid, BidRequest, ProductTranslation, Client, ClientPreference, Country, EstimateAddonOption, EstimateProduct, Product, Type, VendorCategory,UserPermissions, VendorDocs, SubscriptionPlansVendor, SubscriptionInvoicesVendor, SubscriptionInvoiceFeaturesVendor, SubscriptionFeaturesListVendor, VendorDineinTable, Woocommerce,TaxCategory, PayoutOption, VendorConnectedAccount, OrderVendor, ProductAddon,ProductVariant, ProductCategory, ProductImage, ShippingOption, VendorPayout,VendorRegistrationSelectOption,TaxRate, VendorMedia,CsvQrcodeImport,VendorFacilty,Facilty, OrderVendorProduct, RoleOld, VendorSection,VendorMultiBanner, VendorMinAmount, VendorAdditionalInfo};
 
 class VendorController extends BaseController
 {
@@ -784,6 +784,8 @@ class VendorController extends BaseController
 
     /**   show vendor page - category tab      */
     public function vendorCategory($domain = '', $id){
+
+        $getAdditionalPreference = getAdditionalPreference(['product_measurment']);
         $csvVendors = [];
         $vendor = Vendor::findOrFail($id);
         $VendorCategory = VendorCategory::where('vendor_id', $id)->where('status', 1)->pluck('category_id')->toArray();
@@ -830,8 +832,18 @@ class VendorController extends BaseController
         $roles = RoleOld::where('status',1)->get();
         $data = $this->SettingFunction($vendor,$id);
         $category=Category::whereIn('id',$VendorCategory)->get();
-        $measurementsOpted=Measurements::where('vendor_id',$vendor->id)->get();
-        $dataMerge = array_merge($data,['client_preferences' => $client_preferences, 'vendor' => $vendor, 'tab' => 'category', 'html' => $tree, 'languages' => $langs, 'addon_sets' => $addons, 'VendorCategory' => $VendorCategory, 'measurementsOpted'=>$measurementsOpted,'category'=>$category,'categoryToggle' => $categoryToggle, 'templetes' => $templetes, 'builds' => $build,'csvVendors'=> $csvVendors, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'clientCurrency'=>$clientCurrency,'facilties'=>$facilties,'roles' => $roles]);
+        if($getAdditionalPreference['product_measurment'] == 1){
+
+            $keys=MasterMeasurementKey::all();
+
+            $measurementsOpted=Measurements::with('masterMeasurementKey')->where('vendor_id',$vendor->id)->get();
+            $dataMerge = array_merge($data,['client_preferences' => $client_preferences, 'vendor' => $vendor, 'tab' => 'category', 'html' => $tree, 'languages' => $langs, 'addon_sets' => $addons, 'VendorCategory' => $VendorCategory, 'measurementsOpted'=>$measurementsOpted,'keys'=>$keys,'category'=>$category,'categoryToggle' => $categoryToggle, 'templetes' => $templetes, 'builds' => $build,'csvVendors'=> $csvVendors, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'clientCurrency'=>$clientCurrency,'facilties'=>$facilties,'roles' => $roles]);
+     
+        }
+        else{
+            $dataMerge = array_merge($data,['client_preferences' => $client_preferences, 'vendor' => $vendor, 'tab' => 'category', 'html' => $tree, 'languages' => $langs, 'addon_sets' => $addons, 'VendorCategory' => $VendorCategory,'category'=>$category,'categoryToggle' => $categoryToggle, 'templetes' => $templetes, 'builds' => $build,'csvVendors'=> $csvVendors, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'clientCurrency'=>$clientCurrency,'facilties'=>$facilties,'roles' => $roles]);
+
+        }
 
         return view('backend.vendor.vendorCategory')->with($dataMerge);
     }
@@ -1261,38 +1273,33 @@ class VendorController extends BaseController
             $sku_url = $sku_url.".".$vendor_name;
         }
 
-        $total_delivery_fees = OrderVendor::where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
+        $OrderVendor = OrderVendor::whereHas('orderDetail', function ($query) {
+                $query->where('payment_status', 1);
+                })->where('vendor_id', $id)
+                ->orderBy('id','desc')
+                ->where('order_status_option_id','!=',3);
         if ($user->is_superadmin == 0) {
-            $total_delivery_fees = $total_delivery_fees->whereHas('vendor.permissionToUser', function ($query) use($user) {
+            $total_delivery_fees = $OrderVendor->whereHas('vendor.permissionToUser', function ($query) use($user) {
                 $query->where('user_id', $user->id);
             });
         }
-        $total_delivery_fees = $total_delivery_fees->sum('delivery_fee');
-
-        $total_promo_amount = OrderVendor::where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
+        $total_delivery_fees = $OrderVendor->sum('delivery_fee');
+ 
+        $total_promo_amount = OrderVendor::whereHas('orderDetail', function ($query) {
+            $query->where('payment_status', 1);
+        })->where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
         if ($user->is_superadmin == 0) {
             $total_promo_amount = $total_promo_amount->whereHas('vendor.permissionToUser', function ($query) use($user) {
                 $query->where('user_id', $user->id);
             });
         }
         $total_promo_amount = $total_promo_amount->where('coupon_paid_by', 0)->sum('discount_amount');
-
-        $total_admin_commissions = OrderVendor::where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
-        if ($user->is_superadmin == 0) {
-            $total_admin_commissions = $total_admin_commissions->whereHas('vendor.permissionToUser', function ($query) use($user) {
-                $query->where('user_id', $user->id);
-            });
-        }
-        $total_admin_commissions = $total_admin_commissions->sum(DB::raw('admin_commission_percentage_amount + admin_commission_fixed_amount'));
-
-        $total_order_value = OrderVendor::where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
-        if ($user->is_superadmin == 0) {
-            $total_order_value = $total_order_value->whereHas('vendor.permissionToUser', function ($query) use($user) {
-                $query->where('user_id', $user->id);
-            });
-        }
-        $total_order_value = $total_order_value->sum('payable_amount') - $total_delivery_fees;
-
+       
+   
+        $total_admin_commissions = $OrderVendor->sum(DB::raw('admin_commission_percentage_amount + admin_commission_fixed_amount'));
+     
+        $total_order_value = $OrderVendor->sum('payable_amount') - $total_delivery_fees;
+   
         $vendor_payouts = VendorPayout::where('vendor_id', $id)->orderBy('id','desc');
         if($user->is_superadmin == 0){
             $vendor_payouts = $vendor_payouts->whereHas('vendor.permissionToUser', function ($query) use($user) {

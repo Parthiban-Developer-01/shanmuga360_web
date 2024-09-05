@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
-use DB;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\Order;
 use App\Models\Country;
@@ -38,6 +38,11 @@ class CartController extends BaseController
 
     private $field_status = 2;
 
+    public function __construct()
+    {
+        $code = Client::orderBy('id','asc')->value('code');
+        $this->folderName = '/'.$code.'/cart';
+    }
     public function index(Request $request)
     {
 
@@ -177,7 +182,11 @@ class CartController extends BaseController
             }
             $already_added_product_in_cart = CartProduct::where(["product_id" => $request->product_id, 'cart_id' => $cart_detail->id])->first();
             $already_added_product_variant_in_cart = CartProduct::where(["variant_id" => $request->product_variant_id, 'cart_id' => $cart_detail->id])->first();
+            $totalQuantity = (!empty($already_added_product_variant_in_cart) ? $already_added_product_variant_in_cart->quantity : 0) + $request->quantity;
 
+            if($product->has_inventory == 1 && $totalQuantity > $productVariant->quantity){
+                return response()->json(['error' => __('You have exceeded the maximum quantity.')], 404);
+            }
 
             $additionalPreference = getAdditionalPreference(['is_service_product_price_from_dispatch']);
             if( (@$luxury_option->id == 6) && ($additionalPreference['is_service_product_price_from_dispatch'] ==1) ){
@@ -564,6 +573,16 @@ class CartController extends BaseController
         if (!$cartProduct) {
             return response()->json(['error' => __('Product not exist in cart.')], 404);
         }
+        $variant_id = $cartProduct->variant_id;
+        $productDetail = Product::with([
+            'variant' => function ($sel) use ($variant_id) {
+                $sel->where('id', $variant_id);
+                $sel->groupBy('product_id');
+            }
+        ])->find($cartProduct->product_id);
+        if($productDetail->has_inventory == 1 && $productDetail->variant[0]->quantity < $request->quantity){
+            return response()->json(['error' => __('You have exceeded the maximum quantity.')], 404);
+        }
         $cartProduct->quantity = $request->quantity;
         $cartProduct->save();
         $totalProducts = CartProduct::where('cart_id', $cart->id)->sum('quantity');
@@ -752,7 +771,9 @@ class CartController extends BaseController
             'vendorProducts.product.cartRentalProtections',
             'vendorProducts.product.bookingOptions.bookingOption',
             'vendorProducts.product.cartBookingOptions.bookingOption',
-        ]);
+        ])->whereHas('product', function ($q) {
+            $q->where('is_live', 1);
+        });
 
         $cartData = $cartData->select('vendor_id','cart_id', 'vendor_dinein_table_id','dispatch_agent_id', 'is_cart_checked')->where('status', [0, 1])->where('cart_id', $cartID)->groupBy('vendor_id')->orderBy('created_at', 'asc')->get();
 
@@ -1910,11 +1931,16 @@ class CartController extends BaseController
         //     $cart->total_payable_amount  += $totalDeliveryCharges;
         // }
 
-        if($delivery_status == 0 && @$duration->closed_store_order_scheduled == 1)
-        {
+        if($delivery_status == 0 && @$duration->closed_store_order_scheduled == 1) {
             $cart->deliver_status = 1;
         }else{
             $cart->deliver_status = $delivery_status;
+        }
+        if($cart->deliver_status == 0){
+          
+            $cart->cart_error_message = !empty(Auth::user()->id)
+                ? __("We cannot deliver this product!")
+                : __("Please login before placing an order!");
         }
         $cart->loyalty_amount = $loyalty_amount_saved;
 
@@ -2713,11 +2739,40 @@ class CartController extends BaseController
             return response()->json(['status'=>'Success', 'data' => 'Booking Option has been deleted successfully'], 200);
         }
 
-        $cartBookingOption = new CartBookingOption();
+        $cartBookingOption = new CarBookingOption();
         $cartBookingOption->product_id = $request->product_id;
         $cartBookingOption->booking_option_id = $bookingOption->id;
         $cartBookingOption->cart_id = $request->cart_id;
         $cartBookingOption->save();
         return response()->json(['status'=>'Success', 'data' => 'Booking Option has been updated successfully'], 200);
+     }
+     public function cartAttachment(Request $request){
+        try{
+            $validator = Validator::make(request()->all(),[
+                'cart_id' => 'required'
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['status' => 201,'message' => $validator->errors()->first()], 201);
+            }
+            if($request->has('cart_id')){
+                $cart=Cart::where('id',$request->cart_id);
+                if($request->has('file')){
+                    $file = $request->file('file');
+                    $attachment_path = Storage::disk('s3')->put($this->folderName, $file, 'public');
+                    $url = Storage::disk('s3')->url($attachment_path);
+                    $cart->update(['attachment_path'=>$attachment_path]);
+
+                    return response()->json(['status'=>'Success', 'message' => 'Attchment Added Successfully','data'=>[
+                        'url'=>$url
+                    ]], 200);
+                }
+                else{
+                    return response()->json(['status'=>'Error', 'data' => 'Attchment Not Found'], 400);
+                }
+            }
+        }
+        catch(\Exception $ex){
+            return response()->json(['status'=>'Error', 'message'=>$ex->getMessage()]);       
+        }
      }
 }

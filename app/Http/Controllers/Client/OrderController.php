@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Front\QuickApiController;
 use App\Models\RescheduleOrder;
 
-use App\Models\{OrderDocument, Tax, Order, User, VendorOrderDispatcherStatus, OrderStatusOption, Nomenclature, NomenclatureTranslation, DispatcherStatusOption, VendorOrderStatus, ClientPreference, NotificationTemplate, OrderProduct, OrderVendor, UserAddress, Vendor, OrderReturnRequest, UserDevice, UserVendor, LuxuryOption, ClientCurrency, UserDocs, UserRegistrationDocuments, OrderCancelRequest, CaregoryKycDoc, ThirdPartyAccounting, OrderVendorReport, OrderRefund, Wallet, OrderProductDispatchRoute, ProductVariant, Cart, ClientPreferenceAdditional, OrderLongTermServices, Currency, EmailTemplate, ProcessorProduct, OrderLongTermServiceSchedule, Product, OrderProductDispatchReturnRoute, OrderVendorProduct, VendorOrderProductStatus, ProductBooking};
+use App\Models\{UserMeasurement,OrderDocument, Tax, Order, User, VendorOrderDispatcherStatus, OrderStatusOption, Nomenclature, NomenclatureTranslation, DispatcherStatusOption, VendorOrderStatus, ClientPreference, NotificationTemplate, OrderProduct, OrderVendor, UserAddress, Vendor, OrderReturnRequest, UserDevice, UserVendor, LuxuryOption, ClientCurrency, UserDocs, UserRegistrationDocuments, OrderCancelRequest, CaregoryKycDoc, ThirdPartyAccounting, OrderVendorReport, OrderRefund, Wallet, OrderProductDispatchRoute, ProductVariant, Cart, ClientPreferenceAdditional, OrderLongTermServices, Currency, EmailTemplate, ProcessorProduct, OrderLongTermServiceSchedule, Product, OrderProductDispatchReturnRoute, OrderVendorProduct, VendorOrderProductStatus, ProductBooking};
 use App\Models\Client as ClientData;
 
 use DB;
@@ -957,6 +957,12 @@ class OrderController extends BaseController
         if (!empty($order->recurring_booking_time)) {
             $recurring_booking = OrderLongTermServiceSchedule::where(['order_number' => $order->order_number])->get();
         }
+        $user_measurement='';
+        if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+            $userId=$order->user_id;
+            $user_measurement=UserMeasurement::with('measurementDetails')->where('user_id',$userId)->get();
+            $user_measurement=$user_measurement;
+        }
 
         return view('backend.order.view')->with([
             'vendor_id' => $vendor_id,
@@ -976,7 +982,8 @@ class OrderController extends BaseController
             'driver_data' => (($driver_data) ? json_decode($driver_data) : ''),
             'nomenclatureProductOrderForm' => $nomenclatureProductOrderForm,
             'recurring_booking' => $recurring_booking,
-            'tax_amount' => $tax_amount ?? 0
+            'tax_amount' => $tax_amount ?? 0,
+            'user_measurement'=>$user_measurement
         ]);
     }
 

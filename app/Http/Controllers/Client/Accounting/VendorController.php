@@ -66,6 +66,9 @@ class VendorController extends Controller{
             if((!empty($from_date)) && (!empty($to_date))){
                 $query->between($from_date." 00:00:00", $to_date." 23:59:59");
             }
+             $query->wherehas('orderDetail',function ($q) {
+                $q->where('payment_status', 1);
+                 });
         }])->where('status', '!=', '2')->where('is_seller', 0)->orderBy('id', 'desc');
         
         if (Auth::user()->is_superadmin == 0) {
@@ -86,6 +89,7 @@ class VendorController extends Controller{
         // }
 
         $vendors = $this->getVendors($request);
+ 
         // foreach ($vendors as $vendor) {
 
         //     $vendor->total_paid = 0.00;

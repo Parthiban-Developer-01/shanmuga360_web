@@ -217,6 +217,44 @@ window.loadMainMenuSlider = function loadMainMenuSlider() {
             }
         ]
     });
+    $(" .menu-slider1").slick({
+        dots: false,
+        infinite: false,
+        speed: 300,
+        slidesToShow: 7,
+        slidesToScroll: 1,
+        arrows: true,
+        responsive: [
+            {
+                breakpoint: 1366,
+                settings: {
+                    slidesToShow: 7,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 1024,
+                settings: {
+                    slidesToShow: 6,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 600,
+                settings: {
+                    slidesToShow: 4,
+                    slidesToScroll: 1
+                }
+            },
+            {
+                breakpoint: 480,
+                settings: {
+                    slidesToShow: 3,
+                    slidesToScroll: 1
+                }
+            }
+        ]
+    });
 }
 
 loadMainMenuSlider();
@@ -1237,7 +1275,6 @@ $(document).on("click", "#order_placed_btn", async function () {
     let comment_for_pickup_driver = $("input[name='comment_for_pickup_driver']").val(); //commnet for pickup
     let comment_for_dropoff_driver = $("input[name='comment_for_dropoff_driver']").val(); //commnet for dropoff
     let comment_for_vendor = $("input[name='comment_for_vendor']").val(); //commnet for vendor
-
     var bookingOptionId = '';
     var rentalProtectionId = '';
     // var addonsId = '';
@@ -1282,8 +1319,10 @@ $(document).on("click", "#order_placed_btn", async function () {
             type: "POST",
             dataType: 'json',
             url: update_cart_schedule,
-            data: { specific_instructions: specific_instructions, task_type: task_type, schedule_dropoff: schedule_dropoff, schedule_pickup: schedule_pickup, schedule_dt: schedule_dt, comment_for_pickup_driver: comment_for_pickup_driver, comment_for_dropoff_driver: comment_for_dropoff_driver, comment_for_vendor: comment_for_vendor, delivery_type: delivery_type, slot: slot, dropoff_scheduled_slot: slot_dropoff, address: address, payable_amount: cartAmount },
-            success: function (response) {
+            data: {
+                specific_instructions: specific_instructions, task_type: task_type, schedule_dropoff: schedule_dropoff, schedule_pickup: schedule_pickup, schedule_dt: schedule_dt, comment_for_pickup_driver: comment_for_pickup_driver, comment_for_dropoff_driver: comment_for_dropoff_driver, comment_for_vendor: comment_for_vendor, delivery_type: delivery_type, slot: slot, dropoff_scheduled_slot: slot_dropoff, address: address, payable_amount: cartAmount
+            }
+            , success: function (response) {
                 $(".error_prescription").attr("style", "display:none");
                 if (response.status == "passbase_submitted") {
                     Swal.fire({
@@ -1319,6 +1358,7 @@ $(document).on("click", "#order_placed_btn", async function () {
                         url: payment_option_list_url,
                         success: function (response) {
                             if (response.status == "Success") {
+
                                 // $('#v_pills_tab').html('');
                                 $('#v_pills_tabContent').html('');
                                 // let payment_method_template = _.template($('#payment_method_template').html());
@@ -2150,6 +2190,7 @@ window.placeOrder = function placeOrder(address_id = 0, payment_option_id, trans
     var task_type = $("input[name='task_type']").val();
     var schedule_dt = $("#schedule_datetime").val();
     var slot = $("#slot").val();
+    var path_from_cart = $("#path_from_cart").val();
     if (business_type == 'laundry' && scheduling_with_slots == 1) {
         var schedule_dropoff_slot = $("#schedule_dropoff_slot").val();
     } else {
@@ -2170,10 +2211,10 @@ window.placeOrder = function placeOrder(address_id = 0, payment_option_id, trans
         type: "POST",
         dataType: 'json',
         url: place_order_url,
-        data: { address_id: address_id, payment_option_id: payment_option_id, transaction_id: transaction_id, tip: tip, task_type: task_type, schedule_dt: schedule_dt, is_gift: is_gift, delivery_type: delivery_type, slot: slot, total_fixed_fee_amount: total_fixed_fee_amount, other_taxes_string: other_taxes_string, schedule_dropoff_slot: schedule_dropoff_slot, is_postpay: post_pay_edit_order, total_amount: total_amount },
-
+        data: { path_from_cart: path_from_cart, address_id: address_id, payment_option_id: payment_option_id, transaction_id: transaction_id, tip: tip, task_type: task_type, schedule_dt: schedule_dt, is_gift: is_gift, delivery_type: delivery_type, slot: slot, total_fixed_fee_amount: total_fixed_fee_amount, other_taxes_string: other_taxes_string, schedule_dropoff_slot: schedule_dropoff_slot, is_postpay: post_pay_edit_order, total_amount: total_amount },
         success: function (response) {
             if (response.status == "Success") {
+
                 setTimeout(function () {
                     window.location.href = `${base_url}/order/success/${response.data.id}`;
                 }, 1000)
@@ -2218,6 +2259,7 @@ window.placeOrderBeforePayment = function placeOrderBeforePayment(address_id = 0
     var slot = $("#slot").val();
     var other_taxes_string = $("#other_taxes_string").val();
     var is_gift = $('#is_gift:checked').val() ?? 0;
+    var path_from_cart = $("#path_from_cart").val();
     // place_order_url=domain+/user/
     if ((task_type == 'schedule') && (schedule_dt == '')) {
         $("#proceed_to_pay_modal").modal('hide');
@@ -2232,7 +2274,7 @@ window.placeOrderBeforePayment = function placeOrderBeforePayment(address_id = 0
         dataType: 'json',
         async: false,
         url: place_order_url,
-        data: { address_id: address_id, payment_option_id: payment_option_id, tip: tip, task_type: task_type, schedule_dt: schedule_dt, is_gift: is_gift, slot: slot, other_taxes_string: other_taxes_string },
+        data: { path_from_cart: path_from_cart, address_id: address_id, payment_option_id: payment_option_id, tip: tip, task_type: task_type, schedule_dt: schedule_dt, is_gift: is_gift, slot: slot, other_taxes_string: other_taxes_string },
         success: function (response) {
             if (response.status == "Success") {
                 orderResponse = response.data;

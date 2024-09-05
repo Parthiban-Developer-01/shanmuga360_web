@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\v1\v2;
 
-use DB;
-use Session;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use DateTime;
 use DateTimeZone;
 use Carbon\Carbon;
@@ -121,8 +121,8 @@ class HomeController extends BaseController
             if ($request->has('ref')) {
                 session(['referrer' => $request->query('ref')]);
             }
-            $latitude = Session::get('latitude') ?? null;
-            $longitude = Session::get('longitude') ?? null;
+            $latitude = Session::get('latitude') ?? $request->latitude;
+            $longitude = Session::get('longitude') ?? $request->longitude;
             $curId = Session::get('customerCurrency');
             $preferences = Session::get('preferences');
             $user = Auth::user();
@@ -374,7 +374,8 @@ class HomeController extends BaseController
                 Redis::expire($this->loc_key, $this->cache_minutes);
             }
         }
-
+            $distance_unit=$clientPreferences->distance_unit_for_time;
+            $homeData['distance_unit'] = $distance_unit;
             return $this->successResponse($homeData);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode());

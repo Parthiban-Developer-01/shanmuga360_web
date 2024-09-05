@@ -223,7 +223,9 @@ class OrderController extends BaseController
 
                     $cart_products = CartProduct::with(['product.pimage', 'product.variants', 'product.taxCategory.taxRate', 'coupon' => function ($query) use ($cart) {
                         $query->where('cart_id', $cart->id);
-                    },'coupon.promo', 'product.addon','vendorProducts.productVariantByRoles'])->where('cart_id', $cart->id)->where('is_cart_checked', 1)->where('status', [0, 1])->orderBy('created_at', 'asc')->get();
+                    },'coupon.promo', 'product.addon','vendorProducts.productVariantByRoles'])->where('cart_id', $cart->id)->where('is_cart_checked', 1)->where('status', [0, 1])->orderBy('created_at', 'asc')->whereHas('product', function ($q) {
+                        $q->where('is_live', 1);
+                    })->get();
 
                     $total_subscription_discount = $total_delivery_fee = $total_service_fee = 0;
                     $total_subscription_discount = 0;
@@ -299,7 +301,9 @@ class OrderController extends BaseController
                     $order->additional_price = $additional_price ?? null;
                     // $order->specific_instructions = $cart->specific_instructions ?? null;
                     $order->specific_instructions = $request->specific_instructions ?? null;
-
+                    if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                        $order->attachment_path=$cart->attachment_path;
+                    }
                     $order->is_gift = $request->is_gift ?? 0;
                     $order->user_latitude = $latitude ? $latitude : null;
                     $order->user_longitude = $longitude ? $longitude : null;
@@ -1260,6 +1264,13 @@ class OrderController extends BaseController
                             $this->sendOrderPushNotificationVendors($super_admin, $vendor_order_detail);
                         }
                         $this->sendSuccessSMS($request, $order);
+                        if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                            $cart = Cart::where('user_id', $user->id)->first();
+                            if($cart->attachment_path){
+                                $cart->attachment_path=Null;
+                            }
+                            $cart->save();
+                        }
                     }
                     DB::commit();
 

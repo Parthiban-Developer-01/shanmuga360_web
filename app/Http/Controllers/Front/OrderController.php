@@ -46,6 +46,7 @@ use App\Models\OrderProductPrescription;
 use App\Models\SubscriptionInvoicesUser;
 use App\Models\UserRegistrationDocuments;
 use App\Models\DriverRegistrationDocument;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Session as FacadesSession;
 
 use App\Models\{
@@ -1817,9 +1818,6 @@ class OrderController extends FrontController
             return $this->errorResponse($response->message, $response->code ?? 400);
         }
     }
-
-
-
     public function orderSave($request, $paymentStatus)
     {
         try {
@@ -1845,7 +1843,7 @@ class OrderController extends FrontController
             $editlimit_datetime = Carbon::now()->toDateTimeString();
             $order_edit_before_hours = 0;
             $is_service_product_price_from_dispatch = 0;
-            $additionalPreferences = getAdditionalPreference(['is_tax_price_inclusive', 'is_gift_card', 'is_service_product_price_from_dispatch', 'order_edit_before_hours', 'is_show_vendor_on_subcription', 'is_service_price_selection', 'stock_notification_before', 'stock_notification_qunatity']);
+            $additionalPreferences = getAdditionalPreference(['product_measurment','is_tax_price_inclusive', 'is_gift_card', 'is_service_product_price_from_dispatch', 'order_edit_before_hours', 'is_show_vendor_on_subcription', 'is_service_price_selection', 'stock_notification_before', 'stock_notification_qunatity']);
 
             if (($action == 'on_demand') && ($additionalPreferences['is_service_product_price_from_dispatch'] == 1)) {
                 $getOnDemandPricingRule = getOnDemandPricingRule($action, Session::get('onDemandPricingSelected'), $additionalPreferences);
@@ -2034,9 +2032,10 @@ class OrderController extends FrontController
             /* Save initial details of order */
             $order->payable_amount = $request->total_amount;
             $order->total_amount = $request->total_amount;
-
+            if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                $order->attachment_path=$cart->attachment_path;
+            }
             $order->save();
-
 
             /* Updating order prescription if any */
             $cart_prescriptions = CartProductPrescription::where('cart_id', $cart->id)->get();
@@ -2990,7 +2989,7 @@ class OrderController extends FrontController
             //     $payable_amount = ($request->total_amount + $fixed_fee_amount) - $loyalty_amount_saved ;
             // }
 
-            $ex_gateways_wallet = [4, 36, 40, 41, 22]; // stripe,mycash,userede,openpay
+            $ex_gateways_wallet = [4,5,36, 40, 41, 22]; // stripe,mycash,userede,openpay,paystack
 
             // $tip_amount = 0;
             // if (isset($request->tip)) {
@@ -3334,6 +3333,13 @@ class OrderController extends FrontController
             // if(){
             // $this->bookingSlot($vendor_cart_products);
             // }
+            if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
+                $cart = Cart::where('user_id', $user->id)->first();
+                if($cart->attachment_path){
+                    $cart->attachment_path=Null;
+                }
+                $cart->save();
+            }
 
             DB::commit();
             $blockchain_route = ClientPreferenceAdditional::where('key_name', 'blockchain_route_formation')->first();
