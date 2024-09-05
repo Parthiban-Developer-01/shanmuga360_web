@@ -301,7 +301,31 @@
                     utilsScript: "{{asset('assets/js/utils.js')}}",
                     initialCountry: "{{ Session::get('default_country_code','US') }}",
                 });
-                $('.dropify').dropify();
+                // Initialize Dropify
+                var drEvent = $('.dropify').dropify();
+
+                drEvent.on('dropify.beforeClear', function(event, element){
+                    return confirm("Are you sure you want to remove this image?");
+                });
+
+                // Set up the event listener for afterClear
+                drEvent.on('dropify.afterClear', function(event, element){
+                    var removeUri = "{{route('user.removeProfileImage')}}"; // Define the route for removing the image
+                    $.ajax({
+                        type: "POST",
+                        url: removeUri,
+                        data: {
+                            _token: "{{ csrf_token() }}", // Include CSRF token for security
+                            user_id: "{{ $user->id }}" // Pass any necessary data
+                        },
+                        success: function(response) {
+                            console.log("Profile image removed successfully.");
+                        },
+                        error: function(response) {
+                            alert("An error occurred while removing the profile image.");
+                        }
+                    });
+                });
             },
             error: function (data) {
             }
