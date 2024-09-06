@@ -598,43 +598,43 @@
             contentType: false,
             processData: false,
             success: function(response) {
-                // location.reload();
-                // if (response.status == 'success') {
-                //      $("#import-form").modal('hide');
-                //     $('#p-message').empty();
-                //     $('#p-message').append('Document uploaded Successfully!');
-                //     setTimeout(function() {
-                //         location.reload();
-                //     }, 2000);
+                location.reload();
+                if (response.status == 'success') {
+                     $("#import-form").modal('hide');
+                    $('#p-message').empty();
+                    $('#p-message').append('Document uploaded Successfully!');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
 
-                // } else {
-                //     $('#p-message').empty();
-                //     $('#p-message').append('Document uploading Failed!');
-                //     setTimeout(function() {
-                //         location.reload();
-                //     }, 2000);
-                //     $(".show_all_error.invalid-feedback").show();
-                //     $(".show_all_error.invalid-feedback").text(response.message);
+                } else {
+                    $('#p-message').empty();
+                    $('#p-message').append('Document uploading Failed!');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
+                    $(".show_all_error.invalid-feedback").show();
+                    $(".show_all_error.invalid-feedback").text(response.message);
 
-                // }
-                // return response;
+                }
+                return response;
             },
             beforeSend: function() {
                 $('#p-message').empty();
-                $('#p-message').append('Document uploading!');
+                $('#p-message').append('Please Upload Required Documents!');
 
-                // setTimeout(function() {
-                //     location.reload();
-                // }, 2000);
+                setTimeout(function() {
+                    location.reload();
+                }, 2000);
 
                 $(".loader_box").show();
             },
             complete: function() {
                 $('#p-message').empty();
-                $('#p-message').append('Document uploading!');
-                // setTimeout(function() {
-                //     location.reload();
-                // }, 2000);
+                $('#p-message').append('Please Upload Required Documents!');
+                setTimeout(function() {
+                    location.reload();
+                }, 2000);
 
 
                 $(".loader_box").hide();

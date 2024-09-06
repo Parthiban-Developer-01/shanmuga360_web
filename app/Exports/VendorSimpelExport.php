@@ -59,7 +59,7 @@ class VendorSimpelExport implements FromCollection, WithHeadings, WithMapping{
     public function headings(): array{
         $vendor_registration_documents = VendorRegistrationDocument::with('primary')->get();
         $heding = [
-            __('Upload logo'),
+            __("Upload Logo"),
             __('Upload Banner Image'),
             __('Name'),
              __('Description'),
