@@ -903,7 +903,7 @@ class AuthController extends BaseController
                 $mail_from = $data->mail_from;
                 DB::table('password_resets')->insert(['email' => $request->email, 'token' => $token, 'created_at' => Carbon::now()]);
                 $email_template_content = '';
-                $email_template = EmailTemplate::where('id', 3)->first();
+                $email_template = EmailTemplate::withInactive()->where('id', 3)->first();
                 if ($email_template) {
                     $email_template_content = $email_template->content;
 
