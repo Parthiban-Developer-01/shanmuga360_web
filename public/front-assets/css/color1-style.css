@@ -11434,7 +11434,7 @@ footer.footer-christmas .social-white i:hover {
 
 .product-right .border-product {
     padding-top: 15px;
-    padding-bottom: 20px;
+    padding-bottom: 20px !important;
     border-top: 1px dashed #ddd
 }
 
