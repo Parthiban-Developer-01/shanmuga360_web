@@ -153,12 +153,12 @@ ul li {margin: 0 0 10px;color: #6c757d;}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="p-2">
+                                            <div class="p-2 cont-price">
                                                 <h3 class="heading mt-0 mb-2"><b>{{ __($plan->title) }}</b></h3>
                                                 <div class="pricing-content">
                                                     <p>{{ __($plan->description) }}</p>
                                                 </div>
-                                                <ul class="mb-3">
+                                                <ul class="featuresList">
                                                     @foreach($plan->features as $feature)
                                                         <li><i class="fa fa-check"></i>{{ __($feature->percent_value ?? '') }} {{ __($feature->feature->title) }}</li>
                                                     @endforeach
