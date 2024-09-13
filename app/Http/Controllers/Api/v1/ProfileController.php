@@ -211,7 +211,7 @@ class ProfileController extends BaseController
      */
     public function profile(Request $request)
     {
-        $user = User::with('country', 'address')->select('name', 'email', 'phone_number', 'type', 'country_id')
+        $user = User::with('country', 'address')->select('id','name', 'email', 'phone_number', 'type', 'country_id')
             ->where('id', Auth::user()->id)
             ->first();
         if (! $user) {
