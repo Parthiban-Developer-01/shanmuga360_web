@@ -73,7 +73,7 @@ class VendorController extends BaseController
         $getAdditionalPreference = getAdditionalPreference(['is_one_push_book_enable']);
         $user = Auth::user();
         $vendors = Vendor::withCount(['products', 'orders', 'currentlyWorkingOrders'])->with('slot')->where('status', $request->status)->where('is_seller', 0)->orderBy('id', 'desc');
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 || ! $user->hasRole('Admin') || ! $user->hasRole('admin')) {
             if($user->hasRole('Vendor') || $user->hasRole('Vendors') || $user->hasRole('vendor')){
                 $vendors = $vendors->whereHas('permissionToUser', function ($query) use ($user) {
                     $query->where('user_id', $user->id);
@@ -197,7 +197,7 @@ class VendorController extends BaseController
         $client_preferences = ClientPreference::first();
         $vendors = Vendor::withCount(['products', 'orders', 'currentlyWorkingOrders'])->where('is_seller', 0)->orderBy('id', 'desc');
 
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 || ! $user->hasRole('Admin') || ! $user->hasRole('admin')) {
             if($user->hasRole('Vendor') || $user->hasRole('Vendors') || $user->hasRole('vendor')){
                 $vendors = $vendors->whereHas('permissionToUser', function ($query) use ($user) {
                     $query->where('user_id', $user->id);
@@ -838,7 +838,7 @@ class VendorController extends BaseController
 
             $measurementsOpted=Measurements::with('masterMeasurementKey')->where('vendor_id',$vendor->id)->get();
             $dataMerge = array_merge($data,['client_preferences' => $client_preferences, 'vendor' => $vendor, 'tab' => 'category', 'html' => $tree, 'languages' => $langs, 'addon_sets' => $addons, 'VendorCategory' => $VendorCategory, 'measurementsOpted'=>$measurementsOpted,'keys'=>$keys,'category'=>$category,'categoryToggle' => $categoryToggle, 'templetes' => $templetes, 'builds' => $build,'csvVendors'=> $csvVendors, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'clientCurrency'=>$clientCurrency,'facilties'=>$facilties,'roles' => $roles]);
-     
+
         }
         else{
             $dataMerge = array_merge($data,['client_preferences' => $client_preferences, 'vendor' => $vendor, 'tab' => 'category', 'html' => $tree, 'languages' => $langs, 'addon_sets' => $addons, 'VendorCategory' => $VendorCategory,'category'=>$category,'categoryToggle' => $categoryToggle, 'templetes' => $templetes, 'builds' => $build,'csvVendors'=> $csvVendors, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'clientCurrency'=>$clientCurrency,'facilties'=>$facilties,'roles' => $roles]);
@@ -1218,7 +1218,7 @@ class VendorController extends BaseController
         $vendor = Vendor::where('id',$id);
         $langId = Session::has('adminLanguage') ? Session::get('adminLanguage') : 1;
         $user = Auth::user();
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 || ! $user->hasRole('admin') || ! $user->hasRole('Admin')) {
             $vendor = $vendor->whereHas('permissionToUser', function ($query) use($user) {
                 $query->where('user_id', $user->id);
             });
@@ -1284,7 +1284,7 @@ class VendorController extends BaseController
             });
         }
         $total_delivery_fees = $OrderVendor->sum('delivery_fee');
- 
+
         $total_promo_amount = OrderVendor::whereHas('orderDetail', function ($query) {
             $query->where('payment_status', 1);
         })->where('vendor_id', $id)->orderBy('id','desc')->where('order_status_option_id','!=',3);
@@ -1294,12 +1294,12 @@ class VendorController extends BaseController
             });
         }
         $total_promo_amount = $total_promo_amount->where('coupon_paid_by', 0)->sum('discount_amount');
-       
-   
+
+
         $total_admin_commissions = $OrderVendor->sum(DB::raw('admin_commission_percentage_amount + admin_commission_fixed_amount'));
-     
+
         $total_order_value = $OrderVendor->sum('payable_amount') - $total_delivery_fees;
-   
+
         $vendor_payouts = VendorPayout::where('vendor_id', $id)->orderBy('id','desc');
         if($user->is_superadmin == 0){
             $vendor_payouts = $vendor_payouts->whereHas('vendor.permissionToUser', function ($query) use($user) {
