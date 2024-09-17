@@ -1868,24 +1868,24 @@ trait OrderTrait
                      if(!empty($address)){
                          $email_template_content = str_ireplace("{address}", $address->address . ', ' . $address->state . ', ' . $address->country . ', ' . $address->pincode, $email_template_content);
                      }
+                    $email_data = [
+                        'code' => $otp,
+                        'link' => "link",
+                        'email' => $sendto,//"harbans.sayonakh@gmail.com",//  $sendto,//
+                        'mail_from' => $mail_from,
+                        'client_name' => $client_name,
+                        'logo' => $client->logo['original'],
+                        'subject' => $email_template->subject,
+                        'customer_name' => ucwords($user->name),
+                        'email_template_content' => $email_template_content,
+                        'cartData' => [],
+                        'user_address' => $address,
+                    ];
+                    // $res = $this->testOrderMail($email_data);
+                    // dd($res);
+                    dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
+                    $notified = 1;
                  }
-                 $email_data = [
-                     'code' => $otp,
-                     'link' => "link",
-                     'email' => $sendto,//"harbans.sayonakh@gmail.com",//  $sendto,//
-                     'mail_from' => $mail_from,
-                     'client_name' => $client_name,
-                     'logo' => $client->logo['original'],
-                     'subject' => $email_template->subject,
-                     'customer_name' => ucwords($user->name),
-                     'email_template_content' => $email_template_content,
-                     'cartData' => [],
-                     'user_address' => $address,
-                 ];
-                 // $res = $this->testOrderMail($email_data);
-                 // dd($res);
-                 dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
-                 $notified = 1;
              } catch (\Exception $e) {
              }
          }

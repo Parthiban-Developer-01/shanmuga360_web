@@ -2257,7 +2257,6 @@ class OrderController extends BaseController
                 //pr( $cartDetails->toArray());
                 $luxuryOptionTitle = !empty($order->luxury_option) ? $order->luxury_option->title : 'delivery';
                 if ($email_template) {
-
                     $email_template_content = $email_template->content;
                    // if ($vendor_id == "") {
                         $returnHTML = view('email.newOrderProducts')->with(['user'=>$user,'cartData' => $cartDetails, 'order' => $order, 'currencySymbol' => $currSymbol, 'luxuryOptionTitle' => $luxuryOptionTitle])->render();
@@ -2296,7 +2295,9 @@ class OrderController extends BaseController
                 }
                 // $res = $this->testOrderMail($email_data);
                 // dd($res);
-                dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
+                if ($email_template) {
+                    dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
+                }
                 $notified = 1;
             } catch (\Exception $e) {
             }
