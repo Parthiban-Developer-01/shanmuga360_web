@@ -27,13 +27,13 @@ class VendorImport implements ToCollection
             $data = array();
             $error = array();
             $i = 0;
-
+            
             try {
                 foreach ($rows as $row) {
                     $row = $row->toArray();
 
                     $checker = 0;
-                    if ($row[0] != "Upload logo") {
+                    if ($row[1] != "Upload Banner Image") {
 
                         if ($row[2] != "") {
                             // $vendor_check = Vendor::where('name', $row[2])->first();
@@ -81,6 +81,7 @@ class VendorImport implements ToCollection
                                 $checker = 1;
                             }
                         }
+                        
                         $rownumber = 17;
                         $EasebuzzSubMerchent = EasebuzzSubMerchent();
                         if($EasebuzzSubMerchent ==1 ){
@@ -130,7 +131,7 @@ class VendorImport implements ToCollection
                             }
                             $rownumber++;
                         }
-
+                        
                         if ($checker == 0) {
                             $data[] = $row;
                         }

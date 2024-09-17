@@ -222,7 +222,10 @@ class OrderController extends BaseController
         $HasGiftCard = 0;
         $ClassName = $request->has('className') ? $request->className : 'col-xl-6';
 
-        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) {
+        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) use($request) {
+            if (!empty($request->get('vendor_id'))) {
+                $q->where('vendor_id', $request->get('vendor_id'));
+            }
             $q->withoutAppends();
         }, 'vendors.products.translation' => function ($q) use ($langId) {
             $q->where('language_id', $langId);
