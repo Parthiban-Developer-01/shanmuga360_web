@@ -311,7 +311,7 @@ class AuthController extends BaseController
             'password'      => 'required|string|min:6|max:50',
             'refferal_code' => 'nullable|exists:user_refferals,refferal_code',
             'email'         => ['unique:users,email'],
-            'phone_number'  => [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code)],
+            'phone_number'  => [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code), 'min:7', 'max:15'],
         ];
 
         if($preferences->verify_email == 1){
@@ -346,7 +346,7 @@ class AuthController extends BaseController
         }
 
         if (empty($signReq->email) && empty($signReq->phone_number)){
-            if (! in_array('phone_number', $rules['phone_number'])) $rules['phone_number'][]  = 'required';
+            if (! in_array('phone_number', $rules['phone_number'])) $rules['phone_number'][] = 'required';
             if (! in_array('email', $rules['email']))               $rules['email'][] = 'required';
         }
 
