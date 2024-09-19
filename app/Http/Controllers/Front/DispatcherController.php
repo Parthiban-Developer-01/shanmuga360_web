@@ -10,7 +10,7 @@ use Auth;
 use Session;
 use DB;
 use App\Http\Traits\{ApiResponser, OrderBlockchain, OrderTrait};
-use App\Models\{Order, OrderProduct, OrderTax, OrderCancelRequest, Cart, CartAddon, CartProduct, CartProductPrescription, Product, OrderProductAddon, ClientPreference, ClientCurrency, OrderVendor, UserAddress, CartCoupon, VendorOrderStatus, VendorOrderDispatcherStatus, OrderStatusOption, Vendor, LoyaltyCard, NotificationTemplate, User, Payment, SubscriptionInvoicesUser, UserDevice, Client, ClientPreferenceAdditional, UserVendor, LuxuryOption, EmailTemplate, OrderQrcodeLinks, ProductVariantSet, QrcodeImport,OrderProductDispatchRoute,VendorOrderProductDispatcherStatus,OrderLongTermServiceSchedule,PickDropDriverBid,VendorOrderProductStatus,UserBidRideRequest};
+use App\Models\{Order, OrderProduct, OrderTax, OrderCancelRequest, Cart, CartAddon, CartProduct, CartProductPrescription, Product, OrderProductAddon, ClientPreference, ClientCurrency, OrderVendor, UserAddress, CartCoupon, VendorOrderStatus, VendorOrderDispatcherStatus, OrderStatusOption, Vendor, LoyaltyCard, NotificationTemplate, User, Payment, SubscriptionInvoicesUser, UserDevice, Client, ClientPreferenceAdditional, UserVendor, LuxuryOption, EmailTemplate, OrderQrcodeLinks, ProductVariantSet, QrcodeImport,OrderProductDispatchRoute,VendorOrderProductDispatcherStatus,OrderLongTermServiceSchedule,PickDropDriverBid,VendorOrderProductStatus,UserBidRideRequest, UserRefferal};
 use Illuminate\Support\Facades\Log;
 
 class DispatcherController extends FrontController
@@ -102,7 +102,10 @@ class DispatcherController extends FrontController
                                 }
                         }
 
-
+                        if ($request->status_option_id == 6
+                            && $refferal = Order::with('user.refferal')->find($checkiftokenExist->order_id, ['id'])->user->refferal) {
+                            (new \App\Services\Referral($refferal))->redeem();
+                        }
                     }
 
 
@@ -125,7 +128,7 @@ class DispatcherController extends FrontController
             {
                 $update_tr = OrderVendor::where('web_hook_code',$web_hook_code)->update(['dispatch_traking_url' =>  $request->dispatch_traking_url]);
             }
-         
+
                 OrderVendor::where('vendor_id', $checkiftokenExist->vendor_id)->where('order_id', $checkiftokenExist->order_id)->update(['dispatcher_status_option_id' => $request->dispatcher_status_option_id]);
              $data = ['order'=>$update,'vendor_detail'=>$code->vendorDetail??[]];
              $orderData = Order::find($checkiftokenExist->order_id);
@@ -133,9 +136,9 @@ class DispatcherController extends FrontController
               DB::commit();
 
                 $blockchain_route = ClientPreferenceAdditional::where('key_name','blockchain_route_formation')->first();
-    
+
                 if(isset($blockchain_route) && ($blockchain_route->key_value == 1))
-                { 
+                {
                     @$this->moveOrderToWarehouse($orderData,$request ?? null);
 
                 }
@@ -454,7 +457,7 @@ class DispatcherController extends FrontController
     /******************    ---- pickup delivery status update (Need to dispatcher_status_option_id ) -----   ******************/
     public function dispatchPickupDeliveryUpdate(Request $request, $domain = '', $web_hook_code)
     {
-   
+
         try {
             DB::beginTransaction();
             $checkiftokenExist = OrderVendor::where('web_hook_code',$web_hook_code)->first();
@@ -509,7 +512,7 @@ class DispatcherController extends FrontController
                 // AAA
                     $to = "";
                     $username = "";
-                    
+
                     $to = '+' . $orderUserInfo->dial_code . $orderUserInfo->phone_number;
                     $username = $orderUserInfo->name;
 
@@ -1070,12 +1073,12 @@ class DispatcherController extends FrontController
                 $config = ClientPreferenceAdditional::where('key_name','is_sms_cancel_order')->first();
                 $data = ClientPreference::select('sms_credentials','sms_key', 'sms_secret', 'sms_from', 'mail_type', 'mail_driver', 'mail_host', 'mail_port', 'mail_username', 'sms_provider', 'mail_password', 'mail_encryption', 'mail_from')->where('id', '>', 0)->first();
                 if(isset($config) && $config->is_sms_cancel_order == 1 && !empty($data->sms_provider) && !empty($data->sms_key) && !empty($data->sms_secret) && !empty($data->sms_from))
-                { 
+                {
                     $provider = $data->sms_provider;
                     $keyData = ['{user_name}'=>$username??''];
                     $body = sendSmsTemplate('order-canceled',$keyData);
                     $this->sendSmsNew($provider, $data->sms_key, $data->sms_secret, $data->sms_from, $to, $body);
-                } 
+                }
                 //END
 
                 return $this->successResponse('', __('Request for order cancellation has been submitted'));

@@ -1294,6 +1294,10 @@ class OrderController extends BaseController
                     $this->sendTrackingUrlSMS($orderData, $request->order_id);
                 }
 
+                if ($request->status_option_id == 6 && $refferal = $customer->refferal) {
+                    (new \App\Services\Referral($refferal))->redeem();
+                }
+
 
                 return response()->json([
                     'status' => 'success',

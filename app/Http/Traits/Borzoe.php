@@ -209,16 +209,19 @@ trait Borzoe{
 				$details = OrderVendor::where('ship_awb_id',$order_id)->first();
 
 				//Update in vendor status
-				VendorOrderStatus::Create(['order_id'=>$details->order_id,'vendor_id'=>$details->vendor_id,'order_status_option_id'=>'6']);
+				VendorOrderStatus::create(['order_id'=>$details->order_id,'vendor_id'=>$details->vendor_id,'order_status_option_id'=>'6']);
+				VendorOrderDispatcherStatus::create(['order_id'=>$details->order_id,'vendor_id'=>$details->vendor_id,'dispatcher_status_option_id'=>'5','type'=>'2']);
 
-				VendorOrderDispatcherStatus::Create(['order_id'=>$details->order_id,'vendor_id'=>$details->vendor_id,'dispatcher_status_option_id'=>'5','type'=>'2']);
+                if ($refferal = Order::with('user.refferal')->find($details->order_id, ['id'])->user->refferal) {
+                    (new \App\Services\Referral($refferal))->redeem();
+                }
 			}
 
 			if($request && isset($json)){
 			 Webhook::create(['tracking_order_id'=>(($json->delivery->order_id)?$json->delivery->order_id:''),'response'=>$request->getContent()]);
 			}
 			}catch(\Exception $e){
-				\Log::info($e->getMessage());
+				Log::info($e);
 				return response([],200);
 			}
 			return response([],200);
