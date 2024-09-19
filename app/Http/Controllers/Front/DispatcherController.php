@@ -6,9 +6,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests\DispatchOrderStatusUpdateRequest;
 use App\Http\Controllers\Front\FrontController;
 use Carbon\Carbon;
-use Auth;
-use Session;
-use DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\DB;
 use App\Http\Traits\{ApiResponser, OrderBlockchain, OrderTrait};
 use App\Models\{Order, OrderProduct, OrderTax, OrderCancelRequest, Cart, CartAddon, CartProduct, CartProductPrescription, Product, OrderProductAddon, ClientPreference, ClientCurrency, OrderVendor, UserAddress, CartCoupon, VendorOrderStatus, VendorOrderDispatcherStatus, OrderStatusOption, Vendor, LoyaltyCard, NotificationTemplate, User, Payment, SubscriptionInvoicesUser, UserDevice, Client, ClientPreferenceAdditional, UserVendor, LuxuryOption, EmailTemplate, OrderQrcodeLinks, ProductVariantSet, QrcodeImport,OrderProductDispatchRoute,VendorOrderProductDispatcherStatus,OrderLongTermServiceSchedule,PickDropDriverBid,VendorOrderProductStatus,UserBidRideRequest, UserRefferal};
 use Illuminate\Support\Facades\Log;
@@ -83,28 +83,30 @@ class DispatcherController extends FrontController
 
                     if(isset($request->status_option_id) && !empty($request->status_option_id) && (in_array($request->status_option_id ,[6,3,4])) && $type == 2){
 
-                        $checkif= VendorOrderStatus::where(['order_id' =>  $checkiftokenExist->order_id,
-                        'order_status_option_id' =>  $request->status_option_id,
-                        'vendor_id' =>  $checkiftokenExist->vendor_id,
-                        'order_vendor_id' =>  $checkiftokenExist->id])->count();
+                        $VendorOrderStatusExists = VendorOrderStatus::where([
+                            'order_id' =>  $checkiftokenExist->order_id,
+                            'order_status_option_id' =>  $request->status_option_id,
+                            'vendor_id' =>  $checkiftokenExist->vendor_id,
+                            'order_vendor_id' =>  $checkiftokenExist->id
+                        ])->exists();
 
-                        if($checkif == 0){
-                            $update_vendor = VendorOrderStatus::updateOrCreate([
+                        if (! $VendorOrderStatusExists) {
+                            VendorOrderStatus::updateOrCreate([
                                 'order_id' =>  $checkiftokenExist->order_id,
                                 'order_status_option_id' =>  $request->status_option_id,
                                 'vendor_id' =>  $checkiftokenExist->vendor_id,
-                                'order_vendor_id' =>  $checkiftokenExist->id ]);
+                                'order_vendor_id' =>  $checkiftokenExist->id
+                            ]);
 
-                                OrderVendor::where('vendor_id', $checkiftokenExist->vendor_id)->where('order_id', $checkiftokenExist->order_id)->update(['order_status_option_id' => $request->status_option_id]);
-                                // if driver is reject order
-                                if($request->status_option_id == 3 ){
-                                    $this->cancelOrderByDriver($checkiftokenExist);
-                                }
-                        }
+                            OrderVendor::where('vendor_id', $checkiftokenExist->vendor_id)->where('order_id', $checkiftokenExist->order_id)->update(['order_status_option_id' => $request->status_option_id]);
 
-                        if ($request->status_option_id == 6
-                            && $refferal = Order::with('user.refferal')->find($checkiftokenExist->order_id, ['id'])->user->refferal) {
-                            (new \App\Services\Referral($refferal))->redeem();
+                            // if driver is reject order
+                            if($request->status_option_id == 3 ){
+                                $this->cancelOrderByDriver($checkiftokenExist);
+                            } else if ($request->status_option_id == 6
+                                && $refferal = Order::with('user.refferal')->find($checkiftokenExist->order_id, ['id'])->user->refferal) {
+                                (new \App\Services\Referral($refferal))->redeem();
+                            }
                         }
                     }
 
