@@ -38,11 +38,11 @@ final class Referral
 
     public function redeem(?int $user = null)
     {
-        $wallet = optional($refferer = $this->referral->refferer)->wallet;
-        $hasCompletedOrders = $wallet ? Order::whereHas('vendors', fn ($q) => $q->where('order_status_option_id', 6))
+        $wallet             = optional($refferer = $this->referral->refferer)->wallet;
+        $hasCompletedOrders = Order::whereHas('vendors', fn ($q) => $q->where('order_status_option_id', 6))
             ->whereRaw('NOT EXISTS (SELECT id FROM order_return_requests WHERE order_return_requests.order_id = orders.id)')
             ->where('user_id', optional($refferer)->id)
-            ->exists() : false;
+            ->exists();
 
         if (is_null($wallet) || !$hasCompletedOrders) {
             return false;
