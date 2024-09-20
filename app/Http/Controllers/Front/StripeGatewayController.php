@@ -1578,6 +1578,15 @@ class StripeGatewayController extends FrontController
                     $request->request->add([ 'payment_option_id' => 4, 'user_id' => $user_id,  'amount' => $amount, 'transaction_id' => $transactionId,'senderData'=>$senderData]);
                     $subscriptionController = new GiftcardController();
                     $subscriptionController->purchaseGiftCard($request, '', $gift_card_id);
+                } elseif ($payment_form == 'pickup_delivery') {
+                    $pickDropRequest = new Request([
+                        'transaction_id' => $order_number,
+                        'payment_option_id' => 4,
+                        'amount' => $amount,
+                        'order_number' => $order_number,
+                    ]);
+
+                    (new PickupDeliveryController)->orderUpdateAfterPaymentPickupDelivery($pickDropRequest);
                 }
                 break;
 
