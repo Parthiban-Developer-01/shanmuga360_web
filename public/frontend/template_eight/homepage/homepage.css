@@ -2463,6 +2463,16 @@ section.main-product.single_category_products.mb-0.render_full_selected_products
     .al_body_template_eight .suppliers-box .suppliers-img-outer img {
         height: 100%;
     }
+
+    .al_body_template_eight .slick-slider .product-card-box .img-outer-box.position-relative img {
+        height: 100%;
+    }
+
+    .render_full_featured_products .product-card-box.position-relative.al_box_third_template {
+        min-height: 260px !important;
+        max-height: 260px !important;
+    }
+
 }
 
 
