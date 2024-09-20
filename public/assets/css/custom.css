@@ -1016,7 +1016,7 @@ body.dark .navbar-custom {
 .dark .show>.btn-blue.dropdown-toggle,
 body.dark .btn {
     border-radius: 50px;
-    color: #fff;
+    color: rgb(247 184 75 / 82%) !important;
     background-color: rgb(247 184 75 / 82%);
     border-color: rgb(247 184 75 / 82%)
 }
@@ -5590,6 +5590,27 @@ div#addRejectmodal {
     border: 1px solid#ccc;
 }
 
+.dark .role-left ul {
+    background: rgb(243 247 249 / 10%);
+}
+
+.dark .role-left ul li:nth-child(even),
+.dark .module-role tr:nth-child(even) {
+    background: rgb(153 153 153 / 10%);
+}
+
+.dark .role-left ul li:nth-child(odd) {
+    background: rgb(243 247 249 / 10%);
+}
+
+.dark .role-left ul li a {
+    color: #d5d5d5;
+}
+
+.dark .nav-second-level li a {
+    color: #c3c3c3;
+}
+
 /*============================================= dashboard page responsive css start here ======================================= */
 
 @media(min-width:576px) {
@@ -5925,7 +5946,43 @@ div#addRejectmodal {
     body button.btn.btn-secondary.btn-success.waves-effect.waves-light {
         width: 100%;
         text-align: left;
+        margin: 0 0 10px 0 !important;
     }
+
+    .col-8.d-flex.align-items-center {
+        flex-wrap: wrap;
+    }
+
+    .site_link a {
+        margin: 0 !important;
+    }
+
+    .site_link a {
+        display: block;
+        white-space: normal;
+        word-break: break-all;
+    }
+
+    .al_new_export_table.royo_customber_btn.table_customber_add .position-absolute.mb-2 {
+        position: static !important;
+    }
+
+    .company-address {
+        position: static !important;
+        margin: 10px 0 20px;
+    }
+
+    .dataTables_wrapper {
+        margin-top: 30px;
+    }
+
+    body .content-page .btn.btn-info {
+        font-size: 12px;
+        display: block;
+        max-width: 110px;
+    }
+
+
 
     body .dt-buttons.btn-group.flex-wrap {
         right: auto;

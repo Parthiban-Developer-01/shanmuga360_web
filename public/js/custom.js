@@ -221,7 +221,7 @@ window.loadMainMenuSlider = function loadMainMenuSlider() {
         dots: false,
         infinite: false,
         speed: 300,
-        slidesToShow: 7,
+        slidesToShow: 10,
         slidesToScroll: 1,
         arrows: true,
         responsive: [
