@@ -52,6 +52,7 @@ class StripeGatewayController extends FrontController
             $this->subscriptionPaymentViaStripe( $request, $domain);
             exit();
         }
+
         $this->config();
         $primaryCurrency = ClientCurrency::where('is_primary', '=', 1)->first();
         $this->currency = (isset($primaryCurrency->currency->iso_code)) ? $primaryCurrency->currency->iso_code : 'USD';
@@ -113,6 +114,8 @@ class StripeGatewayController extends FrontController
             }elseif($payment_form == 'pending_amount_form'){
                 $parameters['order_number'] = $json_obj->order_number;
 
+            } elseif ($payment_form == 'pickup_delivery') {
+                $parameters['order_number'] = $json_obj->order_number;
             }
 
             if (isset($json_obj->payment_method_id) && !isset($json_obj->payment_intent_id)) {
@@ -155,7 +158,7 @@ class StripeGatewayController extends FrontController
                 // ]);
 
                 $postdata = array(
-                    'payment_method'       => $json_obj->payment_method_id,
+                    /*'payment_method'       => $json_obj->payment_method_id,*/
                     'amount'               => $total_amount * 100,
                     'currency'             => $this->currency,
                     // 'confirmation_method'  => 'manual',
@@ -170,6 +173,13 @@ class StripeGatewayController extends FrontController
                         'allow_redirects' => 'never'
                     )
                 );
+
+                if (str_starts_with($json_obj->payment_method_id, 'tok')) {
+                    $postdata = array_merge($postdata, ['payment_method_data' => [
+                        'type' => 'card',
+                        'card' => ['token' => $json_obj->payment_method_id],
+                    ] ]);
+                }
 
                 $user_address = UserAddress::where('is_primary', 1)->first();
 
@@ -225,7 +235,6 @@ class StripeGatewayController extends FrontController
                 }
                  $intent = \Stripe\PaymentIntent::create($postdata);
             }
-
 
             if (isset($json_obj->payment_intent_id)) {
                 $intent = \Stripe\PaymentIntent::retrieve(
@@ -415,8 +424,11 @@ class StripeGatewayController extends FrontController
 
                 $message = 'Pending has been submitted successfully';
                 $returnUrl = route('user.orders');
+            } elseif ($payment_form == 'pickup_delivery') {
+                $message = 'Payment was successful';
+                $returnUrl = route('front.booking.details', ['id' => $parameters['order_number']]);
             }
-            Session::put('success', $message);
+            Session::put('success', $message ?? 'Payment was successful');
             // return redirect($returnUrl);
             return $returnUrl;
 
