@@ -175,10 +175,15 @@ class StripeGatewayController extends FrontController
                 );
 
                 if (str_starts_with($json_obj->payment_method_id, 'tok')) {
-                    $postdata = array_merge($postdata, ['payment_method_data' => [
-                        'type' => 'card',
-                        'card' => ['token' => $json_obj->payment_method_id],
-                    ] ]);
+                    $postdata = array_merge_recursive($postdata, [
+                        'payment_method_data' => [
+                            'type' => 'card',
+                            'card' => ['token' => $json_obj->payment_method_id],
+                        ],
+                        'metadata' => [
+                            'order_number' => $json_obj->order_number,
+                        ],
+                    ]);
                 }
 
                 $user_address = UserAddress::where('is_primary', 1)->first();
@@ -1579,6 +1584,7 @@ class StripeGatewayController extends FrontController
                     $subscriptionController = new GiftcardController();
                     $subscriptionController->purchaseGiftCard($request, '', $gift_card_id);
                 } elseif ($payment_form == 'pickup_delivery') {
+                    $order_number = $intent->metadata->order_number;
                     $pickDropRequest = new Request([
                         'transaction_id' => $order_number,
                         'payment_option_id' => 4,
