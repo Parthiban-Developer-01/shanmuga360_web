@@ -2216,3 +2216,10 @@ body.al_body_template_one .category-list li a,
 .al_body_template_three section.downloadApp {
     background: #6d4ccf !important;
 }
+
+.cart-main-box a.checkout-btn {
+    padding: 20px;
+    margin-top: 10px;
+    color: #fff !important;
+    background-color: var(--theme-deafult)
+}

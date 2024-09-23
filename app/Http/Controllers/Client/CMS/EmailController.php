@@ -10,23 +10,29 @@ use Illuminate\Support\Facades\Validator;
 class EmailController extends Controller{
     use ApiResponser;
     public function index(){
-        $email_templates = EmailTemplate::all();
+        $email_templates = EmailTemplate::withInactive()->get();
         return view('backend.cms.email.index', compact('email_templates'));
     }
+
     public function show(Request $request, $domain = '', $id){
-        $email_template =  EmailTemplate::where('id', $id)->first();
+        $email_template =  EmailTemplate::withInactive()->findOrFail($id);
         return $this->successResponse($email_template);
     }
+
     public function update(Request $request, $id){
-        $rules = array(
+        $request->validate([
             'subject' => 'required',
             'content' => 'required',
-        );
-        $validation  = Validator::make($request->all(), $rules)->validate();
-        $email_template = EmailTemplate::where('id', $request->email_template_id)->firstOrFail();
+            'status'  => 'numeric',
+        ]);
+
+        $email_template = EmailTemplate::withInactive()->findOrFail($request->email_template_id);
+
+        $email_template->status  = $request->status;
         $email_template->subject = $request->subject;
         $email_template->content = $request->content;
         $email_template->save();
+
         return $this->successResponse($email_template, 'Email Template Updated Successfully.');
     }
 }

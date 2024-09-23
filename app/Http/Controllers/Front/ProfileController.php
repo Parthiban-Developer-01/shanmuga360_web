@@ -105,7 +105,7 @@ class ProfileController extends FrontController
      */
     public function updateAccount(Request $request, $domain = '')
     {
-
+        
         $phonenumber= str_replace('-', '', $request->phone_number);
         $request->phone_number = str_replace(' ', '', $phonenumber);
         $user = User::where('id', Auth::user()->id)->first();
@@ -281,6 +281,34 @@ class ProfileController extends FrontController
                 'is_live' => $request->status
             ]);
             return response()->json([ 'status'=>'success', 'message' => 'Post status updated successfully']);
+        }
+    }
+
+    public function removeProfileImage(Request $request, $domain = '')
+    {
+        try {
+            // Validate the incoming request
+            $request->validate([
+                'user_id' => 'required|exists:users,id',
+            ]);
+
+            // Find the user by ID
+            $user = User::find($request->input('user_id'));
+
+            if ($user) {
+                // Clear the image data in the database
+                $user->image = null;
+                $user->save();
+
+                return response()->json(['message' => 'Profile image removed successfully.'], 200);
+            } else {
+                return response()->json(['message' => 'User not found.'], 404);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'An error occurred while removing the profile image.',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 
