@@ -424,6 +424,10 @@ body .create_box a.btn.btn-solid.mt-2 {
     margin: auto
 }
 
+.cont-price {
+    min-height: 133px;
+}
+
 .gold-icon {
     background: #ebcd71;
     height: 100%;
@@ -1395,7 +1399,8 @@ button.close {
     height: 30px;
     border-radius: 50px;
     margin-top: 0;
-    display: block
+    display: block;
+    line-height: 30px;
 }
 
 /*Login popup css end*/
@@ -3453,17 +3458,18 @@ ul.product_list_order_page .items_price {
         color: #000 !important;
     }
 
-    footer#footer {
-        position: relative;
-        bottom: 0;
-        width: 100%;
-    }
 }
 
 @media (max-width: 1100px) {
     .vender-icon img.rounded-circle.avatar-lg {
-        width: 75px !important;
+        min-width: 75px !important;
         height: 75px !important;
+    }
+
+    .dark.al_body_template_eight .vendor-design_new .vendor-description .profile_address h3,
+    .dark.al_body_template_eight .vendor-design_new .vendor-description .profile_address h4,
+    .dark.al_body_template_eight .vendor-design_new .vendor-info li {
+        color: #ffffff !important;
     }
 }
 
@@ -3492,11 +3498,11 @@ ul.product_list_order_page .items_price {
     }
 
     .vendor-description .profile_address p {
-        color: #000 !important;
+        color: #fff !important;
     }
 
     .al_body_template_eight .vendor-description .profile_address h3 {
-        color: #000 !important;
+        color: #fff !important;
     }
 
     .al_body_template_eight .vendor-design_new .vendor-info li {

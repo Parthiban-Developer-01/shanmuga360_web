@@ -3,6 +3,7 @@
     headers: { 'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')}
     });
     recurringformPost =  {};
+var stripe_payment_method = null;
    $(document).on("click",".cab_payment_method_selection", function(){
     var type = $(this).attr('type');
         $.ajax({
@@ -471,18 +472,24 @@ $(document).ready(function () {
                     });
                 } else if(payment_option_id == 4){
                         var stripe_token = $('#stripe_token').val();
-                        let payment_form = "pickup_delivery";
+
+                        const stripePostData = {
+                            payment_form: 'pickup_delivery',
+                            total_amount: totalamount,
+                            payment_method_id: stripe_token,
+                            order_number,
+                        };
 
                           //  console.log(ajaxData);
                         $.ajax({
                             type: "POST",
                             dataType: 'json',
-                            url: payment_stripe_url,
-                            data: { user_product_order_form:product_order_form_element_data,time_zone:time_zone,payment_option_id: payment_option_id, vendor_id: vendor_id, product_id: product_id,coupon_id: coupon_id, amount: totalamount, tasks: tasks, task_type:task_type, schedule_datetime:schedule_datetime,stripe_token: stripe_token , payment_form : payment_form,reload_route: reload_route,order_number:order_number },
+                            url: '/payment/payment_init',
+                            data: stripePostData,
                             success: function(resp) {
                                 console.log({resp});
-                                if (resp.status == 'Success') {
-                                    window.location.replace(resp.data);
+                                if (resp.success ?? false) {
+                                    window.location.replace(resp.result);
                                 } else {
                                     alert(resp.message);
                                 }

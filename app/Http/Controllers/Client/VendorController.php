@@ -2405,7 +2405,7 @@ class VendorController extends BaseController
 
         // this vendio export ony for get simel vendor ewport
         public function export() {
-            return Excel::download(new VendorSimpelExport, 'vendor_simpel.xlsx');
+            return Excel::download(new VendorSimpelExport, 'vendor_simpel.csv');
         }
 
         # update all vendor action

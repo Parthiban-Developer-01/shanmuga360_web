@@ -621,7 +621,7 @@
             },
             beforeSend: function() {
                 $('#p-message').empty();
-                $('#p-message').append('Document uploading!');
+                $('#p-message').append('Please Upload Required Documents!');
 
                 setTimeout(function() {
                     location.reload();
@@ -631,7 +631,7 @@
             },
             complete: function() {
                 $('#p-message').empty();
-                $('#p-message').append('Document uploading!');
+                $('#p-message').append('Please Upload Required Documents!');
                 setTimeout(function() {
                     location.reload();
                 }, 2000);
