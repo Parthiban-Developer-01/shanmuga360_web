@@ -1263,7 +1263,7 @@ class OrderController extends BaseController
 
                             $this->sendOrderPushNotificationVendors($super_admin, $vendor_order_detail);
                         }
-                        $this->sendSuccessSMS($request, $order);
+                        // $this->sendSuccessSMS($request, $order);
                         if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
                             $cart = Cart::where('user_id', $user->id)->first();
                             if($cart->attachment_path){

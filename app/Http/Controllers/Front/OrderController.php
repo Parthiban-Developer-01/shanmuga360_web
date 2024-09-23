@@ -3351,7 +3351,7 @@ class OrderController extends FrontController
             if (isset($blockchain_route) && ($blockchain_route->key_value == 1)) {
                 @$this->saveBlockchainOrderDetail($order_data);
             }
-            $this->sendSuccessSMS($request, $order);
+            // $this->sendSuccessSMS($request, $order);
             // $hub_key = @getAdditionalPreference(['is_marg_enable']);
 
             return $this->successResponse($order);
