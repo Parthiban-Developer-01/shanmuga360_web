@@ -30,10 +30,10 @@ use Kutia\Larafirebase\Facades\Larafirebase;
 use App\Http\Controllers\Client\VendorController;
 use Math;
 use SimpleXMLElement;
-use Log;
 use App\Http\Traits\ProductActionTrait;
 use App\Observers\OrderObserver;
 use App\Observers\UserObserver;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 class CustomerAuthController extends FrontController
 {
@@ -460,25 +460,50 @@ class CustomerAuthController extends FrontController
                     $mail_from = $prefer->mail_from;
                     $sendto = $req->email;
                     try {
-                        $email_template_content = '';
-                        $email_template = EmailTemplate::where('id', 2)->first();
-                        if($email_template){
+                        $email_template = EmailTemplate::where('slug', 'newcustomersignup')->first();
+                        if ($email_template) {
                             $email_template_content = $email_template->content;
-                            $email_template_content = str_ireplace("{code}", $emailCode, $email_template_content);
-                            $email_template_content = str_ireplace("{customer_name}", ucwords($user->name), $email_template_content);
+                            $email_template_content = strtr($email_template_content, [
+                                '{name}'        => ucwords($user->name),
+                                '{client_name}' => $client->name,
+                            ]);
+
+                            $data = [
+                                'code'                   => $emailCode,
+                                'link'                   => "link",
+                                'email'                  => $sendto,
+                                'mail_from'              => $mail_from,
+                                'client_name'            => $client_name,
+                                'logo'                   => $client->logo['original'],
+                                'subject'                => $email_template->subject,
+                                'customer_name'          => ucwords($user->name),
+                                'email_template_content' => $email_template_content,
+                            ];
+
+                            dispatch(new \App\Jobs\SendVerifyEmailJob($data));
                         }
-                        $data = [
-                            'code' => $emailCode,
-                            'link' => "link",
-                            'email' => $sendto,
-                            'mail_from' => $mail_from,
-                            'client_name' => $client_name,
-                            'logo' => $client->logo['original'],
-                            'subject' => $email_template->subject,
-                            'customer_name' => ucwords($user->name),
-                            'email_template_content' => $email_template_content,
-                        ];
-                        dispatch(new \App\Jobs\SendVerifyEmailJob($data))->onQueue('verify_email');
+
+                        if ($prefer->verify_email == 1) {
+                            $email_template_content = '';
+                            $email_template = EmailTemplate::where('slug', 'verify-email')->first();
+                            if($email_template){
+                                $email_template_content = $email_template->content;
+                                $email_template_content = str_ireplace("{code}", $emailCode, $email_template_content);
+                                $email_template_content = str_ireplace("{customer_name}", ucwords($user->name), $email_template_content);
+                                $data = [
+                                    'code' => $emailCode,
+                                    'link' => "link",
+                                    'email' => $sendto,
+                                    'mail_from' => $mail_from,
+                                    'client_name' => $client_name,
+                                    'logo' => $client->logo['original'],
+                                    'subject' => $email_template->subject,
+                                    'customer_name' => ucwords($user->name),
+                                    'email_template_content' => $email_template_content,
+                                ];
+                                dispatch(new \App\Jobs\SendVerifyEmailJob($data))->onQueue('verify_email');
+                            }
+                        }
                         $notified = 1;
                     } catch (\Exception $e) {
                         $user->save();
@@ -486,7 +511,8 @@ class CustomerAuthController extends FrontController
                 }
                 return redirect()->route('user.verify');
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
+            Log::error($e);
         }
     }
 

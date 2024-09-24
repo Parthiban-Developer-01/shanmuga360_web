@@ -5,14 +5,17 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\UserRegistrationDocuments;
 use App\Models\ClientPreference;
+use Illuminate\Validation\Rule;
 
-class SignupRequest extends FormRequest{
+class SignupRequest extends FormRequest
+{
     /**
      * Determine if the user is authorized to make this request.
      *
      * @return bool
      */
-    public function authorize(){
+    public function authorize()
+    {
         return true;
     }
 
@@ -21,7 +24,8 @@ class SignupRequest extends FormRequest{
      *
      * @return array
      */
-    public function rules(){
+    public function rules()
+    {
 
         $preferences = ClientPreference::first();
         $user_registration_documents = UserRegistrationDocuments::with('primary')->get();
@@ -34,15 +38,26 @@ class SignupRequest extends FormRequest{
             'refferal_code' => 'nullable|exists:user_refferals,refferal_code',
         ];
 
-        $preferences = ClientPreference::first();
+        $rules['email'] = ['email', 'unique:users,email'];
 
+        $rules['phone_number'][] = Rule::unique('users')
+            ->where('phone_number', $this->input('phone_number'))
+            ->where('dial_code',    $this->input('dialCode'));
 
-        if($preferences->verify_email == 1){
-            $rules['email'] = 'required|email|unique:users';
+        if ($preferences->verify_email == 1) {
+            $rules['email'][] = 'required';
+        };
+
+        if ($preferences->verify_phone == 1) {
+            $rules['phone_number'][] = 'required';
+            $rules['dialCode']       = 'required';
         }
 
-        if($preferences->verify_phone == 1){
-            $rules['phone_number'] = 'required|string|min:7|max:15|unique:users';
+        if (!($this->has('email') || $this->has('phone_number'))) {
+            if (!in_array('required', $rules['phone_number'])) $rules['phone_number'][] = 'required';
+            if (!in_array('required', $rules['email']))        $rules['email'][] = 'required';
+
+            $rules['dialCode'] = 'required';
         }
 
         foreach ($user_registration_documents as $user_registration_document) {
@@ -54,7 +69,8 @@ class SignupRequest extends FormRequest{
         return $rules;
     }
 
-    public function messages(){
+    public function messages()
+    {
         return [
             "name.required" => __('The name field is required.'),
             "email.required" => __('The email field is required.'),
