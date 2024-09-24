@@ -1392,9 +1392,9 @@ body p:empty {
     height: 100%
 }
 
-.address-input-group {
+/* .address-input-group {
     position: relative
-}
+} */
 
 button.close {
     padding: 5px 10px 0 4px;
