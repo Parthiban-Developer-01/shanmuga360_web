@@ -21,7 +21,8 @@ class UserRefferal extends Model
         'redeemed' => 'boolean',
     ];
 
-    public function refferer() {
-        $this->belongsTo(User::class);
+    public function referrer()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }
