@@ -517,51 +517,53 @@ class AuthController extends BaseController
             UserAllergicItem::insert($data);
         }
 
-        /*if ($user->id > 0) {*/
-        /*    if ($signReq->refferal_code) {*/
-        /*        $refferal_amounts = ClientPreference::first();*/
-        /**/
-        /*        $dispatch_domain = $this->checkIfLastMileOn();*/
-        /*        $postdata = [*/
-        /*            'refferal_code' => $signReq->refferal_code,*/
-        /*            'user_name' => $user->name ?? ''*/
-        /*        ];*/
-        /*        if ($dispatch_domain && $dispatch_domain != false)*/
-        /*        {*/
-        /*            $client = new GCLIENT(['headers' => [*/
-        /*                'personaltoken' => $dispatch_domain->pickup_delivery_service_key,*/
-        /*                'shortcode' => $dispatch_domain->pickup_delivery_service_key_code,*/
-        /*                'content-type' => 'application/json']*/
-        /*            ]);*/
-        /*            $url = $dispatch_domain->pickup_delivery_service_key_url;*/
-        /*            $res = $client->post($url.'/api/auth/get-driver-refferal',*/
-        /*                ['form_params' => ($postdata)]*/
-        /*            );*/
-        /*            $response = json_decode($res->getBody(), true);*/
-        /*            if($response && $response['message'] == 'success'){*/
-        /*                $refferal_amount = $response['refferal_amount'];*/
-        /*                $wallet->deposit($refferal_amount, ['You used referal code of <b>' . $response['refer_by_name'] . '</b>']);*/
-        /*                $wallet->balance;*/
-        /*            }*/
-        /*        }*/
-        /**/
-        /*        if ($refferal_amounts) {*/
-        /*            if ($refferal_amounts->reffered_by_amount != null && $refferal_amounts->reffered_to_amount != null) {*/
-        /*                $reffered_by = UserRefferal::where('refferal_code', $signReq->refferal_code)->first();*/
-        /*                $user_refferd_by_user = $reffered_by->user_id??0;*/
-        /*                $user_refferd_by = User::where('id', $user_refferd_by_user)->first();*/
-        /*                if ($user_refferd_by) {*/
-        /*                    //user reffered by amount*/
-        /*                    $wallet_user_reffered_by = $user_refferd_by->wallet;*/
-        /*                    $wallet_user_reffered_by->depositFloat($refferal_amounts->reffered_by_amount, ['Referral code used by <b>' . $signReq->name . '</b>']);*/
-        /*                    $wallet_user_reffered_by->balance;*/
-        /*                    //user reffered to amount*/
-        /*                    $wallet->depositFloat($refferal_amounts->reffered_to_amount, ['You used referal code of <b>' . $user_refferd_by->name . '</b>']);*/
-        /*                    $wallet->balance;*/
-        /*                }*/
-        /*            }*/
-        /*        }*/
-        /*    }*/
+        if ($user->id > 0) {
+            /*if ($signReq->refferal_code) {*/
+            /*    $refferal_amounts = ClientPreference::first();*/
+            /**/
+            /*    $dispatch_domain = $this->checkIfLastMileOn();*/
+            /*    $postdata = [*/
+            /*        'refferal_code' => $signReq->refferal_code,*/
+            /*        'user_name' => $user->name ?? ''*/
+            /*    ];*/
+            /*    if ($dispatch_domain && $dispatch_domain != false) {*/
+            /*        $client = new GCLIENT([*/
+            /*            'headers' => [*/
+            /*                'personaltoken' => $dispatch_domain->pickup_delivery_service_key,*/
+            /*                'shortcode' => $dispatch_domain->pickup_delivery_service_key_code,*/
+            /*                'content-type' => 'application/json'*/
+            /*            ]*/
+            /*        ]);*/
+            /*        $url = $dispatch_domain->pickup_delivery_service_key_url;*/
+            /*        $res = $client->post(*/
+            /*            $url . '/api/auth/get-driver-refferal',*/
+            /*            ['form_params' => ($postdata)]*/
+            /*        );*/
+            /*        $response = json_decode($res->getBody(), true);*/
+            /*        if ($response && $response['message'] == 'success') {*/
+            /*            $refferal_amount = $response['refferal_amount'];*/
+            /*            $wallet->deposit($refferal_amount, ['You used referal code of <b>' . $response['refer_by_name'] . '</b>']);*/
+            /*            $wallet->balance;*/
+            /*        }*/
+            /*    }*/
+            /**/
+            /*    if ($refferal_amounts) {*/
+            /*        if ($refferal_amounts->reffered_by_amount != null && $refferal_amounts->reffered_to_amount != null) {*/
+            /*            $reffered_by = UserRefferal::where('refferal_code', $signReq->refferal_code)->first();*/
+            /*            $user_refferd_by_user = $reffered_by->user_id ?? 0;*/
+            /*            $user_refferd_by = User::where('id', $user_refferd_by_user)->first();*/
+            /*            if ($user_refferd_by) {*/
+            /*                //user reffered by amount*/
+            /*                $wallet_user_reffered_by = $user_refferd_by->wallet;*/
+            /*                $wallet_user_reffered_by->depositFloat($refferal_amounts->reffered_by_amount, ['Referral code used by <b>' . $signReq->name . '</b>']);*/
+            /*                $wallet_user_reffered_by->balance;*/
+            /*                //user reffered to amount*/
+            /*                $wallet->depositFloat($refferal_amounts->reffered_to_amount, ['You used referal code of <b>' . $user_refferd_by->name . '</b>']);*/
+            /*                $wallet->balance;*/
+            /*            }*/
+            /*        }*/
+            /*    }*/
+            /*}*/
 
             $checkSystemUser = $this->checkCookies($user->id);
             $response['status'] = 'Success';
