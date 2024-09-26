@@ -4,6 +4,12 @@
 <link href="{{asset('assets/libs/dropify/dropify.min.css')}}" rel="stylesheet" type="text/css" />
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css">
 
+<style>
+.select2-container {
+    min-width: 300px !important;
+}
+</style>
+
 @endsection
 @section('content')
 <div class="web-style col-12">
@@ -1346,13 +1352,13 @@ $(document).on('click', '.deletePickupSection', function() {
                 $('.loader_box').hide();
             }
         });
-
-
     }
 
     // $.fn.modal.Constructor.prototype.enforceFocus = function() {};
 
-        $(".select2search").select2();
+        $(".select2search").select2({
+            width: '100%'
+        });
 </script>
 
 @endsection
