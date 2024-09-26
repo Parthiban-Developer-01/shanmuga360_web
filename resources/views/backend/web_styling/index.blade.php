@@ -510,7 +510,7 @@
                                 @if($home_page_label->slug == 'selected_products')
                                 <a class="action-icon" userId="{{$home_page_label->id}}" data-row-id="{{$home_page_label->id}}" href="javascript:void(0);">
                                     <div class="col pl-1">
-                                        <select class="form-control select2-multiple" id='product' name="selected_products[]" data-toggle="select2" multiple="multiple" data-placeholder="Choose ..." required>
+                                        <select class="form-control select2-multiple selected_products" id='product' name="selected_products[]" data-toggle="select2" multiple="multiple" data-placeholder="Choose ..." required>
                                             <option value="">{{ __("Select Product") }}</option>
                                             @if(@$select_products)
                                                 @foreach($select_products as $product)
@@ -841,7 +841,8 @@ $(document).on('click', '.deletePickupSection', function() {
         zIndex: 9999
     }
     $(document).ready(function() {
-        $('.select2-multiple').select2();
+        $('.select2-multiple').css('min-width', '300px');
+        $('.select2-multiple').select2({ width: '100%' });
         var color1 = new jscolor('#primary_color_option', options);
     });
 
@@ -1348,6 +1349,7 @@ $(document).on('click', '.deletePickupSection', function() {
 
 
     }
+
     // $.fn.modal.Constructor.prototype.enforceFocus = function() {};
 
         $(".select2search").select2();
