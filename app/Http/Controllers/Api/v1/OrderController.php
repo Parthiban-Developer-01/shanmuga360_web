@@ -1194,6 +1194,8 @@ class OrderController extends BaseController
 
                         //Send Email to customer
                         $res = $this->sendSuccessEmail($request, $order);
+                        //Send Sms to customer
+                        $this->sendSuccessSMS($request, $order);
                         //Send Email to Vendor
                         foreach ($cart_products->groupBy('vendor_id') as $vendor_id => $vendor_cart_products) {
                             $this->sendSuccessEmail($request, $order, $vendor_id);
