@@ -1194,8 +1194,6 @@ class OrderController extends BaseController
 
                         //Send Email to customer
                         $res = $this->sendSuccessEmail($request, $order);
-                        //Send Sms to customer
-                        $this->sendSuccessSMS($request, $order);
                         //Send Email to Vendor
                         foreach ($cart_products->groupBy('vendor_id') as $vendor_id => $vendor_cart_products) {
                             $this->sendSuccessEmail($request, $order, $vendor_id);
@@ -1265,7 +1263,7 @@ class OrderController extends BaseController
 
                             $this->sendOrderPushNotificationVendors($super_admin, $vendor_order_detail);
                         }
-                        // $this->sendSuccessSMS($request, $order);
+                        $this->sendSuccessSMS($request, $order);
                         if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
                             $cart = Cart::where('user_id', $user->id)->first();
                             if($cart->attachment_path){
