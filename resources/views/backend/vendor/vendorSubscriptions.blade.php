@@ -87,7 +87,7 @@
                             <div class="price-value"> <b>{{$clientCurrency->currency->symbol}}{{ decimal_format($plan->price) }}</b> <span class="month">{{ $plan->frequency }}</span> </div>
                         </div>
                     </div>
-                    <div class="p-2">
+                    <div class="p-2" >
                         <h3 class="heading mt-0 mb-2"><b>{{ __($plan->title) }}</b></h3>
                         <div class="pricing-content">
                             <p>{{ __($plan->description) }}</p>

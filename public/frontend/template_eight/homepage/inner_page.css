@@ -424,6 +424,10 @@ body .create_box a.btn.btn-solid.mt-2 {
     margin: auto
 }
 
+.cont-price {
+    min-height: 133px;
+}
+
 .gold-icon {
     background: #ebcd71;
     height: 100%;

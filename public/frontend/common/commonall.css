@@ -1223,7 +1223,7 @@ body.al_body_template_one .collection-filter-block .brand-left {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 400;
-    display: inline-block;
+    display: block;
 }
 
 .al_body_template_eight .TopratedSliderEight .col {
