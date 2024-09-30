@@ -222,7 +222,10 @@ class OrderController extends BaseController
         $HasGiftCard = 0;
         $ClassName = $request->has('className') ? $request->className : 'col-xl-6';
 
-        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) {
+        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) use($request) {
+            if (!empty($request->get('vendor_id'))) {
+                $q->where('vendor_id', $request->get('vendor_id'));
+            }
             $q->withoutAppends();
         }, 'vendors.products.translation' => function ($q) use ($langId) {
             $q->where('language_id', $langId);
@@ -3099,67 +3102,68 @@ class OrderController extends BaseController
     }
 
     protected function sendCancelledEmail($user_ids, $orderData) {
+        $data = ClientPreference::select(
+            'sms_key',
+            'sms_secret',
+            'sms_from',
+            'mail_type',
+            'mail_driver',
+            'mail_host',
+            'mail_port',
+            'mail_username',
+            'sms_provider',
+            'mail_password',
+            'mail_encryption',
+            'mail_from'
+        )->where('id', '>', 0)->first();
+        $confirured = $this->setMailDetail($data->mail_driver, $data->mail_host, $data->mail_port, $data->mail_username, $data->mail_password, $data->mail_encryption);
 
-                $data = ClientPreference::select(
-                    'sms_key',
-                    'sms_secret',
-                    'sms_from',
-                    'mail_type',
-                    'mail_driver',
-                    'mail_host',
-                    'mail_port',
-                    'mail_username',
-                    'sms_provider',
-                    'mail_password',
-                    'mail_encryption',
-                    'mail_from'
-                )->where('id', '>', 0)->first();
-                $confirured = $this->setMailDetail($data->mail_driver, $data->mail_host, $data->mail_port, $data->mail_username, $data->mail_password, $data->mail_encryption);
+        $client = ClientData::select('id', 'name', 'email', 'phone_number', 'logo', 'sub_domain', 'custom_domain')->where('id', '>', 0)->first();
+        $mail_from = $data->mail_from;
 
-                $client = ClientData::select('id', 'name', 'email', 'phone_number', 'logo', 'sub_domain','custom_domain')->where('id', '>', 0)->first();
-                $mail_from = $data->mail_from;
-
-                $email_template_content = '';
-                $email_template = EmailTemplate::where('id', 12)->first();
-                $email_template_content = $email_template->content;
-                    //     if ($vendor_id == "") {
-                $returnHTML = view('email.orderCancelEmail')->with(['products' => $orderData->products->toArray()])->render();
-                //     } else {
-                //$returnHTML = view('email.newOrderVendorProducts')->with(['cartData' => $cartDetails,'order' => $order, 'id' => $vendor_id, 'currencySymbol' => $currSymbol, 'luxuryOptionTitle' => $luxuryOptionTitle])->render();
-                // }
-                $user = User::where('id', $user_ids[0])->first();
-                $email_template_content = str_ireplace("{name}", ucwords($user->name), $email_template_content);
-                $email_template_content = str_ireplace("{order_id}", "#" . $orderData->orderDetail->order_number, $email_template_content);
-                // $email_template_content = str_ireplace("{description}", '', $email_template_content);
-                $email_template_content = str_ireplace("{products}", $returnHTML, $email_template_content);
-                $body_content =
+        $email_template_content = '';
+        $email_template = EmailTemplate::where('id', 12)->first();
+        if ($email_template) {
+            $email_template_content = $email_template->content;
+            //     if ($vendor_id == "") {
+            $returnHTML = view('email.orderCancelEmail')->with(['products' => $orderData->products->toArray()])->render();
+            //     } else {
+            //$returnHTML = view('email.newOrderVendorProducts')->with(['cartData' => $cartDetails,'order' => $order, 'id' => $vendor_id, 'currencySymbol' => $currSymbol, 'luxuryOptionTitle' => $luxuryOptionTitle])->render();
+            // }
+            $user = User::where('id', $user_ids[0])->first();
+            $email_template_content = str_ireplace("{name}", ucwords($user->name), $email_template_content);
+            $email_template_content = str_ireplace("{order_id}", "#" . $orderData->orderDetail->order_number, $email_template_content);
+            // $email_template_content = str_ireplace("{description}", '', $email_template_content);
+            $email_template_content = str_ireplace("{products}", $returnHTML, $email_template_content);
+            $body_content =
                 $client_name = $client->name;
-                $email_data = [
-                    'link' => "link",
-                    'mail_from' => $mail_from,
-                    'client_name' => $client_name,
-                    'logo' => $client->logo['original'],
-                    'subject' => $email_template->subject,
-                    'customer_name' => ucwords($user->name),
-                    'email_template_content' => $email_template_content
-                ];
+            $email_data = [
+                'link' => "link",
+                'mail_from' => $mail_from,
+                'client_name' => $client_name,
+                'logo' => $client->logo['original'],
+                'subject' => $email_template->subject,
+                'customer_name' => ucwords($user->name),
+                'email_template_content' => $email_template_content
+            ];
 
-                if (!empty($data['admin_email'])) {
-                    $email_data['admin_email'] = $data['admin_email'];
-                }
-                $vendor_id = $orderData->vendor_id;
+            if (!empty($data['admin_email'])) {
+                $email_data['admin_email'] = $data['admin_email'];
+            }
+            $vendor_id = $orderData->vendor_id;
 
-                /* -- Sending email to vendor -- */
-                $vendor = Vendor::where('id', $vendor_id)->first();
-                if (!empty($vendor)) {
-                    $email_data['email'] = $vendor->email;
-                    dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
-                }
-
-                /* -- Sending email to customer -- */
-                $email_data['email'] = $user->email;
-                // $email_data['email'] = 'bamitcodebrew@gmail.com';
+            /* -- Sending email to vendor -- */
+            $vendor = Vendor::where('id', $vendor_id)->first();
+            if (!empty($vendor)) {
+                $email_data['email'] = $vendor->email;
                 dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
+            }
+
+            /* -- Sending email to customer -- */
+            $email_data['email'] = $user->email;
+            // $email_data['email'] = 'bamitcodebrew@gmail.com';
+            dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
+        }
     }
 
 

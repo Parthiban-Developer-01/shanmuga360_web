@@ -660,7 +660,7 @@ class UserhomeController extends FrontController
                         //'data' => json_encode($homeData)
                     ]
                 ];
-
+                
                 $html = view('frontend.'.$view_page)->with($homeData)->render();
                 if($client_preferences->is_hyperlocal == 1) {
                     $this->storeLocations($locations,$html,$this->loc_key);

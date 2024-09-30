@@ -11434,7 +11434,7 @@ footer.footer-christmas .social-white i:hover {
 
 .product-right .border-product {
     padding-top: 15px;
-    padding-bottom: 20px;
+    padding-bottom: 20px !important;
     border-top: 1px dashed #ddd
 }
 
@@ -17080,7 +17080,7 @@ body.dark {
 }
 
 .dark .btn-solid:hover {
-    color: #222 !important
+    color: #fff !important
 }
 
 .dark select {
@@ -52403,7 +52403,7 @@ body.dark {
 }
 
 .dark .btn-solid:hover {
-    color: #222 !important
+    color: #fff !important
 }
 
 .dark select {
@@ -55785,7 +55785,11 @@ body.dark {
 .slick-slider .slick-list,
 .slick-slider .slick-track {
     -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0)
+    transform: translate3d(0, 0, 0);
+}
+
+.al_body_template_eight #main-menu .slick-slider .slick-track {
+    width: auto !important;
 }
 
 .slick-track {
@@ -55835,8 +55839,14 @@ body[dir=rtl] .slick-slide {
     pointer-events: none
 }
 
+.al_body_template_eight #main-menu .slick-initialized .slick-slide {
+    display: block;
+    width: auto !important;
+}
+
 .slick-initialized .slick-slide {
-    display: block
+    display: block;
+
 }
 
 .slick-loading .slick-slide {
