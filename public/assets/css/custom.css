@@ -5031,6 +5031,13 @@ span.mdibookoutline svg {
     fill: #6e768e;
 }
 
+.dark span.mdichat,
+.dark span.mdibookoutline,
+.dark span.mdibookoutline svg {
+    color: #fff;
+    fill: #fff;
+}
+
 .alCustomToggleColor label.mr-2.mb-0 {
     font-weight: 600;
 }
@@ -5965,6 +5972,13 @@ div#addRejectmodal {
 
     .al_new_export_table.royo_customber_btn.table_customber_add .position-absolute.mb-2 {
         position: static !important;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .al_new_export_table {
+        padding-top: 0;
     }
 
     .company-address {

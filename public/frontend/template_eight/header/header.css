@@ -1252,7 +1252,7 @@ body.al_body_template_eight ul#header_cart_main_ul li .total {
     }
 
     body.al_body_template_eight.homeHeader .menu-navigation.alThreeMenu {
-        display: none;
+        display: flex;
     }
 
     body.al_body_template_eight .similar-prod-data {
