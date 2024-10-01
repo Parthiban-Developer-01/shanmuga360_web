@@ -91,28 +91,27 @@ class PaymentResourceController extends BaseController
             $user->stripe_customer_id = $customer_id;
             User::find($user->id)->update(['stripe_customer_id' => $customer_id]);
         }
-        #  Create the Customer if not exists
-        if (isset($request->card_id)) {
-            $savedPaymentMethod = SavedCards::where('user_id', $user->id)->where('card_id', $request->card_id)->orderBy('id', 'DESC')->first();
-        }
-        $customer_id = $savedPaymentMethod->customer_id ?? $customer_id;
-        $postdata = array(
-            'payment_method'       => $savedPaymentMethod->card_id ?? $request->payment_method_id,
-            'amount'               => $request->amount * 100,
-            'currency'             => $this->currency,
-            // 'confirmation_method'  => 'automatic',
-            'confirm'              => true,
-            'customer'             => $customer_id,
-            'metadata' => [
-                'user_id' => $user->id,
-                'payment_form' => $payment_form
-            ],
-            'automatic_payment_methods' => array(
-                'enabled'         => true,
-                'allow_redirects' => 'never'
-            ),
-            'return_url' => url('payment/gateway/returnResponse') . '?status=200',
-        );
+            #  Create the Customer if not exists
+            if(isset($request->card_id)){
+                $savedPaymentMethod = SavedCards::where('user_id', $user->id)->where('card_id',$request->card_id)->orderBy('id', 'DESC')->first();
+            }
+            $customer_id = $savedPaymentMethod->customer_id ?? $customer_id;
+            $postdata = array(
+                'payment_method'       => $savedPaymentMethod->card_id ?? $request->payment_method_id,
+                'amount'               => $request->amount * 100,
+                'currency'             => $this->currency,
+                // 'confirmation_method'  => 'automatic',
+                'confirm'              => true,
+                'customer'             => $customer_id,
+                'metadata' => [
+                    'user_id' => $user->id,
+                    'payment_form' => $payment_form
+                ],
+                'automatic_payment_methods' => array(
+                    'enabled'         => true,
+                    'allow_redirects' => 'never'
+                )
+            );
         // $saved_payment_method = UserSavedPaymentMethods::where('user_id', $user->id)->where('payment_option_id', $request->payment_option_id)->first();
         // if (!$saved_payment_method) {
             // $customerResponse = \Stripe\Customer::create(array(  
