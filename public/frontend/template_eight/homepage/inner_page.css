@@ -3497,11 +3497,11 @@ ul.product_list_order_page .items_price {
         margin-left: 0 !important;
     }
 
-    .vendor-description .profile_address p {
+    .dark .vendor-description .profile_address p {
         color: #fff !important;
     }
 
-    .al_body_template_eight .vendor-description .profile_address h3 {
+    .dark.al_body_template_eight .vendor-description .profile_address h3 {
         color: #fff !important;
     }
 

@@ -86,10 +86,10 @@ $order_is_long_term = $order->is_long_term;
 
 
 
-                                        <div class="col-2">
+                                        <div class="col-4 col-sm-2">
                                             <img src="{{ $image }}" class="img-fluid blur-up lazyloaded">
                                         </div>
-                                        <div class="col-10">
+                                        <div class="col-8 col-sm-10">
                                             <div class="row">
                                                 <div class="col-4 order_detail">
                                                     <div>
