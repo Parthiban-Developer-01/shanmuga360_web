@@ -189,7 +189,7 @@ body .pac-container {
 }
 
 .al_body_template_eight .vendor-design_new {
-    margin-top: -16%;
+    margin-top: -19%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -330,11 +330,11 @@ label.rating-star.cancel_order,
     vertical-align: middle;
 }
 
-.al_body_template_eight .vendor-info li a {
+.dark.al_body_template_eight .vendor-info li a {
     color: #fff;
 }
 
-.al_body_template_eight .vendor-info i {
+.dark.al_body_template_eight .vendor-info i {
     color: #fff;
 }
 
@@ -1069,7 +1069,7 @@ body.al_body_template_one .product-image img.img-fluid.blur-up.lazyloaded {
 }
 
 .vendor-description .profile_address p {
-    color: #fff;
+    color: #000;
     font-weight: 400;
     font-size: 14px;
     text-transform: capitalize;
@@ -1680,6 +1680,13 @@ body.dark.al_body_template_nine .cart-design .cart-summary .login-form #schedule
     width: 100px;
     max-width: 100px;
     object-fit: contain;
+}
+
+.dark .product-order .product-order-detail .order_detail h4,
+.dark .product-order .total-sec ul li,
+.dark.al_body_template_eight .order-success-sec h3,
+.dark .order-success-sec .order-detail li {
+    color: #fff;
 }
 
 .al_body_template_eight .home-serivces .card-box .product-order span:last-child {
@@ -2635,6 +2642,7 @@ body[dir="rtl"] #step-4-ondemand .add-on-main-div {
 
     .vendor-design_new .row.vendor-details-left {
         flex-wrap: nowrap;
+        align-items: start !important;
     }
 
     .vendor-design_new .vender-icon {

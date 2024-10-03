@@ -60940,8 +60940,13 @@ body[dir=rtl] .slick-slide {
     }
 
     .product-order .product-order-detail img {
-        height: auto
+        height: 100%;
+        width: 100%;
+        max-width: 100%;
+        object-fit: contain;
     }
+
+
 
     .typography_section .typography-box .typo-content.product-pagination .pagination {
         border-left: none
