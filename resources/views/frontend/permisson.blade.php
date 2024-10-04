@@ -31,20 +31,21 @@
                             userVisibleOnly: true,
                             applicationServerKey: convertedVapidKey
                         }).then(function (subscription) {
+                            JSON.stringify(subscription)
                             console.log('User subscribed:', subscription);
 
                             // Send the subscription to your server
                             // Uncomment and configure this block as needed to save the subscription
-                            // fetch('/save-subscription', {
-                            //     method: 'POST',
-                            //     headers: {
-                            //         'Content-Type': 'application/json',
-                            //         'X-CSRF-TOKEN': '{{ csrf_token() }}' // Laravel CSRF token
-                            //     },
-                            //     body: JSON.stringify(subscription)
-                            // }).then(response => response.json())
-                            //   .then(data => console.log('Subscription saved:', data))
-                            //   .catch(error => console.log('Failed to save subscription:', error));
+                            fetch('/save-subscription', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}' // Laravel CSRF token
+                                },
+                                body: JSON.stringify(subscription)
+                            }).then(response => response.json())
+                              .then(data => console.log('Subscription saved:', data))
+                              .catch(error => console.log('Failed to save subscription:', error));
                         }).catch(function (error) {
                             console.error('Failed to subscribe the user:', error);
                         });

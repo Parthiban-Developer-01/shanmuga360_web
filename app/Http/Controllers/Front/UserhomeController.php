@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redis;
 use App\Http\Controllers\Front\FrontController;
 use Illuminate\Contracts\Session\Session as SessionSession;
-use App\Models\{Currency, Banner, MobileBanner, FaqTranslations, Category, Brand, Product, ClientLanguage, Vendor, VendorCategory, ClientCurrency,Client, ClientPreference, DriverRegistrationDocument, HomePageLabel, Page, VendorRegistrationDocument, Language, OnboardSetting, CabBookingLayout, WebStylingOption, SubscriptionInvoicesVendor, Order, VendorOrderStatus,CabBookingLayoutTranslation,ShowSubscriptionPlanOnSignup, TaxCategory, VendorCities, UserWishlist};
+use App\Models\{Currency, Banner, MobileBanner, FaqTranslations, Category, Brand, Product, ClientLanguage, Vendor, VendorCategory, ClientCurrency,Client, ClientPreference, DriverRegistrationDocument, HomePageLabel, Page, VendorRegistrationDocument, Language, OnboardSetting, CabBookingLayout, WebStylingOption, SubscriptionInvoicesVendor, Order, VendorOrderStatus,CabBookingLayoutTranslation,ShowSubscriptionPlanOnSignup, Subscribe, TaxCategory, VendorCities, UserWishlist};
 use Illuminate\Contracts\View\View;
 use Illuminate\View\View as ViewView;
 use Redirect;
@@ -1418,4 +1418,23 @@ class UserhomeController extends FrontController
          return response($jsonResponse, 200)
              ->header('Content-Type', 'application/json');
     }
+
+    public function save_subscription(Request $request)
+    {
+        // Create the subscription in the database
+        $subscription = $request->input();
+        $subscription = Subscribe::create([
+            'endpoint' => $subscription['endpoint'],
+            'public_key' => $subscription['keys']['p256dh'],
+            'auth_token' => $subscription['keys']['auth'],
+        ]);
+
+        // Return a success response
+        return response()->json([
+            'success' => true,
+            'message' => 'Subscription saved successfully!',
+            'data' => $subscription
+        ], 201);
+    }
+
 }

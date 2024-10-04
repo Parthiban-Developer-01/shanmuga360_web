@@ -795,7 +795,7 @@ Route::group(['middleware' => ['domain', 'webAuth']], function () {
 	Route::resource('posts', 'Front\PostController');
 	Route::get('get-attributes', 'Front\PostController@getCategoryAttributes')->name("category.attributes");
 	Route::post('addProductWithAttribute', 'Front\PostController@addProductWithAttribute')->name("posts.addProductWithAttribute");
-
+    Route::post('save-subscription', 'Front\UserhomeController@save_subscription')->name("save_subscription");
 	Route::get('/permisson', function () {
 		return View::make('frontend.permisson');
 	});
