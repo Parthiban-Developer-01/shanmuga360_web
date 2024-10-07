@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Http\Controllers\Front\FrontController;
-use App\Models\{AllergicItem, AppStyling, UserRegistrationDocuments, AppStylingOption,VendorCategory, Currency, Client, Category, Brand, Cart, ReferAndEarn, ClientPreference, Vendor, ClientCurrency, User, Country, UserRefferal, Wallet, WalletHistory, CartProduct, PaymentOption, UserVendor,PermissionsOld, UserPermissions, VendorDocs, VendorRegistrationDocument, EmailTemplate, NotificationTemplate, UserDevice,Page,UserDocs,WebStylingOption,Type, UserAllergicItem, VendorAdditionalInfo};
+use App\Models\{AllergicItem, AppStyling, UserRegistrationDocuments, AppStylingOption,VendorCategory, Currency, Client, Category, Brand, Cart, ReferAndEarn, ClientPreference, Vendor, ClientCurrency, User, Country, UserRefferal, Wallet, WalletHistory, CartProduct, PaymentOption, UserVendor,PermissionsOld, UserPermissions, VendorDocs, VendorRegistrationDocument, EmailTemplate, NotificationTemplate, Order, UserDevice,Page,UserDocs,WebStylingOption,Type, UserAllergicItem, VendorAdditionalInfo};
 
 use Kutia\Larafirebase\Facades\Larafirebase;
 use App\Http\Controllers\Client\VendorController;
@@ -279,13 +279,12 @@ class CustomerAuthController extends FrontController
             $user->role_id = 1;
             $user->name = $req->name;
 
-            if(isset($getAdditionalPreference) && ($getAdditionalPreference['is_user_pre_signup'] == 1))
-            {
+            if(isset($getAdditionalPreference) && ($getAdditionalPreference['is_user_pre_signup'] == 1)) {
                 $user->is_presignup = 1;
-            }else{
+            } else {
                 $user->is_presignup = 0;
-
             }
+
             $user->email = $email;
             $user->is_email_verified = 0;
             $user->is_phone_verified = 0;
@@ -322,14 +321,14 @@ class CustomerAuthController extends FrontController
                 InfluencerTrait::saveKycData($req, $user->id);
             }
 
-            $wallet = $user->wallet;
-            $userRefferal = new UserRefferal();
-            $userRefferal->refferal_code = $this->randomData("user_refferals", 8, 'refferal_code');
-            if ($req->refferal_code != null) {
-                $userRefferal->reffered_by = $req->refferal_code;
-            }
-            $userRefferal->user_id = $user->id;
-            $userRefferal->save();
+            $referralProvider = new \App\Services\Referral([
+                'user_id'       => $user->id,
+                'reffered_by'   => $req->input('refferal_code'),
+                'refferal_code' => $this->randomData('user_refferals', 8, 'refferal_code'),
+            ]);
+
+            $referralProvider->appraise();
+
             $user_registration_documents = UserRegistrationDocuments::with('primary')->get();
             if ($user_registration_documents->count() > 0) {
                 foreach ($user_registration_documents as $user_registration_document) {
@@ -357,25 +356,6 @@ class CustomerAuthController extends FrontController
             }
 
             if ($user->id > 0) {
-                if ($req->refferal_code != null) {
-                    $refferal_amounts = ClientPreference::first();
-                    if ($refferal_amounts) {
-                        if ($refferal_amounts->reffered_by_amount != null && $refferal_amounts->reffered_to_amount != null) {
-                            $reffered_by = UserRefferal::where('refferal_code', $req->refferal_code)->first();
-                            $user_refferd_by = $reffered_by->user_id;
-                            $user_refferd_by = User::where('id', $reffered_by->user_id)->first();
-                            if ($user_refferd_by) {
-                                //user reffered by amount
-                                $wallet_user_reffered_by = $user_refferd_by->wallet;
-                                $wallet_user_reffered_by->depositFloat($refferal_amounts->reffered_by_amount, ['Referral code used by <b>' . $req->name . '</b>']);
-                                $wallet_user_reffered_by->balance;
-                                //user reffered to amount
-                                $wallet->depositFloat($refferal_amounts->reffered_to_amount, ['You used referral code of <b>' . $user_refferd_by->name . '</b>']);
-                                $wallet->balance;
-                            }
-                        }
-                    }
-                }
                 Auth::login($user);
                 Session::put('default_country_code', $user->dial_code);
                 $this->checkCookies($user->id);

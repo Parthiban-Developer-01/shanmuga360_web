@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+
 use Bavix\Wallet\Traits\HasWallet;
 use Bavix\Wallet\Interfaces\Wallet;
 use Bavix\Wallet\Traits\HasWalletFloat;
@@ -29,10 +30,9 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
      * @var array
      */
     protected $fillable = [
-
-        'name', 'email', 'password', 'description', 'phone_number','dial_code', 'image', 'is_email_verified','email_verified_at', 'is_phone_verified', 'type', 'status', 'device_type', 'device_token', 'country_id', 'role_id', 'auth_token', 'remember_token', 'timezone','import_user_id','last_login_at', 'is_admin','geo_ids','is_presignup', 'custom_allergic_items'
-
+        'name', 'email', 'password', 'description', 'phone_number', 'dial_code', 'image', 'is_email_verified', 'email_verified_at', 'is_phone_verified', 'type', 'status', 'device_type', 'device_token', 'country_id', 'role_id', 'auth_token', 'remember_token', 'timezone', 'import_user_id', 'last_login_at', 'is_admin', 'geo_ids', 'is_presignup', 'custom_allergic_items'
     ];
+
     protected $appends = ['loyalty_name'];
     /**
      * The attributes that should be hidden for arrays.
@@ -52,7 +52,8 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         'email_verified_at' => 'datetime',
     ];
 
-    public function getLoyaltyNameAttribute(){
+    public function getLoyaltyNameAttribute()
+    {
         $count_loyalty_points_earned = $this->hasMany('App\Models\Order', 'user_id', 'id')->sum('loyalty_points_earned');
         $loyalty_name = LoyaltyCard::getLoyaltyName($count_loyalty_points_earned);
 
@@ -61,8 +62,9 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         return $data;
     }
 
-    public function country(){
-       return $this->belongsTo('App\Models\Country')->select('id', 'code', 'name','phonecode');
+    public function country()
+    {
+        return $this->belongsTo('App\Models\Country')->select('id', 'code', 'name', 'phonecode');
     }
 
     public function sendPasswordResetNotification($token)
@@ -70,43 +72,49 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         $this->notify(new PasswordReset($token));
     }
 
-    public function address(){
+    public function address()
+    {
         return $this->hasMany('App\Models\UserAddress');
-     }
-    public function defaultAddress(){
-        return $this->hasOne('App\Models\UserAddress')->where('is_primary',1);
-     }
-
-     public function refund(){
-        return $this->hasMany('App\Models\OrderRefund', 'user_id', 'id');
-     }
-
-    public function role(){
-       return $this->belongsTo('App\Models\Role')->select('id', 'role');
+    }
+    public function defaultAddress()
+    {
+        return $this->hasOne('App\Models\UserAddress')->where('is_primary', 1);
     }
 
-    public function device(){
-       return $this->hasMany('App\Models\UserDevice');
+    public function refund()
+    {
+        return $this->hasMany('App\Models\OrderRefund', 'user_id', 'id');
+    }
+
+    public function role()
+    {
+        return $this->belongsTo('App\Models\Role')->select('id', 'role');
+    }
+
+    public function device()
+    {
+        return $this->hasMany('App\Models\UserDevice');
     }
 
 
     public function getImageAttribute($value)
     {
-      $values = array();
-      $img = 'default/default_image.png';
-      if(!empty($value)){
-        $img = $value;
-      }
-      $ex = checkImageExtension($img);
-      $values['proxy_url'] = \Config::get('app.IMG_URL1');
-      $values['image_path'] = \Config::get('app.IMG_URL2').'/'.\Storage::disk('s3')->url($img).$ex;
-      $values['image_fit'] = \Config::get('app.FIT_URl');
-      $values['original'] = $value;
+        $values = array();
+        $img = 'default/default_image.png';
+        if (!empty($value)) {
+            $img = $value;
+        }
+        $ex = checkImageExtension($img);
+        $values['proxy_url'] = \Config::get('app.IMG_URL1');
+        $values['image_path'] = \Config::get('app.IMG_URL2') . '/' . \Storage::disk('s3')->url($img) . $ex;
+        $values['image_fit'] = \Config::get('app.FIT_URl');
+        $values['original'] = $value;
 
-      return $values;
+        return $values;
     }
 
-    public function rules($id = ''){
+    public function rules($id = '')
+    {
         $rules = array(
             'name'          => 'required|string|min:3|max:50',
             'email'         => 'required|email|max:50|unique:users,email,NULL,id,deleted_at,NULL',
@@ -115,7 +123,7 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         );
         $user_registration_documents = UserRegistrationDocuments::with('primary')->get();
         foreach ($user_registration_documents as $user_registration_document) {
-            if($user_registration_document->is_required == 1){
+            if ($user_registration_document->is_required == 1) {
                 $rules[$user_registration_document->primary->slug] = 'required';
             }
         }
@@ -127,42 +135,46 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         return $rules;
     }
 
-    public function orders(){
-       return $this->hasMany('App\Models\Order', 'user_id', 'id')->select('id', 'user_id','total_amount','total_discount');
+    public function orders()
+    {
+        return $this->hasMany('App\Models\Order', 'user_id', 'id')->select('id', 'user_id', 'total_amount', 'total_discount');
     }
 
-    public function activeOrders(){
-       return $this->hasMany('App\Models\Order', 'user_id', 'id')->select('id', 'user_id')
-              ->where('is_deleted', '!=', 1);
+    public function activeOrders()
+    {
+        return $this->hasMany('App\Models\Order', 'user_id', 'id')->select('id', 'user_id')
+            ->where('is_deleted', '!=', 1);
     }
     public function passbase_verification()
     {
-      return $this->hasOne('App\Models\UserVerfication', 'user_id', 'id')->where('verification_option_id',1);
+        return $this->hasOne('App\Models\UserVerfication', 'user_id', 'id')->where('verification_option_id', 1);
     }
 
     /**
      * Get All permisions
-    */
+     */
     public function getAllPermissions()
     {
-      return $this->hasMany('App\Models\UserPermissions','user_id','id');
+        return $this->hasMany('App\Models\UserPermissions', 'user_id', 'id');
     }
 
 
     public function getCodeAttribute($value)
     {
-     $value = Client::first();
-     return $value->code;
+        $value = Client::first();
+        return $value->code;
     }
 
-    public function currentlyWorkingOrders(){
+    public function currentlyWorkingOrders()
+    {
         return $this->hasMany('App\Models\Order', 'user_id', 'id')->select('id', 'user_id')
-               ->where('is_deleted', '!=', 1)->whereHas('orderStatusVendor', function($query){
-                   $query->whereIn('order_status_option_id',[2,4,5]);
-               });
+            ->where('is_deleted', '!=', 1)->whereHas('orderStatusVendor', function ($query) {
+                $query->whereIn('order_status_option_id', [2, 4, 5]);
+            });
     }
 
-    public function loyaltyCard(){
+    public function loyaltyCard()
+    {
         $count_loyalty_points_earned = $this->hasMany('App\Models\Order', 'user_id', 'id')->sum('loyalty_points_earned');
         //Order::where('user_id',$this->id)->sum('loyalty_points_earned');
 
@@ -171,13 +183,15 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
         //return $count_loyalty_points_earned;
     }
 
-    public function authentication_logs(){
+    public function authentication_logs()
+    {
         return $this->hasMany('Yadahan\AuthenticationLog\AuthenticationLog', 'authenticatable_id');
     }
 
-    public function createPermissionsUser(){
+    public function createPermissionsUser()
+    {
         $id = $this->id;
-        $permission_details = PermissionsOld::select('id as permission_id',\DB::raw("$id as user_id"))->whereIn('id', [1,2,3,12,17,18,19,20,21])->get()->toArray();
+        $permission_details = PermissionsOld::select('id as permission_id', \DB::raw("$id as user_id"))->whereIn('id', [1, 2, 3, 12, 17, 18, 19, 20, 21])->get()->toArray();
         UserPermissions::insert($permission_details);
     }
 
@@ -198,7 +212,11 @@ class User extends Authenticatable implements Wallet, WalletFloat, Auditable
 
     public function allergicItems()
     {
-        return $this->belongsToMany(AllergicItem::class, 'user_allergic_items','user_id','allergic_item_id');
+        return $this->belongsToMany(AllergicItem::class, 'user_allergic_items', 'user_id', 'allergic_item_id');
     }
 
+    public function referral()
+    {
+        return $this->hasOne(UserRefferal::class);
+    }
 }
