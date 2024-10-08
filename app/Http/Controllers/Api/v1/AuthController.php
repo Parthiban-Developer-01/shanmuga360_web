@@ -456,7 +456,6 @@ class AuthController extends BaseController
         $response['app_hash_key'] = (!empty($signReq->app_hash_key))?$signReq->app_hash_key:'';
 
         //end user upload document
-        $wallet = $user->wallet;
         /*$userRefferal = new UserRefferal();*/
         /*$userRefferal->refferal_code = $this->randomData("user_refferals", 8, 'refferal_code');*/
         /*if ($signReq->refferal_code != null) {*/

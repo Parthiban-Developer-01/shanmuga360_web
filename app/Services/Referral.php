@@ -29,9 +29,15 @@ final class Referral
             : $userRefferal;
     }
 
-    public static function find(string $refferalCode, array $columns = ['*'], array $with = []): static
+    public static function find($refferalCode, array $columns = ['*'], array $with = []): ?self
     {
-        if ($model = UserRefferal::where('refferal_code', $refferalCode)->with($with)->first($columns)) {
+        $model = (new UserRefferal())->select($columns ?: ['*'])->with($with);
+
+        $model = is_integer($refferalCode)
+            ? $model->where('id', $refferalCode)->first()
+            : $model->where('refferal_code', $refferalCode)->first();
+
+        if (! is_null($model)) {
             return new static($model);
         }
 
@@ -94,6 +100,10 @@ final class Referral
 
     public function appraise()
     {
+        if (is_null($this->referral->reffered_by)) {
+            return null;
+        }
+
         return optional(static::find($this->referral->reffered_by))
             ->redeem($this->referral->user_id);
     }
