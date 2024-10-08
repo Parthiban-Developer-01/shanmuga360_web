@@ -27,6 +27,8 @@ final class Referral
         $this->referral = is_array($userRefferal)
             ? UserRefferal::create($userRefferal)
             : $userRefferal;
+
+        assert($this->referral instanceof UserRefferal);
     }
 
     public static function find($refferalCode, array $columns = ['*'], array $with = []): ?self
