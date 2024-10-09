@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\AhoyController;
-use Auth;
-use Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -19,16 +19,16 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\Front\QuickApiController;
 use App\Models\RescheduleOrder;
 
-use App\Models\{UserMeasurement,OrderDocument, Tax, Order, User, VendorOrderDispatcherStatus, OrderStatusOption, Nomenclature, NomenclatureTranslation, DispatcherStatusOption, VendorOrderStatus, ClientPreference, NotificationTemplate, OrderProduct, OrderVendor, UserAddress, Vendor, OrderReturnRequest, UserDevice, UserVendor, LuxuryOption, ClientCurrency, UserDocs, UserRegistrationDocuments, OrderCancelRequest, CaregoryKycDoc, ThirdPartyAccounting, OrderVendorReport, OrderRefund, Wallet, OrderProductDispatchRoute, ProductVariant, Cart, ClientPreferenceAdditional, OrderLongTermServices, Currency, EmailTemplate, ProcessorProduct, OrderLongTermServiceSchedule, Product, OrderProductDispatchReturnRoute, OrderVendorProduct, VendorOrderProductStatus, ProductBooking};
+use App\Models\{UserMeasurement, OrderDocument, Tax, Order, User, VendorOrderDispatcherStatus, OrderStatusOption, Nomenclature, NomenclatureTranslation, DispatcherStatusOption, VendorOrderStatus, ClientPreference, NotificationTemplate, OrderProduct, OrderVendor, UserAddress, Vendor, OrderReturnRequest, UserDevice, UserVendor, LuxuryOption, ClientCurrency, UserDocs, UserRegistrationDocuments, OrderCancelRequest, CaregoryKycDoc, ThirdPartyAccounting, OrderVendorReport, OrderRefund, Wallet, OrderProductDispatchRoute, ProductVariant, Cart, ClientPreferenceAdditional, OrderLongTermServices, Currency, EmailTemplate, ProcessorProduct, OrderLongTermServiceSchedule, Product, OrderProductDispatchReturnRoute, OrderVendorProduct, VendorOrderProductStatus, ProductBooking};
 use App\Models\Client as ClientData;
 
-use DB;
+use Illuminate\Support\Facades\DB;
 use GuzzleHttp\Client;
 use App\Models\Client as CP;
 use App\Models\Transaction;
 use App\Models\AutoRejectOrderCron;
 use App\Http\Traits\{ApiResponser, OrderTrait, MargTrait, TaxJarTrait, OrderBlockchain};
-use Log;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\{LoyaltyCard, VendorMargConfig, VendorOrderCancelReturnPayment};
@@ -222,7 +222,7 @@ class OrderController extends BaseController
         $HasGiftCard = 0;
         $ClassName = $request->has('className') ? $request->className : 'col-xl-6';
 
-        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) use($request) {
+        $orders = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with(['vendors.products' => function ($q) use ($request) {
             if (!empty($request->get('vendor_id'))) {
                 $q->where('vendor_id', $request->get('vendor_id'));
             }
@@ -960,11 +960,11 @@ class OrderController extends BaseController
         if (!empty($order->recurring_booking_time)) {
             $recurring_booking = OrderLongTermServiceSchedule::where(['order_number' => $order->order_number])->get();
         }
-        $user_measurement='';
-        if(getAdditionalPreference(['product_measurment'])['product_measurment'] == 1){
-            $userId=$order->user_id;
-            $user_measurement=UserMeasurement::with('measurementDetails')->where('user_id',$userId)->get();
-            $user_measurement=$user_measurement;
+        $user_measurement = '';
+        if (getAdditionalPreference(['product_measurment'])['product_measurment'] == 1) {
+            $userId = $order->user_id;
+            $user_measurement = UserMeasurement::with('measurementDetails')->where('user_id', $userId)->get();
+            $user_measurement = $user_measurement;
         }
 
         return view('backend.order.view')->with([
@@ -986,7 +986,7 @@ class OrderController extends BaseController
             'nomenclatureProductOrderForm' => $nomenclatureProductOrderForm,
             'recurring_booking' => $recurring_booking,
             'tax_amount' => $tax_amount ?? 0,
-            'user_measurement'=>$user_measurement
+            'user_measurement' => $user_measurement
         ]);
     }
 
@@ -1076,8 +1076,8 @@ class OrderController extends BaseController
                 }
 
 
-                $orderData = OrderVendor::with(['vendor', 'products.vendor','products.product.vendor','products.vendorProducts.product.media.image','products.vendorProducts.product.translation_one','products.vendorProducts.pvariant','orderDetail'])->where('vendor_id', $request->vendor_id)->where('order_id', $request->order_id)->first();
-            //    dd($orderData->products->toArray()[0]['vendor_products'][0]['product']);
+                $orderData = OrderVendor::with(['vendor', 'products.vendor', 'products.product.vendor', 'products.vendorProducts.product.media.image', 'products.vendorProducts.product.translation_one', 'products.vendorProducts.pvariant', 'orderDetail'])->where('vendor_id', $request->vendor_id)->where('order_id', $request->order_id)->first();
+                //    dd($orderData->products->toArray()[0]['vendor_products'][0]['product']);
                 if (@$orderData->exchanged_of_order) {
                     $return = OrderReturnRequest::where('order_id', $orderData->exchanged_of_order->order_id)->first();
                     if (@$return && $request->status_option_id == 2) { //accept exchange
@@ -1278,6 +1278,15 @@ class OrderController extends BaseController
                 OrderProduct::where('vendor_id', $request->vendor_id)->where('order_id', $request->order_id)->update(['order_status_option_id' => $request->status_option_id]);
 
                 DB::commit();
+
+                if ($request->status_option_id == 6) {
+                    $user = User::whereHas('orders', fn ($q) => $q->where('id', $request->order_id))
+                        ->with('referral')
+                        ->first();
+
+                    (new \App\Services\Referral($user->referral))->redeem();
+                }
+
                 $newOrder = Order::select('id', 'user_id')->with(
                     'ordervendor'
                 )
@@ -1292,11 +1301,9 @@ class OrderController extends BaseController
                 // $this->sendSuccessNotification(Auth::user()->id, $request->vendor_id);
                 $this->sendStatusChangePushNotificationCustomer([$currentOrderStatus->user_id], $orderData, $request->status_option_id);
 
-                $customer = User::find($orderData->user_id);
                 if (getAdditionalPreference(['is_tracking_url'])['is_tracking_url'] == 1) {
                     $this->sendTrackingUrlSMS($orderData, $request->order_id);
                 }
-
 
                 return response()->json([
                     'status' => 'success',
@@ -1304,6 +1311,7 @@ class OrderController extends BaseController
                     'message' => __('Order Status Updated Successfully.' . (($orderPlacedNo) ? ' Order No : ' . $orderPlacedNo : ''))
                 ]);
             }
+
             DB::commit();
             $currentOrderStatus->order_status_option_id = $vendor_order_status_check->order_status_option_id;
             $currentOrderStatus->save();
@@ -3050,9 +3058,9 @@ class OrderController extends BaseController
         $devices = UserDevice::whereNotNull('device_token')->whereIn('user_id', $user_ids)->pluck('device_token')->toArray();
 
         $client_preferences = ClientPreference::select('fcm_server_key', 'favicon')->first();
-            // if ($order_status_id == 3) {
-            //     $this->sendCancelledEmail($user_ids, $orderData);
-            // }
+        // if ($order_status_id == 3) {
+        //     $this->sendCancelledEmail($user_ids, $orderData);
+        // }
         if (!empty($devices) && !empty($client_preferences->fcm_server_key)) {
             if ($order_status_id == 2) {
                 $notification_content = NotificationTemplate::where('id', 5)->first();
@@ -3097,11 +3105,12 @@ class OrderController extends BaseController
                 ];
                 sendFcmCurlRequest($data);
             }
-
         }
     }
 
-    protected function sendCancelledEmail($user_ids, $orderData) {
+    protected function sendCancelledEmail($user_ids, $orderData)
+    {
+
         $data = ClientPreference::select(
             'sms_key',
             'sms_secret',
@@ -3123,47 +3132,45 @@ class OrderController extends BaseController
 
         $email_template_content = '';
         $email_template = EmailTemplate::where('id', 12)->first();
-        if ($email_template) {
-            $email_template_content = $email_template->content;
-            //     if ($vendor_id == "") {
-            $returnHTML = view('email.orderCancelEmail')->with(['products' => $orderData->products->toArray()])->render();
-            //     } else {
-            //$returnHTML = view('email.newOrderVendorProducts')->with(['cartData' => $cartDetails,'order' => $order, 'id' => $vendor_id, 'currencySymbol' => $currSymbol, 'luxuryOptionTitle' => $luxuryOptionTitle])->render();
-            // }
-            $user = User::where('id', $user_ids[0])->first();
-            $email_template_content = str_ireplace("{name}", ucwords($user->name), $email_template_content);
-            $email_template_content = str_ireplace("{order_id}", "#" . $orderData->orderDetail->order_number, $email_template_content);
-            // $email_template_content = str_ireplace("{description}", '', $email_template_content);
-            $email_template_content = str_ireplace("{products}", $returnHTML, $email_template_content);
-            $body_content =
-                $client_name = $client->name;
-            $email_data = [
-                'link' => "link",
-                'mail_from' => $mail_from,
-                'client_name' => $client_name,
-                'logo' => $client->logo['original'],
-                'subject' => $email_template->subject,
-                'customer_name' => ucwords($user->name),
-                'email_template_content' => $email_template_content
-            ];
+        $email_template_content = $email_template->content;
+        //     if ($vendor_id == "") {
+        $returnHTML = view('email.orderCancelEmail')->with(['products' => $orderData->products->toArray()])->render();
+        //     } else {
+        //$returnHTML = view('email.newOrderVendorProducts')->with(['cartData' => $cartDetails,'order' => $order, 'id' => $vendor_id, 'currencySymbol' => $currSymbol, 'luxuryOptionTitle' => $luxuryOptionTitle])->render();
+        // }
+        $user = User::where('id', $user_ids[0])->first();
+        $email_template_content = str_ireplace("{name}", ucwords($user->name), $email_template_content);
+        $email_template_content = str_ireplace("{order_id}", "#" . $orderData->orderDetail->order_number, $email_template_content);
+        // $email_template_content = str_ireplace("{description}", '', $email_template_content);
+        $email_template_content = str_ireplace("{products}", $returnHTML, $email_template_content);
+        $body_content =
+            $client_name = $client->name;
+        $email_data = [
+            'link' => "link",
+            'mail_from' => $mail_from,
+            'client_name' => $client_name,
+            'logo' => $client->logo['original'],
+            'subject' => $email_template->subject,
+            'customer_name' => ucwords($user->name),
+            'email_template_content' => $email_template_content
+        ];
 
-            if (!empty($data['admin_email'])) {
-                $email_data['admin_email'] = $data['admin_email'];
-            }
-            $vendor_id = $orderData->vendor_id;
+        if (!empty($data['admin_email'])) {
+            $email_data['admin_email'] = $data['admin_email'];
+        }
+        $vendor_id = $orderData->vendor_id;
 
-            /* -- Sending email to vendor -- */
-            $vendor = Vendor::where('id', $vendor_id)->first();
-            if (!empty($vendor)) {
-                $email_data['email'] = $vendor->email;
-                dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
-            }
-
-            /* -- Sending email to customer -- */
-            $email_data['email'] = $user->email;
-            // $email_data['email'] = 'bamitcodebrew@gmail.com';
+        /* -- Sending email to vendor -- */
+        $vendor = Vendor::where('id', $vendor_id)->first();
+        if (!empty($vendor)) {
+            $email_data['email'] = $vendor->email;
             dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
         }
+
+        /* -- Sending email to customer -- */
+        $email_data['email'] = $user->email;
+        // $email_data['email'] = 'bamitcodebrew@gmail.com';
+        dispatch(new \App\Jobs\SendOrderSuccessEmailJob($email_data))->onQueue('verify_email');
     }
 
 
