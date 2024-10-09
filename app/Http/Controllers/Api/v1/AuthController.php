@@ -465,7 +465,7 @@ class AuthController extends BaseController
         /*$userRefferal->save();*/
 
         $referralProvider = new \App\Services\Referral([
-            'user_id'       => $signReq->input('refferal_code'),
+            'user_id'       => $user->id,
             'reffered_by'   => $signReq->input('refferal_code'),
             'refferal_code' => $this->randomData('user_refferals', 8, 'refferal_code'),
         ]);
@@ -620,7 +620,7 @@ class AuthController extends BaseController
                 $preferData['show_subscription_plan_popup_signup'] = 1;
             }
             $response['client_preference'] = $preferData;
-            $response['refferal_code'] = $userRefferal ? $userRefferal->refferal_code : '';
+            $response['refferal_code'] = $referralProvider->getReferral()->refferal_code;
 
             // $user_device[] = [
             //     'access_token' => '',
