@@ -158,7 +158,7 @@ class ReviewController extends BaseController
             $orderProductRating->save();
 
             $product = Product::find($orderProductRating->product_id);
-            $average = $product->reviews()->avg('rating') ?? 0;
+            $average = $product->reviews()->avg('rating');
 
             $product->averageRating = $average;
             $product->save();
