@@ -108,9 +108,6 @@ class StripeGatewayController extends BaseController
             } 
             // $authorizeResponse = $this->gateway->authorize($postdata)->send();
             // if ($authorizeResponse->isSuccessful()) {
-                // logs()->debug($postdata);
-
-                // return $this->errorResponse("testing", 500);
                 $response = $this->gateway->purchase($postdata)->send();
                 // $response = $this->gateway->purchase([
                 //     'currency' => $this->currency,
