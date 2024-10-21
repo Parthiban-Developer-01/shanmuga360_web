@@ -32,6 +32,8 @@ class StripeGatewayController extends BaseController
         $this->gateway->setApiKey($api_key);
         $this->gateway->setTestMode($testmode); //set it to 'false' when go live
 
+        \Stripe\Stripe::setApiKey($api_key);
+
         $primaryCurrency = ClientCurrency::where('is_primary', '=', 1)->first();
         $this->currency = (isset($primaryCurrency->currency->iso_code)) ? $primaryCurrency->currency->iso_code : 'USD';
     }
@@ -46,8 +48,11 @@ class StripeGatewayController extends BaseController
             $token = $request->input('stripe_token');
 
             // $saved_payment_method = $this->getSavedUserPaymentMethod($request);
-           
-            // if (!$saved_payment_method) {
+            //
+
+            if ($customer = array_shift(\Stripe\Customer::search(['query' => "metadata['user_id']:'{$user->id}'"])->data)) {
+                $customer_id = $customer->id;
+            } else {
                 $customerResponse = $this->gateway->createCustomer(array(
                     'description' => 'Creating Customer',
                     'name' => $user->name,
@@ -59,18 +64,16 @@ class StripeGatewayController extends BaseController
                     ]
                 ))->send();
 
-                // Find the card ID
                 $customer_id = $customerResponse->getCustomerReference();
-                if ($customer_id) {
-                    $request->request->set('customerReference', $customer_id);
-                    $save_payment_method_response = $this->saveUserPaymentMethod($request);
-                }
-            // }else {
-            //     $customer_id = $saved_payment_method->customerReference;
-            // }
+            }
+
+            if ($customer_id) {
+                $request->request->set('customerReference', $customer_id);
+                $this->saveUserPaymentMethod($request);
+            }
+
             $postdata = [
                 'currency' => $this->currency,
-                // 'token' => $token,
                 'amount' => $amount,
                 'metadata' => [
                     'user_id' => $user->id,
@@ -78,8 +81,14 @@ class StripeGatewayController extends BaseController
                     'email'=> $user->email,
                     'phone_number'=> $user->phone_number
                 ],
-                'customerReference' => $customer_id
             ];
+
+            if (! is_null($customer_id)) {
+                $postdata['customerReference'] = $customer_id;
+            } else {
+                $postdata['source'] = $token;
+            }
+
             if($request->action == 'cart'){
                 $address_id = $request->address_id;
                 $user_address = UserAddress::where('id', $address_id)->first();
@@ -90,6 +99,7 @@ class StripeGatewayController extends BaseController
                 $postdata['metadata']['cart_id'] = $cart->id;
                 $postdata['metadata']['order_number'] = $order_number;
             }
+
             elseif($request->action == 'pickup_delivery'){
                 $order_number = $request->order_number;
                 $postdata['description'] = 'Pickup Delivery ';
@@ -98,6 +108,9 @@ class StripeGatewayController extends BaseController
             } 
             // $authorizeResponse = $this->gateway->authorize($postdata)->send();
             // if ($authorizeResponse->isSuccessful()) {
+                // logs()->debug($postdata);
+
+                // return $this->errorResponse("testing", 500);
                 $response = $this->gateway->purchase($postdata)->send();
                 // $response = $this->gateway->purchase([
                 //     'currency' => $this->currency,
