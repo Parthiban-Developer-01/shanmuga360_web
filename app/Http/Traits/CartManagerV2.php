@@ -563,20 +563,18 @@ trait CartManagerV2
                 $promoCode = optional($vendorData->coupon)->promo;
 
                 $vendor_details['vendor_address'] = $vendorData->vendor->select('id','latitude','longitude','address')->where('id', $vendorData->vendor_id)->first();
-                if (! is_null($promoCode)) {
-                    if (isset($vendorData->coupon) && !empty($vendorData->coupon) && isset($vendorData->coupon->promo) && !empty($vendorData->coupon->promo)){
-                        if($promoCode->restriction_on == 0) {
-                            $calculateDiscount = function ($product_price) use ($promoCode) {
-                                return $promoCode->promo_type_id == 1
-                                    ? $product_price * $promoCode->amount / 100
-                                    : $promoCode->amount;
-                            };
-                        }
-                        //
-                        if($vendorData->coupon->promo->restriction_on == 1){
-                            $coupon_vendor_ids = $vendorData->coupon->promo->details->pluck('refrence_id')->toArray();
-                            $in_or_not = $vendorData->coupon->promo->restriction_type;
-                        }
+                if (! is_null($promoCode) && $promoCode instanceof \App\Models\Promocode) {
+                    if($promoCode->restriction_on == 0) {
+                        $calculateDiscount = function ($product_price) use ($promoCode) {
+                            return $promoCode->promo_type_id == 1
+                                ? $product_price * $promoCode->amount / 100
+                                : $promoCode->amount;
+                        };
+                    }
+                    //
+                    if($vendorData->coupon->promo->restriction_on == 1){
+                        $coupon_vendor_ids = $vendorData->coupon->promo->details->pluck('refrence_id')->toArray();
+                        $in_or_not = $vendorData->coupon->promo->restriction_type;
                     }
                 }
 
