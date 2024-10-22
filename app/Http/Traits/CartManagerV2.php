@@ -562,8 +562,6 @@ trait CartManagerV2
                 $promo_discount_amount = $sub_total_vendor = 0;
                 $promoCode = optional($vendorData->coupon)->promo;
 
-                debug($promoCode);
-
                 $vendor_details['vendor_address'] = $vendorData->vendor->select('id','latitude','longitude','address')->where('id', $vendorData->vendor_id)->first();
                 if (! is_null($promoCode)) {
                     if (isset($vendorData->coupon) && !empty($vendorData->coupon) && isset($vendorData->coupon->promo) && !empty($vendorData->coupon->promo)){
