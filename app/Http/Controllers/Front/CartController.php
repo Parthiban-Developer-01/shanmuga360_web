@@ -2252,7 +2252,7 @@ class CartController extends FrontController
 
     }catch(\Exception $e)
     {
-        \Log::info($e->getLine().'--'.$e->getMessage());
+        logs()->error($e);
         return response()->json([]);
     }
     }
