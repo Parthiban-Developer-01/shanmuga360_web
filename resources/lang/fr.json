@@ -189,7 +189,7 @@
     "Create new account": "Créer un nouveau compte",
     "Cross Sell Products": "Produits de vente croisée",
     "Custom Domain": "Domaine personnalisé",
-    "Custom Mods": "Modes personnalisés",	
+    "Custom Mods": "Modes personnalisés",
     "Customer Name": "Nom du client",
     "Customer": "Client",
     "Since last month": "Depuis le mois dernier",
@@ -678,7 +678,7 @@
     "Select Tax Type": "Choisissez le type de taxe",
     "Select Vendor": "Choisissez le Grossiste",
     "Select days of week": "Choisissez les jours de la semaine",
-    "Previous Week": "Semaine précédente",    
+    "Previous Week": "Semaine précédente",
     "Select gear": "Choisissez la vitesse",
     "Select or change category to get variants": "Choisissez ou changez de catégorie pour obtenir des Specialités",
     "Select(Min - Max)": "Sélectionner (Min - Max)",
@@ -1089,5 +1089,6 @@
     "Total Request Count":"Nombre total de demandes",
     "Live Count":"Compte en direct",
     "Max Safety":"Sécurité maximale",
-    "Enable the option to create Subscriptions for Customers and Vendors.":"Activez l'option de création d'abonnements pour les clients et les Grossiste"
+    "Enable the option to create Subscriptions for Customers and Vendors.":"Activez l'option de création d'abonnements pour les clients et les Grossiste",
+    "CDCL Building, 28B, Sector 28, Chandigarh, India": "Bâtiment CDCL, 28B, secteur 28 Chandigarh, Inde"
 }
