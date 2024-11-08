@@ -564,15 +564,16 @@ trait CartManagerV2
 
                 $vendor_details['vendor_address'] = $vendorData->vendor->select('id','latitude','longitude','address')->where('id', $vendorData->vendor_id)->first();
                 if (! is_null($promoCode) && $promoCode instanceof \App\Models\Promocode) {
-                    if($promoCode->restriction_on == 0) {
+                    if($promoCode->restriction_on == 0 && ! $promoCode->restriction_type) {
                         $calculateDiscount = function ($product_price) use ($promoCode) {
                             return $promoCode->promo_type_id == 1
                                 ? $product_price * $promoCode->amount / 100
                                 : $promoCode->amount;
                         };
-                    }
-                    //
-                    if($vendorData->coupon->promo->restriction_on == 1){
+                    } else if ($vendorData->coupon->promo->restriction_on == 0) {
+                        $coupon_product_ids = $promoCode->details()->pluck('refrence_id')->toArray();
+                        $in_or_not = $promoCode->restriction_type;
+                    } else if ($vendorData->coupon->promo->restriction_on == 1){
                         $coupon_vendor_ids = $vendorData->coupon->promo->details->pluck('refrence_id')->toArray();
                         $in_or_not = $vendorData->coupon->promo->restriction_type;
                     }
@@ -983,7 +984,7 @@ trait CartManagerV2
                                             $tax_amount = ($price_in_doller_compare * $rate) / 100;
 
                                             //Find vendor Product Discount here
-                                            $productPriceAfterVendorDiscount  = (optional($promoCode)->restriction_on === 0) ? [
+                                            $productPriceAfterVendorDiscount  = (isset($calculateDiscount)) ? [
                                                 'deliveryFeeOnCoupon'    => 0,
                                                 'vendor_discount_amount' => ($promoCode->details()->where('refrence_id', $prod->product_id)->exists()) ? $calculateDiscount($quantity_price) : 0,
                                             ] : productPriceAfterVendorDiscount($vendorData, $quantity_price, $doller_compare, $cart);
@@ -1008,7 +1009,7 @@ trait CartManagerV2
                                         }
                                     }else{
                                         //Find vendor Product Discount here
-                                        $productPriceAfterVendorDiscount  = (optional($promoCode)->restriction_on === 0) ? [
+                                        $productPriceAfterVendorDiscount  = (isset($calculateDiscount)) ? [
                                             'deliveryfeeOnCoupon'    => 0,
                                             'vendor_discount_amount' => ($promoCode->details()->where('refrence_id', $prod->product_id)->exists()) ? $calculateDiscount($quantity_price) : 0,
                                         ] : productPriceAfterVendorDiscount($vendorData, $quantity_price, $doller_compare, $cart);
