@@ -1028,8 +1028,6 @@ class CustomerAuthController extends FrontController
                 );
             }
 
-
-
             $client_detail = Client::first();
             $client_preference = ClientPreference::first();
             if(!$request->user_id){
