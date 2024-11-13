@@ -35,7 +35,7 @@ class UserSubscriptionController extends BaseController
 
         $active_subscription = SubscriptionInvoicesUser::with(['plan', 'features.feature'])
             ->where('user_id', $user->id)
-            ->where('end_data', '>', today())
+            ->where('end_date', '>', today())
             ->orderBy('end_date', 'desc')->first();
 
         if($sub_plans){
