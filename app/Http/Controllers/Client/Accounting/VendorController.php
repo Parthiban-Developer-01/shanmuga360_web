@@ -89,7 +89,8 @@ class VendorController extends Controller{
         // }
 
         $vendors = $this->getVendors($request);
- 
+
+        // \Log::info($vendors->get()->toArray());
         // foreach ($vendors as $vendor) {
 
         //     $vendor->total_paid = 0.00;
@@ -107,6 +108,7 @@ class VendorController extends Controller{
         //     $vendor->vendor_earning = decimal_format(($vendor->orders->sum('payable_amount') - $vendor->promo_vendor_amount - $vendor->promo_admin_amount - $vendor->admin_commission_amount - $vendor->delivery_fee ));
         // }
         return Datatables::of($vendors)
+        
             ->addColumn('total_paid', function($vendors) {
                 return 0.00;
             })
@@ -251,7 +253,18 @@ class VendorController extends Controller{
             })->make(true);
     }
 
-    public function export() {
-        return Excel::download(new OrderVendorListExport, 'vendor_list.xlsx');
+    // public function export() {
+    //     return Excel::download(new OrderVendorListExport, 'vendor_list.xlsx');
+    // }
+
+    public function export(Request $request)
+    {
+        $vendors = $this->getVendors($request);
+        $data = $vendors->get();
+
+        // Generate and return the export
+        return Excel::download(new OrderVendorListExport($data), 'vendor_list.xlsx');
     }
+
+
 }

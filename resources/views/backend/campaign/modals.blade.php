@@ -168,6 +168,7 @@
                                     <label for="send_to" class="control-label">{{__("Select Users")}}</label>
                                     <select class="form-control" name="send_to" id="send_to">
                                         <option value="1">All</option>
+                                        <option value="3">Users</option>
                                         <option value="2">Vendors</option>
                                     </select>
                                     <span class="invalid-feedback" role="alert">

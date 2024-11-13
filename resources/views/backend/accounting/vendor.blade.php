@@ -137,28 +137,45 @@
                 drawCallback: function () {
                     $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
                 },
-                buttons:[{
-                        className:'btn btn-success waves-effect waves-light',
-                        text: '<span class="btn-label"><i class="mdi mdi-export-variant"></i></span>{{__("Export CSV")}}',
-                        action: function ( e, dt, node, config ) {
-                            window.location.href = "{{ route('account.vendor.export') }}";
-                        }
-                },
-                        {
-                                extend: 'pdf',
-                                text: 'Export to PDF',
-                                className:'btn btn-success waves-effect Export_btn waves-light ml-2',
-                                id:'exp-btn',
-                                text: '<span class="btn-label"><i class="mdi mdi-file-pdf"></i></span>Export PDF',
-                                orientation: 'landscape',
-                                exportOptions: {
-                                    columns: ':visible'
-                                },
-                                customize: function (doc) {
-                                doc.pageOrientation = 'landscape';
-                                doc.pageSize = 'A3'; // Set the custom page size
-                            }
-                            }],
+                buttons:[
+                    {
+        className: 'btn btn-success waves-effect waves-light',
+        text: '<span class="btn-label"><i class="mdi mdi-export-variant"></i></span>{{__("Export CSV")}}',
+        action: function (e, dt, node, config) {
+            // Gather filter values
+            const dateFilter = $('#range-datepicker').val();
+            const searchValue = $('input[type="search"]').val();
+
+            // Construct the export URL with query parameters
+            let exportUrl = "{{ route('account.vendor.export') }}";
+            exportUrl += `?date_filter=${encodeURIComponent(dateFilter)}&search=${encodeURIComponent(searchValue)}`;
+
+            // Redirect to the export URL
+            window.location.href = exportUrl;
+        }
+    },
+    
+                //     {
+                //         className:'btn btn-success waves-effect waves-light',
+                //         text: '<span class="btn-label"><i class="mdi mdi-export-variant"></i></span>{{__("Export CSV")}}',
+                //         action: function ( e, dt, node, config ) {
+                //             window.location.href = "{{ route('account.vendor.export') }}";
+                //         }
+                // },
+                {
+        extend: 'pdf',
+        text: '<span class="btn-label"><i class="mdi mdi-file-pdf"></i></span>{{__("Export PDF")}}',
+        className: 'btn btn-success waves-effect Export_btn waves-light ml-2',
+        orientation: 'landscape', // Ensure landscape layout for better column fit
+        exportOptions: {
+            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        },
+        customize: function (doc) {
+            doc.pageOrientation = 'landscape'; // Set landscape layout
+            doc.pageSize = 'A3'; // Ensure sufficient space for all columns
+        }
+    }
+                        ],
                 ajax: {
                   url: "{{route('account.vendor.filter')}}",
                   data: function (d) {

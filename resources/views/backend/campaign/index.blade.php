@@ -108,7 +108,9 @@
                                     <td>
                                         @if($campaign->send_to==1)
                                             {{__('All')}}
-                                        @else
+                                        @elseif($campaign->send_to==3)
+                                            {{__('Users')}}
+                                            @else
                                             {{__('Vendors')}}
                                         @endif
                                     </td>
