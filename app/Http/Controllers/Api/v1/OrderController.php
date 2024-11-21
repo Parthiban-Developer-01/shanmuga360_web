@@ -1538,12 +1538,21 @@ class OrderController extends BaseController
     {
 
         $order_dispatchs = 2;
-        $AdditionalPreference = getAdditionalPreference(['is_place_order_delivery_zero']);
+        $AdditionalPreference = getAdditionalPreference(['is_place_order_delivery_zero','is_vendor_own_driver']);
         $is_place_order_delivery_zero =  $AdditionalPreference['is_place_order_delivery_zero'];
 
-        $checkdeliveryFeeAdded = OrderVendor::with('LuxuryOption','products')->where(['order_id' => $request->order_id, 'vendor_id' => $request->vendor_id])->first();
+        $checkdeliveryFeeAdded = OrderVendor::with('LuxuryOption','products','vendor')->where(['order_id' => $request->order_id, 'vendor_id' => $request->vendor_id])->first();
         $luxury_option_id      = $checkdeliveryFeeAdded->LuxuryOption ? $checkdeliveryFeeAdded->LuxuryOption->luxury_option_id : 1;
         $is_restricted         = $checkdeliveryFeeAdded->is_restricted;
+        $is_vendor_own_driver = $checkdeliveryFeeAdded->is_vendor_own_driver??0;
+        $is_vendor_own_driver_config = $AdditionalPreference['is_vendor_own_driver']??0;
+
+
+        //run only if vendor has own driver request is not gone to our dispatcher panel
+        if($is_vendor_own_driver_config && $is_vendor_own_driver)
+        {
+            return 1;
+        }
 
         if ($luxury_option_id == 6) { // only for on_demand type
 
