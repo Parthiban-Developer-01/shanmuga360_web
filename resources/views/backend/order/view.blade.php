@@ -179,8 +179,10 @@ $timezone = Auth::user()->timezone;
                                 <div class='inner-div d-inline-block' style="float: right;">
                                     <form method='POST' action='"+full.destroy_url+"'>
 
-                                        <button type='button' class='btn btn-danger' id="create_dispatch_request" data-order_vendor_id="{{ $order->vendors->first()->id }}">{{ __('Create Dispatch Request') }}</i>
-                                        </button>
+                                        @if(getAdditionalPreference(['is_vendor_own_driver'])['is_vendor_own_driver']==0)
+                                            <button type='button' class='btn btn-danger' id="create_dispatch_request" data-order_vendor_id="{{ $order->vendors->first()->id }}">{{ __('Create Dispatch Request') }}</i>
+                                            </button>
+                                        @endif
 
                                     </form>
                                 </div>
