@@ -1635,7 +1635,7 @@ class OrderController extends BaseController
         $luxury_option_id = $checkdeliveryFeeAdded->LuxuryOption ? $checkdeliveryFeeAdded->LuxuryOption->luxury_option_id : 1;
         $is_place_order_delivery_zero = $AdditionalPreference['is_place_order_delivery_zero'];
         $is_restricted = $checkdeliveryFeeAdded->is_restricted;
-        $is_vendor_own_driver = $checkdeliveryFeeAdded->is_vendor_own_driver??0;
+        $is_vendor_own_driver = $checkdeliveryFeeAdded->vendor->is_vendor_own_driver??0;
         $is_vendor_own_driver_config = $AdditionalPreference['is_vendor_own_driver']??0;
 
         //run only if vendor has own driver request is not gone to our dispatcher panel

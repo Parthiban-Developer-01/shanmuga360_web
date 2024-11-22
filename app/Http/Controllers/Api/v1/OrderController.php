@@ -1544,7 +1544,7 @@ class OrderController extends BaseController
         $checkdeliveryFeeAdded = OrderVendor::with('LuxuryOption','products','vendor')->where(['order_id' => $request->order_id, 'vendor_id' => $request->vendor_id])->first();
         $luxury_option_id      = $checkdeliveryFeeAdded->LuxuryOption ? $checkdeliveryFeeAdded->LuxuryOption->luxury_option_id : 1;
         $is_restricted         = $checkdeliveryFeeAdded->is_restricted;
-        $is_vendor_own_driver = $checkdeliveryFeeAdded->is_vendor_own_driver??0;
+        $is_vendor_own_driver = $checkdeliveryFeeAdded->vendor->is_vendor_own_driver??0;
         $is_vendor_own_driver_config = $AdditionalPreference['is_vendor_own_driver']??0;
 
 
