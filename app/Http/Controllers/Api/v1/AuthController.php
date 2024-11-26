@@ -318,7 +318,7 @@ class AuthController extends BaseController
             $rules['email'][] = 'required';
         }
 
-        if($preferences->client_code != 'b67efd'){
+        if($preferences->client_code != 'b67efd' || !empty($signReq->phone_number)){
             $rules['phone_number'] = [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code), 'min:7', 'max:15'];
         }
 
