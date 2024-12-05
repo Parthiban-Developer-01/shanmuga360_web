@@ -1560,6 +1560,7 @@ class VendorController extends BaseController
 
 
         // Set order limit - By Ovi
+        $vendor->is_vendor_own_driver   = ($request->has('is_vendor_own_driver') && $request->is_vendor_own_driver == 'on') ? 1 : 0;
         $vendor->same_day_delivery   = ($request->has('same_day_delivery') && $request->same_day_delivery == 'on') ? 1 : 0;
 
         $vendor->next_day_delivery   = ($request->has('next_day_delivery') && $request->next_day_delivery == 'on') ? 1 : 0;

@@ -310,12 +310,16 @@ class AuthController extends BaseController
             'name'          => 'required|string|min:3|max:50',
             'password'      => 'required|string|min:6|max:50',
             'refferal_code' => 'nullable|exists:user_refferals,refferal_code',
-            'email'         => ['unique:users,email'],
-            'phone_number'  => [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code), 'min:7', 'max:15'],
+            'email'         => ['unique:users,email']
+            
         ];
 
-        if($preferences->verify_email == 1){
+        if($preferences->phone_number){
             $rules['email'][] = 'required';
+        }
+
+        if($preferences->client_code != 'b67efd' || !empty($signReq->phone_number)){
+            $rules['phone_number'] = [Rule::unique('users')->where('phone_number', $signReq->phone_number)->where('dial_code', $signReq->dial_code), 'min:7', 'max:15'];
         }
 
         if($preferences->verify_phone == 1){
@@ -346,8 +350,8 @@ class AuthController extends BaseController
         }
 
         if (empty($signReq->email) && empty($signReq->phone_number)){
-            if (! in_array('phone_number', $rules['phone_number'])) $rules['phone_number'][] = 'required';
-            if (! in_array('email', $rules['email']))               $rules['email'][] = 'required';
+            if (! in_array('required', $rules['phone_number'])) $rules['phone_number'][] = 'required';
+            if (! in_array('required', $rules['email']))               $rules['email'][] = 'required';
         }
 
         $message['email.required'] = __('The email or phone number field is required.');
