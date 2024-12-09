@@ -10,7 +10,7 @@ use Log;
 use Auth;
 use Crypt;
 use Redirect;
-use Carbon\{
+use Carbon\ {
     Carbon,
     CarbonPeriod
 };
@@ -49,7 +49,7 @@ use App\Models\DriverRegistrationDocument;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Session as FacadesSession;
 
-use App\Models\{
+use App\Models\ {
     VendorOrderDispatcherStatus,
     VerificationOption,
     DispatcherStatusOption,
@@ -64,7 +64,7 @@ use App\Models\LuxuryOption;
 use App\Models\PaymentOption;
 use App\Models\CartDeliveryFee;
 use App\Models\ClientPreference;
-use App\Http\Traits\{
+use App\Http\Traits\ {
     ApiResponser,
     CartManager,
     OrderBlockchain,
@@ -75,7 +75,7 @@ use App\Http\Traits\{
     CartManagerV2
 };
 use App\Models\AddonOption;
-use App\Models\{
+use App\Models\ {
     OrderLongTermServices,
     OrderLongTermServicesAddon,
     OrderLongTermServiceSchedule,
@@ -3121,7 +3121,8 @@ class OrderController extends FrontController
             $order->additional_price        = $totalAdditionalPrice;
             $order->total_container_charges = $total_container_charges;
             $order->is_long_term            = $is_long_term_order;
-            if (($payable_amount == 0) || (($request->has('transaction_id')) && (!empty($request->transaction_id)))) {
+
+            if (($payable_amount == 0) || (($request->has('transaction_id')) && (!empty($request->transaction_id))) || $request->payment_option_id == 1) {
                 $order->payment_status  = 1;
             }
             $order->bid_discount        = $Order_bid_discount ?? 0;
