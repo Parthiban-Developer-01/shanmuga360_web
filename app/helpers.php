@@ -987,7 +987,7 @@ if (!function_exists('SplitTime')) {
                 if($time_format == 12){
                     $ReturnArray[] = date("g:i A", $StartTime).' - '.date("g:i A", $endtm);
                 }else{
-                    $ReturnArray[] = date("g:i", $StartTime).' - '.date("g:i", $endtm);
+                    $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
                 }
  
             }
@@ -996,7 +996,7 @@ if (!function_exists('SplitTime')) {
                 if($time_format == 12){
                     $ReturnArray[] = date("g:i A", $StartTime).' - '.date("g:i A", $endtm);
                 }else{
-                    $ReturnArray[] = date("g:i", $StartTime).' - '.date("g:i", $endtm);
+                    $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
                 }
             }
 
