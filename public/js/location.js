@@ -1319,11 +1319,38 @@ google.maps.event.addDomListener(window, 'load', initMap);
 
 
 ////   cab booking section
+function getUserLocation(callback) {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            callback(userLocation); // Pass the location to the callback
+        }, function(error) {
+            console.error("Error fetching location: ", error);
+            const userLocation = {
+                lat: -33.8688, // Example fallback: Sydney, Australia
+                lng: 151.2195
+            };
+            callback(userLocation); // Pass fallback location to the callback
+        });
+    } else {
+        console.error("Geolocation is not supported by this browser.");
+        const userLocation = {
+            lat: -33.8688, // Example fallback: Sydney, Australia
+            lng: 151.2195
+        };
+        callback(userLocation); // Pass fallback location to the callback
+    }
+}
 
 $(document).on("input", ".edit-other-stop", function () {
     var random_id = $(this).attr("id");
     var rel = $(this).attr("data-rel");
-    initializeNewCabHome(random_id, rel);
+    getUserLocation(function(userLocation) {
+        initializeNewCabHome(random_id, rel, userLocation);
+    });
 });
 
 
@@ -1332,21 +1359,38 @@ $(document).delegate("#edit-address #address-input", "focus", function () {
 });
 
 
-function initializeNewCabHome(random_id, rel) {
+function initializeNewCabHome(random_id, rel, userLocation) {
     var input = document.getElementById(random_id);
     var autocomplete = new google.maps.places.Autocomplete(input);
+
+    
+   
+    const radiusInMeters = 5000; // 5 km radius
+
+    // Set location bias for autocomplete
+    autocomplete.setOptions({
+        location: new google.maps.LatLng(userLocation.lat, userLocation.lng),
+        radius: radiusInMeters,
+    });
+
+
     if (is_map_search_perticular_country) {
         autocomplete.setComponentRestrictions({ 'country': [is_map_search_perticular_country] });
     }
-    autocomplete.bindTo('bounds', bindMap);
+    if (bindMap) {
+        autocomplete.bindTo('bounds', bindMap);
+    }
 
     google.maps.event.addListener(autocomplete, 'place_changed', function () {
         var place = autocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) {
+            console.error('No geometry returned for this place.');
+            return;
+        }
+
+        // Set latitude and longitude values
         document.getElementById(random_id + '_latitude_home').value = place.geometry.location.lat();
         document.getElementById(random_id + '_longitude_home').value = place.geometry.location.lng();
-
-
-
-
     });
+
 }
