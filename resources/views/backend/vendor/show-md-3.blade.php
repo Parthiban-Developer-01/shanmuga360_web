@@ -357,7 +357,12 @@ body .rating-form .btn-reset {
                         {!! Form::label('title', __('24*7 Availability'),['class' => 'control-label']) !!}
                         <input type="checkbox" data-plugin="switchery" name="show_slot" class="form-control" data-color="#43bee1" @if($vendor->show_slot == 1) checked @endif {{$vendor->status == 1 ? '' : 'disabled'}}>
                     </div>
-
+                    @if (getAdditionalPreference(['is_vendor_own_driver'])['is_vendor_own_driver'] == 1)
+                    <div class="col-md-12 mb-2 d-flex align-items-center justify-content-between">
+                        {!! Form::label('title', __('Is Vendor Own Driver'),['class' => 'control-label']) !!}
+                        <input type="checkbox" data-plugin="switchery" name="is_vendor_own_driver" class="form-control" data-color="#43bee1" @if($vendor->is_vendor_own_driver == 1) checked @endif {{$vendor->status == 1 ? '' : 'disabled'}}>
+                    </div>
+                    @endif
                     <div class="col-md-12 mb-2 d-flex align-items-center justify-content-between" style="display:{{$vendor->show_slot == 1 ? 'none!important' : 'block'}}" id="sch_vendor_close">
                         {!! Form::label('title', __('Schedule order if vendor closed?'),['class' => 'control-label']) !!}
                         <input type="checkbox" data-plugin="switchery" name="closed_store_order_scheduled" class="form-control" data-color="#43bee1" @if($vendor->closed_store_order_scheduled == 1) checked @endif {{$vendor->status == 1 ? '' : 'disabled'}}>

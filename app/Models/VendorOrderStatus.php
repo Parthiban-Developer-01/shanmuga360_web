@@ -10,7 +10,7 @@ class VendorOrderStatus extends Model
     use HasFactory;
 
     protected $fillable = [
-       'order_id','order_vendor_id', 'order_status_option_id', 'vendor_id'
+       'order_id','order_vendor_id', 'order_status_option_id', 'vendor_id','order_vendor_product_id'
     ];
 
     protected $appends = ['status'];

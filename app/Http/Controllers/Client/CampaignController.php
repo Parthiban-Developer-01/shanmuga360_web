@@ -296,7 +296,13 @@ class CampaignController extends BaseController
             {
                 $users = User::where(['status' => 1]);
                   $rosterData = $this->getRosterData($request, $users, $campaign->id, $notification_time, $notification_type);
-            } else {  //for vendors only
+            } elseif ($usertype == 3){
+                $users = User::doesntHave('userVendor')
+                ->where(['status'=> 1,'is_superadmin'=>0,'is_admin'=>0])
+                ->get();
+                $rosterData = $this->getRosterData($request, $users, $campaign->id, $notification_time, $notification_type);
+            }else{ 
+                 //for vendors only
                 $vendors = User::whereHas('userVendor')->where(['status' => 1]);
                 $rosterData = $this->getRosterData($request, $vendors, $campaign->id, $notification_time, $notification_type);
                 }

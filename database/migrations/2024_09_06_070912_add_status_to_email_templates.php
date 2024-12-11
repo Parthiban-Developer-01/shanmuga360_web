@@ -13,12 +13,16 @@ class AddStatusToEmailTemplates extends Migration
      */
     public function up()
     {
-        Schema::table('email_templates', function (Blueprint $table) {
-            $table->tinyInteger('status', false, true)->default(1)->comment(<<<EOL
-                0 -> inactive
-                1 -> active
-            EOL);
-        });
+        if (!Schema::hasColumn('email_templates', 'status')) {
+            Schema::table('email_templates', function (Blueprint $table) {
+                $table->tinyInteger('status', false, true)
+                    ->default(1)
+                    ->comment(<<<EOL
+                        0 -> inactive
+                        1 -> active
+                    EOL);
+            });
+        }
     }
 
     /**
