@@ -103,10 +103,11 @@ class DispatcherController extends FrontController
                             // if driver is reject order
                             if($request->status_option_id == 3 ){
                                 $this->cancelOrderByDriver($checkiftokenExist);
-                            } else if ($request->status_option_id == 6
-                                && $refferal = Order::with('user.refferal')->find($checkiftokenExist->order_id, ['id'])->user->refferal) {
-                                (new \App\Services\Referral($refferal))->redeem();
                             }
+                            // } else if ($request->status_option_id == 6
+                            //     && $refferal = Order::with('user.refferal')->find($checkiftokenExist->order_id, ['id'])->user->refferal) {
+                            //     (new \App\Services\Referral($refferal))->redeem();
+                            // }
                         }
                     }
 
