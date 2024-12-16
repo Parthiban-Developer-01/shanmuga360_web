@@ -1009,3 +1009,42 @@ body.dark.al_body_template_three .al_count_tabs_new_design li a.nav-link {
         border-radius: 0 !important;
     }
 }
+
+.render_new_products .slick-slide {
+    margin: 0 10px; /* Adjust the space as needed */
+}
+
+/* To prevent overflow of the slider container */
+.render_new_products .slick-list {
+    margin: 0 -10px; /* Negative margin equal to the slide margin */
+}
+.render_featured_products .slick-slide {
+    margin: 0 10px; /* Adjust the space as needed */
+}
+/* To prevent overflow of the slider container */
+.render_featured_products .slick-list {
+    margin: 0 -10px; /* Negative margin equal to the slide margin */
+}
+.render_on_sale .slick-slide {
+    margin: 0 10px; /* Adjust the space as needed */
+}
+.render_on_sale .slick-list {
+    margin: 0 -10px; /* Negative margin equal to the slide margin */
+}
+.al_footer_template_three .al_QRcode {
+	margin-right: 10px;
+}
+.al_body_template_three .related-css .img-outer-box {
+	height: auto;
+	min-height: auto;
+	background: #fff !important;
+}
+body.al_body_template_three .scale-effect {
+	box-shadow:none !important;
+	box-sizing: border-box;
+	border: none !important;
+	display: block;
+}
+body.al_body_template_three .related-css .img-outer-box.position-relative img {
+	border-radius: 10px !important;
+}
