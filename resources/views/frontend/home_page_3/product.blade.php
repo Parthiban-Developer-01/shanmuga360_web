@@ -1,4 +1,4 @@
-<div class="product-card-box position-relative al_box_third_template al"  >
+<div class="product-card-box position-relative al_box_third_template al product_card_uniqe"  >
     {{-- {{ dd($product)}} --}}
     {{--<div class="add-to-fav 12">
         <input id="fav_pro_one" type="checkbox">
