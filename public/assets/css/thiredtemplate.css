@@ -1512,6 +1512,28 @@ li.grand_total.d-flex.align-items-center.justify-content-between label.m-0 {
     .al_footer_template_three .sub-title .footer-title h4 {
         padding: 10px 0px;
     }
+    .al_body_template_three .slick-slider .img-outer-box.position-relative {
+        height: 170px;
+    }
+    #myCarousel {
+        display: block;
+    }
+    .home-slider-wrapper .banner-img-outer img {
+        max-height: 314px;
+        object-fit: cover;
+        max-width: inherit;
+        height: 300px;
+        border-radius: 10px !important;
+    }
+    .al_body_template_three #myCarousel {
+        padding-top: 5px !important;
+    }
+    .al_body_template_three .home-slider-wrapper .al_desktop_banner a.carousel-control-prev, a.carousel-control-next {
+        background-color: transparent !important;
+        transform: translate(-5px, 57px);
+    }
+    .al_mobile_banner{display:none !important;}
+    
 }
 
 @media (max-width:320px) {

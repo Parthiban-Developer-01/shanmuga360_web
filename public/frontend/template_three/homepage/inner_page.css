@@ -3643,6 +3643,7 @@ footer#footer {
 body[dir] .third-temp-lan .product-buttons button {
     font-size: 12px !important;
     letter-spacing: 0.6px;
+    margin-top:20px;
 }
 body[dir] .third-temp-lan .product-buttons a {
     font-size: 12px !important;
