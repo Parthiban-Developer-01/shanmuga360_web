@@ -33,6 +33,7 @@ use App\Http\Controllers\Client\StaticDropoffController;
 use App\Http\Controllers\Client\GiftCard\GiftcardController;
 use App\Http\Controllers\Client\RentalProtectionController;
 
+Route::POST('store/agent-dispatcher-tags', 'Client\VendorController@storeAgentDispatcherTags');
 Route::get('email-test', function () {
     $details['email'] = 'testmail@yopmail.com';
     dispatch(new App\Jobs\SendVerifyEmailJob($details))->delay(now()->addSeconds(2))->onQueue('course_interactions');

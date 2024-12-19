@@ -848,6 +848,33 @@ class VendorController extends BaseController
         return view('backend.vendor.vendorCategory')->with($dataMerge);
     }
 
+
+      #get dispatcher Appointment tags from dispatcher panel
+      public function getDispatcherAppointmentTags($vendor_id){
+
+        try {
+            $dispatch_domain = $this->checkIfDeliveryOnCommon();
+                if ($dispatch_domain && $dispatch_domain != false) {
+
+                    $unique = Auth::user()->code;
+                    $email =  $unique.$vendor_id."_royodispatch@dispatch.com";
+
+                    $client = new GCLIENT(['headers' => ['personaltoken' => $dispatch_domain->delivery_service_key,
+                                                        'shortcode' => $dispatch_domain->delivery_service_key_code,
+                                                        'content-type' => 'application/json']
+                                                            ]);
+                            $url = $dispatch_domain->delivery_service_key_url;
+                            $res = $client->get($url.'/api/get-agent-tags?email_set='.$email);
+                            $response = json_decode($res->getBody(), true);
+                            if($response && $response['message'] == 'success'){
+                                return $response['tags'];
+                            }
+                }
+            }
+            catch(\Exception $e){
+            }
+    }
+
     /**   show vendor page - catalog tab      */
     public function vendorCatalog($domain = '', $id){
 
@@ -881,7 +908,7 @@ class VendorController extends BaseController
                         ->where('can_add_products', 1)->orderBy('parent_id', 'asc')->where('status', 1)->orderBy('position', 'asc')->get();
         $products = Product::with(['media.image', 'primary', 'category.cat', 'vendor','brand','variant' => function($v){
                             $v->select('id','product_id', 'quantity', 'price', 'barcode')->groupBy('product_id');
-                    }])->select('id', 'sku','vendor_id', 'is_live', 'is_new', 'is_featured', 'has_inventory', 'has_variant', 'sell_when_out_of_stock', 'Requires_last_mile', 'averageRating', 'brand_id','minimum_order_count','batch_count')
+                    }])->select('id', 'sku','vendor_id', 'is_live', 'is_new', 'is_featured', 'has_inventory', 'has_variant', 'sell_when_out_of_stock', 'Requires_last_mile', 'averageRating', 'brand_id','minimum_order_count','batch_count','tags')
                     ->where('vendor_id', $id)->get();
         $product_count = $products->count();
         $published_products = $products->where('is_live', 1)->count();
@@ -966,6 +993,7 @@ class VendorController extends BaseController
         if(isset($vendor_name) && !empty($vendor_name))
         $sku_url = $sku_url.".".$vendor_name;
         $taxCate = TaxCategory::all();
+        $agent_dispatcher_tags = $this->getDispatcherAppointmentTags($id);
 
 
 
@@ -989,7 +1017,7 @@ class VendorController extends BaseController
 
         $data = $this->SettingFunction($vendor,$id);
 
-        $dataMerge = array_merge($data,['categoryToggle' => $categoryToggle,'taxCate' => $taxCate,'sku_url' => $sku_url, 'new_products' => $new_products, 'featured_products' => $featured_products, 'last_mile_delivery' => $last_mile_delivery, 'published_products' => $published_products, 'product_count' => $product_count, 'client_preferences' => $client_preferences, 'vendor' => $vendor, 'VendorCategory' => $VendorCategory,'csvProducts' => $csvProducts, 'csvVendors' => $csvVendors, 'products' => $products, 'tab' => 'catalog',  'templetes' => $templetes, 'product_categories' => $product_categories_hierarchy, 'builds' => $build, 'woocommerce_detail' => $woocommerce_detail, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'check_pickup_delivery_service' => $check_pickup_delivery_service, 'check_on_demand_service'=>$check_on_demand_service,'taxRates'=>$taxRates,'files'=>$files,'facilties'=>$facilties,'roles' => $roles,'getAdditionalPreference' => $getAdditionalPreference,'categories' => $categories]);
+        $dataMerge = array_merge($data,['categoryToggle' => $categoryToggle,'taxCate' => $taxCate,'sku_url' => $sku_url, 'new_products' => $new_products, 'featured_products' => $featured_products, 'last_mile_delivery' => $last_mile_delivery, 'published_products' => $published_products, 'product_count' => $product_count, 'client_preferences' => $client_preferences, 'vendor' => $vendor, 'VendorCategory' => $VendorCategory,'csvProducts' => $csvProducts, 'csvVendors' => $csvVendors, 'products' => $products, 'tab' => 'catalog',  'templetes' => $templetes, 'product_categories' => $product_categories_hierarchy, 'builds' => $build, 'woocommerce_detail' => $woocommerce_detail, 'is_payout_enabled'=>$this->is_payout_enabled, 'vendor_registration_documents' => $vendor_registration_documents,'check_pickup_delivery_service' => $check_pickup_delivery_service, 'check_on_demand_service'=>$check_on_demand_service,'taxRates'=>$taxRates,'files'=>$files,'facilties'=>$facilties,'roles' => $roles,'getAdditionalPreference' => $getAdditionalPreference,'categories' => $categories,'agent_dispatcher_tags'=>$agent_dispatcher_tags]);
 
 
         return view('backend.vendor.vendorCatalog')->with($dataMerge);
@@ -2840,5 +2868,28 @@ class VendorController extends BaseController
     function vendorReportExport(Request $request){
         return Excel::download(new VendorPaymentReportExport($request), 'report.xlsx');
     }
+
+    public function storeAgentDispatcherTags(Request $request)
+    {
+        try {
+            $this->validate($request, [
+                'vendor_id' => 'required|exists:vendors,id',
+                'tag_id' => 'required'
+            ]);
+    
+            $updated = Product::where('vendor_id', $request->vendor_id)->update([
+                'tags' => $request->tag_id
+            ]);
+    
+            if ($updated) {
+                return response()->json(['success' => true, 'message' => 'Tags updated successfully.']);
+            } else {
+                return response()->json(['success' => false, 'message' => 'No products found for the given vendor ID.'], 404);
+            }
+        }  catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'An error occurred: ' . $e->getMessage()], 500);
+        }
+    }
+
 
 }
