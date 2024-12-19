@@ -1507,6 +1507,7 @@
         }
 
 
+
         function dataTableGlobalProducts(){
                 return [
                     {data: 'global_product_check', name: 'global_product_check', orderable: false, searchable: false},

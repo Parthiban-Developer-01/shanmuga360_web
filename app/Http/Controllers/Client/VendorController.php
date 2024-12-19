@@ -848,6 +848,8 @@ class VendorController extends BaseController
         return view('backend.vendor.vendorCategory')->with($dataMerge);
     }
 
+
+
     /**   show vendor page - catalog tab      */
     public function vendorCatalog($domain = '', $id){
 
@@ -2840,5 +2842,7 @@ class VendorController extends BaseController
     function vendorReportExport(Request $request){
         return Excel::download(new VendorPaymentReportExport($request), 'report.xlsx');
     }
+
+
 
 }
