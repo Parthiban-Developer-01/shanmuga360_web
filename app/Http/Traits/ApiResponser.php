@@ -207,6 +207,7 @@ trait ApiResponser
 
 
 
+
 	# set currency in session
 	public function setCurrencyInSesion(){
 		$currency_id = Session::get('customerCurrency');
