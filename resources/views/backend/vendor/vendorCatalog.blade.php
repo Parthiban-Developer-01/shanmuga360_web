@@ -216,15 +216,6 @@
                                                     <option value="1">{{ __("Published") }}</option>
                                                 </select>
                                             </div>
-                                            <div class="vendor-search mb-sm-0 mb-2">
-                                                <select class="form-control" name="agent_dispatcher_select" id="agent_dispatcher_select">
-                                                    <option value="">{{__("Select Dispatcher Tag")}} </option>
-                                                    @foreach ($agent_dispatcher_tags as $tag )
-                                                    <option value="{{ htmlspecialchars($tag['name'], ENT_QUOTES) }}" @if($tag['name'] == $products->first()->tags) selected @endif >{{$tag['name']}}</option>
-                                                    @endforeach    
-                                                </select>
-                                                <input type='text' hidden id="vendor_id" value= {{ $vendor->id }}>
-                                            </div>
                                             @if(isset($vendor['need_sync_with_order']) && $vendor['need_sync_with_order'] != 1)
                                             <a class="btn btn-info  waves-effect waves-light text-sm-right action_product_button" dataid="0"
                                                 id="action_product_button" href="javascript:void(0);"
@@ -1515,29 +1506,6 @@
             });
         }
 
-        $(document).ready(function() {
-    $('#agent_dispatcher_select').on('change', function() {
-        var selectedValue = $(this).val();
-        var vendorId = $('#vendor_id').val();
-
-        $.ajax({
-            url: '/store/agent-dispatcher-tags', // Change this to your server endpoint
-            type: 'POST',
-            data: {
-                tag_id: selectedValue,
-                 vendor_id: vendorId
-            },
-            success: function(response) {
-                // Handle the response from the server
-                console.log(response);
-            },
-            error: function(xhr, status, error) {
-                // Handle any errors that occurred during the request
-                console.error(error);
-            }
-        });
-    });
-});
 
 
         function dataTableGlobalProducts(){

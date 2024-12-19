@@ -205,14 +205,6 @@ trait ApiResponser
 			return false;
 	}
 
-	public function checkIfDeliveryOnCommon(){
-		$preference = ClientPreference::select('id', 'need_delivery_service', 'delivery_service_key_code', 'delivery_service_key', 'delivery_service_key_url')->first();
-			if ($preference->need_delivery_service == 1 && !empty($preference->delivery_service_key_code) && !empty($preference->delivery_service_key) && !empty($preference->delivery_service_key_url))
-				return $preference;
-			else
-				return false;
-	
-	 }
 
 
 
