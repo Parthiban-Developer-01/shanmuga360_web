@@ -180,7 +180,11 @@ class RevenueController extends Controller
             }
             $monthly_sales_query = Order::whereHas('vendors', function($q) use($vendor_id){
                 $q->where('vendor_id', $vendor_id);
-            })->select(\DB::raw('sum(payable_amount) as y'), \DB::raw('count(*) as z'), \DB::raw('date(created_at) as x'), 'address_id');
+            })
+            ->whereHas('orderStatusVendor', function ($q) {
+                $q->where('order_status_option_id', 6)->where('order_status_option_id', '!=', '3');
+            })
+            ->select(\DB::raw('sum(total_amount) as y'), \DB::raw('count(*) as z'), \DB::raw('date(created_at) as x'), 'address_id');
             if (Auth::user()->is_superadmin == 0) {
                 $monthly_sales_query = $monthly_sales_query->whereHas('vendors.vendor.permissionToUser', function ($query) {
                     $query->where('user_id', Auth::user()->id);
