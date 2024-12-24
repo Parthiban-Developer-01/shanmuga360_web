@@ -945,7 +945,7 @@ if (!function_exists('getBaseprice')) {
 }
 
 if (!function_exists('SplitTime')) {
-    function SplitTime($myDate, $StartTime, $EndTime, $Duration="60", $delayMin = 0)
+    function SplitTime($myDate, $StartTime, $EndTime, $Duration="60", $delayMin = 0,$time_format = 24)
     {
         $Duration = (($Duration==0)?'60':$Duration);
 
@@ -984,10 +984,20 @@ if (!function_exists('SplitTime')) {
                 $endtm = $EndTime;
             }
             if ($nowT>$nowS && $StartTime > $nowT){//Condition to get slots from next available time on current datetime according to start time set while creating slots in vendor configuration
-                $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
+                if($time_format == 12){
+                    $ReturnArray[] = date("g:i A", $StartTime).' - '.date("g:i A", $endtm);
+                }else{
+                    $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
+                }
+ 
             }
+
             if($nowT <= $nowS){//Condition to get slots from next available time on other than current datetime according to start time set while creating slots in vendor configuration
-                $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
+                if($time_format == 12){
+                    $ReturnArray[] = date("g:i A", $StartTime).' - '.date("g:i A", $endtm);
+                }else{
+                    $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
+                }
             }
 
             $StartTime += $AddMins;
@@ -1000,13 +1010,16 @@ if (!function_exists('SplitTime')) {
 if (!function_exists('showSlot')) {
     function showSlot($myDate = null, $vid, $type = 'delivery', $duration="60", $slot_type=0, $request_from='',$cart_id = 0)
     {
+
         $type = empty($type)? "delivery": $type;
         $slotDuration = Vendor::select('slot_minutes')->where('id', $vid)->first();
         $duration = ($slotDuration->slot_minutes) ?? $duration;
         $type = ((session()->get('vendorType'))?session()->get('vendorType'):$type);
         //type must be a : delivery , takeaway,dine_in
         $client = ClientData::select('timezone')->first();
-        $preferences = ClientPreference::select('scheduling_with_slots', 'business_type')->first();
+        $preferences = ClientPreference::select('scheduling_with_slots','time_format','business_type')->first();
+        $time_format = (!empty($preferences->time_format)) ? $preferences->time_format : '24';
+        
         $viewSlot = array();
         if (!empty($myDate)) {
             $mytime = Carbon::createFromFormat('Y-m-d', $myDate)->setTimezone($client->timezone);
@@ -1050,7 +1063,7 @@ if (!function_exists('showSlot')) {
                 $slotss = [];
                 foreach ($slots as $slott) {
                     if (isset($slott->days->id)) {
-                        $new_slot = SplitTime($myDate, $slott->start_time, $slott->end_time, $duration, max($min));
+                        $new_slot = SplitTime($myDate, $slott->start_time, $slott->end_time, $duration, max($min),$time_format);
                         if (!in_array($new_slot, $slotss)) {
                             $slotss[] = $new_slot;
                         }
