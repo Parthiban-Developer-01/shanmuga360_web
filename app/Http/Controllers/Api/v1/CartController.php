@@ -2163,13 +2163,22 @@ class CartController extends BaseController
 
     public function updateSchedule(Request $request, $domain = '')
     {
+        $preferences = ClientPreference::select('time_format')->first();
+        $time_format = (!empty($preferences->time_format)) ? $preferences->time_format : '24';
+        
+
         DB::beginTransaction();
         try {
             $user = Auth::user();
             if ($user) {
                 if(isset($request->slot)){
                     $fslot = explode(' - ',$request->slot);
-                    $fslot = $fslot[0];
+                    if($time_format == 12)
+                    {
+                        $fslot = date("H:i", strtotime($fslot[0]));
+                    }else{
+                        $fslot = $fslot[0];
+                    }
                 }
 
                 if(isset($request->dropoff_scheduled_slot)){
