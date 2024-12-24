@@ -449,6 +449,9 @@ class DashBoardController extends BaseController
                 {
                     $total_revenue = $orders->whereHas('vendors.vendor', function ($query) use($vendorIds) {
                         $query->whereIn('vendor_id', $vendorIds);
+                    })
+                    ->whereHas('orderStatusVendor', function ($q) {
+                        $q->where('order_status_option_id', 6)->where('order_status_option_id', '!=', '3');
                     });
                     
                     $order_revenue = clone $total_revenue;
@@ -458,7 +461,7 @@ class DashBoardController extends BaseController
             if($date_filter)
             $total_revenue = $total_revenue->whereBetween('created_at', [$from_date, $end_date])->where('payment_status', 1);
 
-            $total_revenue = $total_revenue->sum('payable_amount');
+            $total_revenue = $total_revenue->sum('total_amount');
             //pr($total_revenue);
             # Customers count
             $users = new User;
