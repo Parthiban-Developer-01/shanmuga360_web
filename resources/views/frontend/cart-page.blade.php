@@ -1554,7 +1554,7 @@
                                         <input type="hidden" name="cart_total_payable_amount"
                                             value="{{ $additionalPreference['is_token_currency_enable']
                                                 ? ''
-                                                : decimal_format($cart_details->total_gross_amount ?? 0)  }}">
+                                                : decimal_format($cart_details->total_payable_amount ?? 0)  }}">
                                     @endif
                                     <div>
                                         <input type="hidden" name="cart_payable_amount_original"
@@ -1701,7 +1701,7 @@
                                         $disablePlaceBtn = 'disabled';
                                     }
                                 @endphp
-                                @if($cart_details->total_payable_amount>0)
+                                @if($cart_details->total_payable_amount>0 || $cart_details->wallet_amount_used > 0)
                                 @if ($additionalPreference['is_token_currency_enable'] == 1)
 
                                     @if ($cart_details->wallet_amount_used > 0)
