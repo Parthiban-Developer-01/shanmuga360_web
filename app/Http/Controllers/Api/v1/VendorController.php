@@ -2059,7 +2059,7 @@ class VendorController extends BaseController{
             $total_amount = 0;
             $orders = OrderVendor::where('vendor_id', $request->vendor_id)->orderBy('id', 'DESC');
             $allorders = clone($orders);
-            $allorders = $allorders->where('vendor_id', $request->vendor_id)->whereIn('order_status_option_id', [6])->sum('payable_amount');
+            $allorders = $allorders->where('vendor_id', $request->vendor_id)->whereIn('order_status_option_id', [6])->sum('total_amount');
             switch ($type) {
                 case 'complete':
                     $orders->whereIn('order_status_option_id', [6]);
@@ -2090,6 +2090,7 @@ class VendorController extends BaseController{
                 $order->date_time = dateTimeInUserTimeZone($order->orderDetail->created_at, $user->timezone);
                 $order->payment_option_title = __($order->orderDetail->paymentOption->title ?? '');
                 $order->order_number = $order->orderDetail->order_number;
+                $order->total_amount = $order->orderDetail->total_amount;
                 $product_details = [];
                 $vendor_order_status = VendorOrderStatus::with('OrderStatusOption')->where('order_id', $order->orderDetail->id)->where('vendor_id', $order->vendor_id)->orderBy('id', 'DESC')->first();
                 if ($vendor_order_status) {
