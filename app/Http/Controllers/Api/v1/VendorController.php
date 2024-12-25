@@ -2059,7 +2059,7 @@ class VendorController extends BaseController{
             $total_amount = 0;
             $orders = OrderVendor::where('vendor_id', $request->vendor_id)->orderBy('id', 'DESC');
             $allorders = clone($orders);
-            $allorders = $allorders->where('vendor_id', $request->vendor_id)->whereIn('order_status_option_id', [6])->sum('payable_amount');
+            $allorders = $allorders->where('vendor_id', $request->vendor_id)->whereIn('order_status_option_id', [6])->sum('total_amount');
             switch ($type) {
                 case 'complete':
                     $orders->whereIn('order_status_option_id', [6]);
