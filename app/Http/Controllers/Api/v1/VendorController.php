@@ -2090,6 +2090,7 @@ class VendorController extends BaseController{
                 $order->date_time = dateTimeInUserTimeZone($order->orderDetail->created_at, $user->timezone);
                 $order->payment_option_title = __($order->orderDetail->paymentOption->title ?? '');
                 $order->order_number = $order->orderDetail->order_number;
+                $order->total_amount = $order->orderDetail->total_amount;
                 $product_details = [];
                 $vendor_order_status = VendorOrderStatus::with('OrderStatusOption')->where('order_id', $order->orderDetail->id)->where('vendor_id', $order->vendor_id)->orderBy('id', 'DESC')->first();
                 if ($vendor_order_status) {
