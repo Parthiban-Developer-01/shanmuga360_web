@@ -12,7 +12,9 @@ $timezone = Auth::user()->timezone ? Auth::user()->timezone : 'UTC';
         <div class="col-sm-12">
             <div class="page-title-box d-flex justify-content-between align-items-center">
                 <h4 class="page-title">{{ __('Promocode') }}</h4>
-                <button class="btn btn-info waves-effect waves-light text-sm-right openPromoModal" userId="0"><i class="mdi mdi-plus-circle mr-1"></i> {{ __('Add') }} </button>
+                @if(@auth()->user()->can('promo-code-add') || Auth::user()->is_superadmin == 1)
+                    <button class="btn btn-info waves-effect waves-light text-sm-right openPromoModal" userId="0"><i class="mdi mdi-plus-circle mr-1"></i> {{ __('Add') }} </button>
+                @endif
             </div>
         </div>
     </div>
