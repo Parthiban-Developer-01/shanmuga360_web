@@ -1287,7 +1287,9 @@ class VendorController extends BaseController
         }
 
         $total_delivery_fees = $OrderVendor->sum('delivery_fee');
-        $orderStatistics     = Order::whereHas('vendors', fn ($q) => $q->where('vendor_id', $id))
+        $orderStatistics     = Order::whereHas('vendors', function ($q)use($id){
+            $q->where('vendor_id', $id);
+           $q->where('order_status_option_id', '!=', 3);})
             ->selectRaw('SUM(total_service_fee) as total_service_fee')
             ->selectRaw('SUM(taxable_amount) as total_taxable_amount')
             ->first();
@@ -1299,16 +1301,15 @@ class VendorController extends BaseController
             'total_taxable_amount' => 0,
         ]);
 
-        $total_other_taxes = Order::whereHas('vendors', fn ($v) => $v->where('vendor_id', $id))
+        $total_other_taxes = Order::whereHas('vendors', function ($q)use($id){
+            $q->where('vendor_id', $id);
+           $q->where('order_status_option_id', '!=', 3);})
             ->select('total_other_taxes')
             ->get()
             ->map(static fn (Order $order) => $order->total_tax_casted);
 
         foreach ($total_other_taxes as $tax) {
-            $total_taxable_amount += $tax->get('tax_fixed_fee', 0);
-            $total_taxable_amount += $tax->get('tax_delivery_charges', 0);
-            $total_taxable_amount += $tax->get('tax_service_charges', 0);
-            $total_taxable_amount += $tax->get('tax_markup_fee', 0);
+            $total_taxable_amount += $tax->except(['product_tax_fee'])->values()->sum();
         }
 
         $total_promo_amount = OrderVendor::whereHas('orderDetail', function ($query) {
