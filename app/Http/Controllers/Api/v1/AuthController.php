@@ -1241,6 +1241,8 @@ class AuthController extends BaseController
                         $request->request->add(['codeSent' => 1]);
                         $message = __('An otp has been sent to your phone. Please check.');
                         $response = $request->all();
+
+                        $user->update(['last_login_at' => now()->toDateTimeString()]);
                         return $this->successResponse($response, $message);
                     } else {
                         return $this->errorResponse(__('Something went wrong in sending OTP. We are sorry to for the inconvenience'), 404);
@@ -1279,10 +1281,16 @@ class AuthController extends BaseController
                     $errors['error'] = __('Invalid password');
                     return response()->json($errors, 422);
                 }
+                /** @var \App\Models\User $user */
                 $user = Auth::user();
+
                 $prefer = ClientPreference::select('theme_admin', 'distance_unit', 'map_provider', 'date_format', 'time_format', 'map_key', 'sms_provider', 'verify_email', 'verify_phone', 'app_template_id', 'web_template_id')->first();
+
                 $verified['is_email_verified'] = $user->is_email_verified;
                 $verified['is_phone_verified'] = $user->is_phone_verified;
+
+                $user->update(['last_login_at' => now()->toDateTimeString()]);
+
                 $user_id =$user->id;
                 $user_registration_documents = UserRegistrationDocuments::with(['user_document' =>function($q) use($user_id){
                     $q->where('user_id', $user_id);
