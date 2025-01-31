@@ -84,7 +84,11 @@ class UserController extends BaseController
 
 
         $current_user = Auth::user();
-        $users = User::with('orders')->withCount(['orders', 'currentlyWorkingOrders'])->where('is_superadmin', '!=', 1)->orderBy('id', 'desc');
+        $users = User::with('orders')
+            ->with(['device' => fn ($q) => $q->latest()->limit(1)])
+            ->withCount(['orders', 'currentlyWorkingOrders'])
+            ->where('is_superadmin', '!=', 1)
+            ->orderBy('id', 'desc');
 
         if (!empty($request->date_filter)) {
             $date = explode(",", $request->date_filter);
@@ -162,6 +166,10 @@ class UserController extends BaseController
                 return explode(' ', $date)[0];
             })
             ->addColumn('last_login', function ($users) use ($current_user) {
+                if (is_null($users->last_login_at)) {
+                    $users->last_login_at = optional($users->device->first())->created_at;
+                }
+
                 return is_null($users->last_login_at) ? ' - ' : dateTimeInUserTimeZone($users->last_login_at, $current_user->timezone);
             })
             ->addColumn('total_order_value', function ($users) {
