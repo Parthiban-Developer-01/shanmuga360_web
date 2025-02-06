@@ -4673,6 +4673,18 @@ $(document).on('click', '.check-time-slots', function () {
 
 });
 
+$(document).ready(function() {
+    // Here you can provide initial values or get values from any DOM element if needed
+    let initial_cur_date = $('.ondemand-time-slots').val();  // Adjust as per your requirements
+    let initial_cart_product_id = $('.ondemand-time-slots').data("cart_product_id");
+    let initial_product_vendor_id = $('.ondemand-time-slots').data("product_vendor_id");
+    let initial_product_id = $('.ondemand-time-slots').data("product_id");
+    let initial_product_tag = $('.ondemand-time-slots').data("product_tag");
+    let initial_product_category_type = $('.ondemand-time-slots').data("product_category_type");
+    // Call the function with those values
+    getTimeSlots(initial_cur_date, initial_cart_product_id, initial_product_vendor_id, initial_product_id, initial_product_tag, initial_product_category_type);
+});
+
 $(document).on('change', '.vendor_schedule_datetime, .vendor_schedule_slot', async function () {
 
     var task_type = 'schedule';
