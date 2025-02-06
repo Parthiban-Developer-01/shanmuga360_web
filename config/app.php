@@ -217,7 +217,8 @@ return [
         App\Providers\LocalizationServiceProvider::class,
         // TelrGateway\TelrServiceProvider::class,
         Spatie\Permission\PermissionServiceProvider::class,
-        // Barryvdh\DomPDF\ServiceProvider::class,  
+        \Tomshoo\Defer\DeferServiceProvider::class,
+        // Barryvdh\DomPDF\ServiceProvider::class,
 
     ],
 
