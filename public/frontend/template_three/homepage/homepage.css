@@ -1042,3 +1042,6 @@ body.al_body_template_three .al_box_third_template {
 .al_body_template_three article#page-container section .vendors section.bed-bath {
     padding: 40px 0 !important;
 }
+.al_body_template_three.add_overlay:after {
+    background: transparent;
+}

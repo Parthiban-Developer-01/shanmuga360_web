@@ -712,7 +712,10 @@ class CustomerAuthController extends FrontController
                         $request->request->add(['codeSent' => 1]);
                         $message = __('An otp has been sent to your phone. Please check.');
                         $response = $request->all();
+
                         unset($response->_token);
+
+                        $user->update(['last_login_at', now()->toDateTimeString()]);
                         return $this->successResponse($response, $message);
                     }else{
 
