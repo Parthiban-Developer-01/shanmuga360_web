@@ -642,7 +642,11 @@
                                                             <div class="col-4 vendor_slot_cart">
                                                                 <input type="hidden" class="custom-control-input vendor_product_schedule_datetime check"
                                                                     id="tasknow" name="task_type" value='schedule'>
-
+                                                                        @php
+                                                                            $value = $vendor_product->scheduled_date_time != '' 
+                                                                            ? \Carbon\Carbon::parse($vendor_product->scheduled_date_time)->format('Y-m-d') 
+                                                                            : \Carbon\Carbon::parse($product->delay_date)->format('Y-m-d');
+                                                                        @endphp
                                                                         @if ($product->slotsCnt != 0)
                                                                             <input type="date"
                                                                                 class="form-control vendor_schedule_datetime"
@@ -650,7 +654,7 @@
                                                                                 data-schedule_type="date"
                                                                                 data-vendor_id="{{ $product->vendor_id }}"
                                                                                 data-cart_product_id="{{ $product->cart_product_id }}"
-                                                                                value="{{ $vendor_product->scheduled_date_time != '' ? $vendor_product->scheduled_date_time : $product->delay_date }}"
+                                                                                value="{{ $value }}"
                                                                                 min="{{ $product->delay_date != '0' ? $product->delay_date : '' }}">
                                                                             <select
                                                                                 class="form-control vendor_product_schedule_slot vendor_schedule_slot "
