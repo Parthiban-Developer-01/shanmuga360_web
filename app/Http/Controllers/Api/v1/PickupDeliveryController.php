@@ -1594,7 +1594,8 @@ class PickupDeliveryController extends BaseController{
         $vendor_payable_amount = $vendor_payable_amount + $quantity_price;
         $vendor_payable_amount = $vendor_payable_amount - $loyalty_amount_saved ?? 0;
 
-        if ($productData['taxCategory']) {
+        
+        if ($productData && $productData['taxCategory']) {
             foreach ($productData['taxCategory']['taxRate'] as $tax_rate_detail) {
                 $rate                  = round($tax_rate_detail->tax_rate); // 2
                 $tax_amount            = ($price_in_dollar_compare * $rate) / 100;  // 20/100
