@@ -702,7 +702,7 @@
 						</div>
 					<div class="row">
 						<div class="col-12">
-							<div class="featured_slider product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
+							<div class="featured_slider_spot product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
 								@foreach ($homePageData[$homePageLabel->slug] as $product )
 								@include('frontend.home_page_3.product')
 								@endforeach
