@@ -6583,44 +6583,6 @@ $('.category_responsive').slick({
 });
 
 
-
-$('.featured_slider_spot').slick({
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    arrows: true,
-    dots: false,
-    speed: 300,
-    infinite: true,
-    autoplaySpeed: 5000,
-    autoplay: true,
-    responsive: [
-        {
-            breakpoint: 1440,
-            settings: {
-                slidesToShow: 4,
-            }
-        },
-        {
-            breakpoint: 991,
-            settings: {
-                slidesToShow: 3,
-            }
-        },
-        {
-            breakpoint: 767,
-            settings: {
-                slidesToShow: 2,
-            }
-        },
-        {
-            breakpoint: 576,
-            settings: {
-                slidesToShow: 1,
-            }
-        }
-    ]
-});
-
 if (typeof action_type !== "undefined" && action_type === "p2p") {
     const initReadMore = new readMore();
     initReadMore.bootstrap();
