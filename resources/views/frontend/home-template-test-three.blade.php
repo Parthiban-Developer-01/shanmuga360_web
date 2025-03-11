@@ -696,6 +696,7 @@
 			@endif
 		@else
 			@if(!empty(@$homePageData[$homePageLabel->slug]) && @count(@$homePageData[$homePageLabel->slug]) != 0)
+			@if($homePageData[$homePageLabel->slug]=='spotlight_deals')
 				<section class="container mb-0 render_full_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}"  >
 						<div class="top-heading d-flex justify-content-between">
 							<h2 class="h2-heading"> @php
@@ -712,8 +713,27 @@
 						</div>
 					</div>
 				</section>
+				@else
+				<section class="container mb-0 render_full_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}"  >
+						<div class="top-heading d-flex justify-content-between">
+							<h2 class="h2-heading"> @php
+								echo (!empty($homePageLabel->translations->first()->title)) ? $homePageLabel->translations->first()->title : __($homePageLabel->title);
+							@endphp </h2>
+						</div>
+					<div class="row">
+						<div class="col-12">
+							<div class="featured_slider product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
+								@foreach ($homePageData[$homePageLabel->slug] as $product )
+								@include('frontend.home_page_3.product')
+								@endforeach
+							</div>
+						</div>
+					</div>
+				</section>
+				@endif
 			@endif
-		@endif @endforeach
+		@endif 
+		@endforeach
 	</div>
 </section><!-- our_vendor_main_div end -->
 
