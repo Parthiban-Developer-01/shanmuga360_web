@@ -1,7 +1,7 @@
 @extends('layouts.store', ['title' => __('Home')])
 @section('css-links')
-<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" />
-<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
 {{--<link href="{{asset('css/aos.css')}}" rel="stylesheet">--}}
 @endsection
 @section('css')
@@ -704,7 +704,7 @@
 						</div>
 					<div class="row">
 						<div class="col-12">
-							<div id="featured_slider_spot" class="product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
+							<div id="featured_slider_spot" class="owl-carousel product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
 								@foreach ($homePageData[$homePageLabel->slug] as $product )
 								@include('frontend.home_page_3.product')
 								@endforeach
@@ -746,7 +746,7 @@
 {{-- <script type="text/javascript" src="{{asset('front-assets/js/homepage-three.js')}}"></script> --}}
 <script type="text/javascript" src="{{asset('assets/js/template/commonFunction.js')}}"></script>
 <script type="text/javascript" src="{{asset('assets/js/template/template-three/templateFunction.js')}}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
 <script>
 	var featured_products_length = {{ isset($homePageData['featured_products']) ? count($homePageData['featured_products']) : ''}};
 </script>
@@ -755,45 +755,39 @@
 @section('js-script')
 
 <script>
-
-$('#featured_slider_spot').slick({
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    arrows: true,
-    dots: false,
-    speed: 300,
-    infinite: true,
-    autoplaySpeed: 5000,
-    autoplay: true,
-    responsive: [
-        {
-            breakpoint: 1440,
-            settings: {
-                slidesToShow: 4,
-            }
-        },
-        {
-            breakpoint: 991,
-            settings: {
-                slidesToShow: 3,
-            }
-        },
-        {
-            breakpoint: 767,
-            settings: {
-                slidesToShow: 2,
-            }
-        },
-        {
-            breakpoint: 576,
-            settings: {
-                slidesToShow: 1,
+$(document).ready(function(){
+    $('#featured_slider_spot').owlCarousel({
+        loop: true,
+        margin: 10,
+        nav: true,
+        dots: false,
+        autoplay: true,
+        autoplayTimeout: 5000,
+        smartSpeed: 300,
+        responsive: {
+            0: {
+                items: 1
+            },
+            576: {
+                items: 2
+            },
+            767: {
+                items: 2
+            },
+            991: {
+                items: 3
+            },
+            1440: {
+                items: 4
+            },
+            1600: {
+                items: 5
             }
         }
-    ]
+    });
 });
-
 </script>
+
 {{--<script type="text/javascript" src="{{asset('front-assets/js/jquery.exitintent.js')}}"></script>
 <script type="text/javascript" src="{{asset('front-assets/js/fly-cart.js')}}"></script>
 <script type="text/javascript" src="{{asset('js/aos.js')}}"></script>--}}
