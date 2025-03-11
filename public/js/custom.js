@@ -6589,4 +6589,4 @@ if (typeof action_type !== "undefined" && action_type === "p2p") {
 }
 
 
-AOS.init({ disable: 'mobile' });
+// AOS.init({ disable: 'mobile' });
