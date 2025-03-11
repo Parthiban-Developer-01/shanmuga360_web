@@ -364,10 +364,10 @@ trait ProductActionTrait{
                 if($type != 'all'){
                     $completeWhere = ' AND `products`.`'.$type.'` = 1';
                 }
-                if($type == 'on_sale' || $type == 'spotlight_deals' ){
+                // if($type == 'on_sale' || $type == 'spotlight_deals' ){
 
-                    $completeWhere = "";
-                }
+                //     $completeWhere = "";
+                // }
                 $raw_query = "SELECT
                     `products`.`id`
                     FROM
