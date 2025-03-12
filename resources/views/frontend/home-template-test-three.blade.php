@@ -9,6 +9,76 @@
 .logoArea_bar{height:300px;margin: 0 0 30px;}
 .alMainMenuView{height:100px;width: 100px;border-radius: 50%;}
 @media(max-width: 767px){.logoArea_bar{height:150px;margin: 0 0 20px;}}
+
+/* Custom Slider Styles */
+.custom_slider {
+    position: relative;
+    padding: 0 50px;
+}
+
+.custom_slider .slider_wrapper .owl-carousel {
+    display: block;
+}
+
+.custom_slider .slider_wrapper .owl-nav {
+    margin: 0;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    left: 0;
+    pointer-events: none;
+}
+
+.custom_slider .slider_wrapper .owl-nav button.owl-prev,
+.custom_slider.slider_wrapper .owl-nav button.owl-next {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: absolute;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+}
+
+.custom_slider .slider_wrapper .owl-nav button.owl-prev {
+    left: -50px;
+}
+
+.custom_slider .slider_wrapper .owl-nav button.owl-next {
+    right: -50px;
+}
+
+.custom_slider .slider_wrapper .owl-nav button span {
+    font-size: 24px;
+    line-height: 24px;
+    color: #333;
+}
+
+.custom_slider .slider_wrapper .owl-nav button:hover {
+    background: #f8f8f8 !important;
+    transform: scale(1.1);
+}
+
+.custom_slider .slider_wrapper .owl-dots {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.custom_slider .slider_wrapper .owl-dots .owl-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0 5px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all 0.3s ease;
+}
+
+.custom_slider .slider_wrapper .owl-dots .owl-dot.active {
+    background: #333;
+    transform: scale(1.2);
+}
 </style>
 @endsection
 @section('content')
@@ -696,19 +766,22 @@
 			@endif
 		@else
 			@if(!empty(@$homePageData[$homePageLabel->slug]) && @count(@$homePageData[$homePageLabel->slug]) != 0)
-			@if($homePageData[$homePageLabel->slug]=='spotlight_deals')
+			
+			@if($homePageLabel->slug == 'spotlight_deals')
 				<section class="container mb-0 render_full_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}"  >
 						<div class="top-heading d-flex justify-content-between">
 							<h2 class="h2-heading"> @php
 								echo (!empty($homePageLabel->translations->first()->title)) ? $homePageLabel->translations->first()->title : __($homePageLabel->title);
 							@endphp </h2>
 						</div>
-					<div class="row">
-						<div class="col-12">
-							<div id="featured_slider_spot" class="owl-carousel product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
-								@foreach ($homePageData[$homePageLabel->slug] as $product )
-								@include('frontend.home_page_3.product')
-								@endforeach
+					<div class="row" id="sliderContainer">
+						<div class="col-12 custom_slider">
+							<div class="slider_wrapper">
+								<div class="owl-carousel product-4-{{$homePageLabel->slug}} product-m  render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
+									@foreach ($homePageData[$homePageLabel->slug] as $product )
+									@include('frontend.home_page_3.product')
+									@endforeach
+								</div>
 							</div>
 						</div>
 					</div>
@@ -730,6 +803,7 @@
 						</div>
 					</div>
 				</section>
+				
 				@endif
 			@endif
 		@endif 
@@ -773,44 +847,61 @@
 @endsection
 @endsection
 @section('js-script')
-
 <script>
-$(document).ready(function(){
-    $('#featured_slider_spot').owlCarousel({
-        loop: true,
-        margin: 10,
-        nav: true,
-        dots: false,
-        autoplay: true,
-        autoplayTimeout: 5000,
-        smartSpeed: 300,
-        responsive: {
-            0: {
-                items: 1
+$(document).ready(function() {
+    // Initialize Owl Carousel for all product sliders
+    $('#sliderContainer .owl-carousel').each(function() {
+        $(this).owlCarousel({
+            loop: true,
+            margin:10,
+            nav: true,
+            dots: true,
+            autoplay: true,
+            autoplayTimeout: 5000,
+            autoplayHoverPause: true,
+            navText: ['<span>&larr;</span>', '<span>&rarr;</span>'],
+            responsive: {
+                0: {
+                    items: 1,
+                    nav: false
+                },
+                576: {
+                    items: 2
+                },
+                768: {
+                    items: 3
+                },
+                992: {
+                    items: 4
+                }
             },
-            576: {
-                items: 2
-            },
-            767: {
-                items: 2
-            },
-            991: {
-                items: 3
-            },
-            1440: {
-                items: 4
-            },
-            1600: {
-                items: 5
+            onInitialized: function() {
+                // Add animation classes to items
+                $(this.$element).find('.owl-item').each(function() {
+                    $(this).find('.product-card-box').css({
+                        'opacity': '0',
+                        'transform': 'translateY(20px)',
+                        'transition': 'all 0.3s ease'
+                    });
+                });
+                
+                // Animate items
+                setTimeout(() => {
+                    $(this.$element).find('.owl-item').each(function(index) {
+                        const $this = $(this);
+                        setTimeout(() => {
+                            $this.find('.product-card-box').css({
+                                'opacity': '1',
+                                'transform': 'translateY(0)'
+                            });
+                        }, index * 100);
+                    });
+                }, 100);
             }
-        }
+        });
     });
 });
 </script>
-
-{{--<script type="text/javascript" src="{{asset('front-assets/js/jquery.exitintent.js')}}"></script>
-<script type="text/javascript" src="{{asset('front-assets/js/fly-cart.js')}}"></script>
-<script type="text/javascript" src="{{asset('js/aos.js')}}"></script>--}}
 @endsection
 @section('script')
 @endsection

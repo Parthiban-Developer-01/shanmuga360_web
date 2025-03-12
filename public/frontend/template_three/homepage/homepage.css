@@ -1045,3 +1045,42 @@ body.al_body_template_three .al_box_third_template {
 .al_body_template_three.add_overlay:after {
     background: transparent;
 }
+
+.slider_wrapper .render_spotlight_deals {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto; /* change from overflow-y to overflow-x */
+    width: 100%;
+    position: relative;
+}
+
+
+.slider_wrapper {
+	overflow: hidden;
+}
+.custom_slider #next-arrow {
+    position: absolute !important;
+    right: 0 !important;
+    top: 30%;
+    transform: translate(-22%);
+    width: 30px;
+    height: 30px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.custom_slider #previous-arrow {
+    position: absolute !important;
+    left: 0 !important;
+    top: 30%;
+    transform: translate(-22%);
+    width: 30px;
+    height: 30px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+
+
