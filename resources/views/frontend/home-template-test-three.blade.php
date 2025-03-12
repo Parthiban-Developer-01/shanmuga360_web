@@ -13,7 +13,7 @@
 /* Custom Slider Styles */
 .custom_slider {
     position: relative;
-    padding: 0 50px;
+    padding:0 80px 0 0;
 }
 
 .custom_slider .slider_wrapper .owl-carousel {
@@ -21,13 +21,7 @@
 }
 
 .custom_slider .slider_wrapper .owl-nav {
-    margin: 0;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 100%;
-    left: 0;
-    pointer-events: none;
+    display:none;
 }
 
 .custom_slider .slider_wrapper .owl-nav button.owl-prev,
@@ -854,6 +848,7 @@ $(document).ready(function() {
         $(this).owlCarousel({
             loop: true,
             margin:10,
+			items:5,
             nav: true,
             dots: true,
             autoplay: true,
@@ -872,7 +867,7 @@ $(document).ready(function() {
                     items: 3
                 },
                 992: {
-                    items: 4
+                    items: 5
                 }
             },
             onInitialized: function() {
