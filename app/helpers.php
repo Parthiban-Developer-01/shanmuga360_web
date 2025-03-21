@@ -36,8 +36,8 @@ if (!function_exists('getFcmOauthToken')) {
 
             // If the URL is null, use the local file path
             $serviceAccountPath = $url ?? "voltaic-e59be-c73103aa2b73.json";
-    
-           
+
+
             // Determine if the file is local or on S3 based on the URL scheme
             if (filter_var($serviceAccountPath, FILTER_VALIDATE_URL)) {
                 // Fetch the content from the URL and save it temporarily
@@ -57,7 +57,7 @@ if (!function_exists('getFcmOauthToken')) {
             }
 
             $accessToken = $credentials->fetchAuthToken();
-            
+
 
             return $accessToken['access_token'] ?? "N/A";
         } catch (\Exception $e) {
@@ -82,8 +82,8 @@ if (!function_exists('getFcmOauthTokenVendor')) {
 
             // If the URL is null, use the local file path
             $serviceAccountPath = $url ?? "voltaic-e59be-c73103aa2b73.json";
-    
-           
+
+
             // Determine if the file is local or on S3 based on the URL scheme
             if (filter_var($serviceAccountPath, FILTER_VALIDATE_URL)) {
                 // Fetch the content from the URL and save it temporarily
@@ -103,7 +103,7 @@ if (!function_exists('getFcmOauthTokenVendor')) {
             }
 
             $accessToken = $credentials->fetchAuthToken();
-            
+
 
             return $accessToken['access_token'] ?? "N/A";
         } catch (\Exception $e) {
@@ -114,9 +114,9 @@ if (!function_exists('getFcmOauthTokenVendor')) {
 }
 
 
-/* 
+/*
 
-sample notification code new 
+sample notification code new
 
      $token = 'ezVpMQ4OT2SriCILkLhdpb:APA91bEOM8in8QOkO3-CMtQUgpX7aL5gDvV9_VFRAIG41tJLjquHasiUwkoTbiTYgGF4944Y2vNAbE8HiHg-ligtmkrTr1lF20TfZW1BNJ9XzOrjp_3lOUzmrUB0vTiFWVezniJbr3h3';
         $title = 'test notification yash';
@@ -125,10 +125,10 @@ sample notification code new
         $data = [
             'key' => 'value'
         ];
-    
+
 
         $result = sendFirebaseNotification($token,$title,$body,$data,$project_id);
-   
+
 */
 
 
@@ -376,8 +376,8 @@ if (!function_exists('sendFcmCurlRequest')) {
 
 if (!function_exists('sendFcmCurlRequest2')) {
     function sendFcmCurlRequest2($data)
-    { 
-        
+    {
+
         \Log::info('come sin notification');
         $response = FirebaseService::sendNotification($data);
         \Log::info($response);
@@ -411,7 +411,7 @@ if (!function_exists('sendFcmCurlRequest2')) {
             \Log::info('deviceTokens data');
             \Log::info($deviceTokens);
             // try{
- 
+
             if(!empty($deviceTokens)){
                 \Log::info('in data');
 
@@ -424,33 +424,33 @@ if (!function_exists('sendFcmCurlRequest2')) {
                     curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
                     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-         
-        
-                
+
+
+
                     // Transform data to FCM v1 format
                     $transformedData = transformToFcmV1Format($data,$token);
-                    
-        
-                    
+
+
+
                     if (!$transformedData) {
                         \Log::error('FCM Send Error: Failed to transform data to FCM v1 format.');
                         return false;
                     }
-        
+
                     $payload = ['message' => $transformedData];
-        
+
                     \Log::info('payload data');
                     \Log::info($payload);
                     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
                     $result = curl_exec($ch);
-         
+
 
                     \Log::info('result');
                     \Log::info($result);
                     if ($result === FALSE) {
                         \Log::error('FCM Send Error: ' . curl_error($ch));
                     }
-        
+
                     curl_close($ch);
                     return $result;
                 }
@@ -463,7 +463,7 @@ if (!function_exists('sendFcmCurlRequest2')) {
         //     \Log::info('error',$e->getMessage());
         //     return false;
         // }
-           
+
         } else {
             \Log::error('FCM Send Error: Unable to fetch OAuth token.');
             return false;
@@ -989,7 +989,7 @@ if (!function_exists('SplitTime')) {
                 }else{
                     $ReturnArray[] = date("G:i", $StartTime).' - '.date("G:i", $endtm);
                 }
- 
+
             }
 
             if($nowT <= $nowS){//Condition to get slots from next available time on other than current datetime according to start time set while creating slots in vendor configuration
@@ -1019,7 +1019,7 @@ if (!function_exists('showSlot')) {
         $client = ClientData::select('timezone')->first();
         $preferences = ClientPreference::select('scheduling_with_slots','time_format','business_type')->first();
         $time_format = (!empty($preferences->time_format)) ? $preferences->time_format : '24';
-        
+
         $viewSlot = array();
         if (!empty($myDate)) {
             $mytime = Carbon::createFromFormat('Y-m-d', $myDate)->setTimezone($client->timezone);
@@ -1627,6 +1627,7 @@ if (!function_exists('getServiceTypesCategory')) {
                 'p2p'          => ['p2p'],
                 'home_service' => ['on_demand_service', 'appointment_service'],
                 'car_rental'   => ['car_rental'],
+                'consultant'   => ['consultant'],
                 // 'car_rental'   => ['rental_services'],
             ];
             $getAdditionalPreference = getAdditionalPreference(['is_rental_weekly_monthly_price']);
@@ -1635,7 +1636,7 @@ if (!function_exists('getServiceTypesCategory')) {
                 $alltypes['p2p'] = ['p2p', 'rental_service'];
             }
 
-            if ($vendorType == 'delivery' || $vendorType == 'dine_in' || $vendorType == 'takeaway' || $vendorType == 'rental' || $vendorType == 'pick_drop' || $vendorType == 'on_demand' || $vendorType == 'laundry' || $vendorType == 'appointment' || $vendorType == 'p2p' || $vendorType == 'car_rental') {
+            if ($vendorType == 'delivery' || $vendorType == 'dine_in' || $vendorType == 'takeaway' || $vendorType == 'rental' || $vendorType == 'pick_drop' || $vendorType == 'on_demand' || $vendorType == 'laundry' || $vendorType == 'appointment' || $vendorType == 'p2p' || $vendorType == 'car_rental' || $vendorType == 'consultant') {
                 $service_types = $alltypes[$vendorType];
             }
 
@@ -1684,7 +1685,6 @@ if (!function_exists('getServiceTypesCategory')) {
             $types =  $types->whereIn('service_type', $service_types);
 
             $types_id = $types->pluck('id')->toArray();
-
             return $types_id ;
         } catch (\Throwable $th) {
            return [];
@@ -1722,7 +1722,7 @@ if (!function_exists('getCategoryTypes')) {
                 $typeArray = ['delivery'];
                 break;
             case "super_app":
-                $typeArray = ['delivery', 'dinein', 'takeaway', 'rental', 'pick_drop', 'on_demand', 'appointment', 'p2p','car_rental' ];
+                $typeArray = ['delivery', 'dinein', 'takeaway', 'rental', 'pick_drop', 'on_demand', 'appointment', 'p2p','car_rental','consultant' ];
                 break;
             default:
             $typeArray =['delivery','dinein','takeaway','pick_drop','on_demand','appointment'];
@@ -1759,7 +1759,7 @@ if (!function_exists('getCategoryTypesServices')) {
                 $typeArray = ['p2p'];
                 break;
             case "super_app":
-                $typeArray = ['pick_drop_service', 'on_demand_service', 'appointment_service', 'rental_service', 'products_service', 'p2p','car_rental'];
+                $typeArray = ['pick_drop_service', 'on_demand_service', 'appointment_service', 'rental_service', 'products_service', 'p2p','car_rental','consultant'];
 
                 break;
             default:

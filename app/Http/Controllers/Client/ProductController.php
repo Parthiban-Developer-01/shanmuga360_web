@@ -127,6 +127,7 @@ class ProductController extends BaseController
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request){
+        // dd($request->all());
         $rule = array(
             'sku' => 'required|unique:products',
             'url_slug' => 'required',
@@ -183,11 +184,19 @@ class ProductController extends BaseController
                 $proVariant->save();
                 ProductTranslation::insert($datatrans);
                 DB::commit();
+                if($request->from_vendor_registration == 1){
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Product added successfully!',
+                        'product_id' => $product
+                    ]);
+                }
                 return redirect('client/product/' . $product->id . '/edit')->with('success', __('Product added successfully!') );
             }
 
         } catch (\Exception $e) {
             DB::rollback();
+            dd($e->getMessage());
             return redirect()->back()->withInput()->withError($e->getMessage());
         }
     }
@@ -411,7 +420,7 @@ class ProductController extends BaseController
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $domain = '', $id)
-    {              
+    {
 
         DB::beginTransaction();
         try {

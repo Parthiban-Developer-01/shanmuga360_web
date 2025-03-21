@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
               TemplateSeeder::class,
               TimezoneSeeder::class,
               TypeSeeder::class,
+              ConsultCategorySeeder::class,
               VendorProductTempleteSeeder::class,
               WebStylingSeeder::class,
               WebStylingOptionSeeder::class,

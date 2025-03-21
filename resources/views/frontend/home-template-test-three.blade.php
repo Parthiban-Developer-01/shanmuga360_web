@@ -646,7 +646,7 @@
 		@elseif($homePageLabel->slug == 'vendors' && (count($homePageData['vendors']) != 0))
 			<section class="suppliers-section container ">
 				<div class=" top-heading d-flex justify-content-between align-self-center">
-					<h2 class="h2-heading">{{(!empty($homePageLabel->translations->first()->title)) ? $homePageLabel->translations->first()->title : getNomenclatureName('vendors', true)}}</h2>
+					<h2 class="h2-heading">{{(!empty($homePageLabel->translations->first()->title)) ? $homePageLabel->translations->first()->title : $homePageLabel->title }}</h2>
 					<a class="" href="{{route('vendor.all')}}">{{__("See all")}}</a>
 				</div>
 				<div class="row">
@@ -685,14 +685,14 @@
 					@endphp --}}
                     <div class="suppliers-slider-{{$homePageLabel->slug}} product-m render_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}">
                         @foreach ($homePageData[$homePageLabel->slug] as $value )
-					
+
                         @include('frontend.home_page_3.long_term_service')
                         @endforeach
                     </div>
                 </div>
             </div>
         </section>
-					
+
 	   @elseif($homePageLabel->slug == 'recent_orders' && (@count($homePageData['recent_orders']) != 0 ))
 			<section class="container mb-0 render_full_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}"  >
 				<div class="top-heading d-flex justify-content-between">
@@ -746,7 +746,7 @@
 									$video_extensions = ['mp4', 'avi', 'mov', 'wmv']; // list of video extensions
 								@endphp
 								@if(in_array($extension, $image_extensions))
-									<img alt="" title="" class="blur-up lazyload w-100" src="{{$homePageData['banners'][$homePageLabel->translations->first()->cab_booking_layout_id]}}">	
+									<img alt="" title="" class="blur-up lazyload w-100" src="{{$homePageData['banners'][$homePageLabel->translations->first()->cab_booking_layout_id]}}">
 								@elseif (in_array($extension, $video_extensions))
 									<video id="video1" width="100%" controls autoplay muted>
 										<source src="{{$homePageData['banners'][$homePageLabel->translations->first()->cab_booking_layout_id]}}" type="video/mp4">
@@ -760,7 +760,7 @@
 			@endif
 		@else
 			@if(!empty(@$homePageData[$homePageLabel->slug]) && @count(@$homePageData[$homePageLabel->slug]) != 0)
-			
+
 			@if($homePageLabel->slug == 'spotlight_deals')
 				<section class="container mb-0 render_full_{{$homePageLabel->slug}}" id="{{$homePageLabel->slug.$key}}"  >
 						<div class="top-heading d-flex justify-content-between">
@@ -797,10 +797,10 @@
 						</div>
 					</div>
 				</section>
-				
+
 				@endif
 			@endif
-		@endif 
+		@endif
 		@endforeach
 	</div>
 </section><!-- our_vendor_main_div end -->
@@ -879,7 +879,7 @@ $(document).ready(function() {
                         'transition': 'all 0.3s ease'
                     });
                 });
-                
+
                 // Animate items
                 setTimeout(() => {
                     $(this.$element).find('.owl-item').each(function(index) {

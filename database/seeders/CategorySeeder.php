@@ -170,7 +170,19 @@ class CategorySeeder extends Seeder
                 'display_mode' => 1,
                 'parent_id' => 1
             ),
-        ); 
+            array(
+                'id' => '14',
+                'slug' => 'Consultant',
+                'type_id' => 1,
+                'is_visible' => 1,
+                'status' => 1,
+                'position' => 1,
+                'is_core' => 1,
+                'can_add_products' => 1,
+                'display_mode' => 1,
+                'parent_id' => 1
+            ),
+        );
         DB::table('categories')->insert($categories);
         DB::table('category_translations')->delete();
         $category_translations = array(
@@ -304,6 +316,17 @@ class CategorySeeder extends Seeder
                 'category_id' => 13,
                 'language_id' => 1,
             ),
+            array(
+                'id' => 14,
+                'name' => 'Consultant',
+                'trans-slug' => '',
+                'meta_title' => 'Consultant',
+                'meta_description' => '',
+                'meta_keywords' => '',
+                'category_id' => 14,
+                'language_id' => 1,
+            ),
+
         );
         DB::table('category_translations')->insert($category_translations);
     }

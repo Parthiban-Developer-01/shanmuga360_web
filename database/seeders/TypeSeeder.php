@@ -96,7 +96,7 @@ class TypeSeeder extends Seeder
                 'title' => 'Rental Service',
                 'image' => 'rental.png',
                 'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-                
+
             ],
             [
                 'id' => 11,
@@ -105,7 +105,7 @@ class TypeSeeder extends Seeder
                 'service_type' => 'products_service',
                 'image' => 'home_five.png',
                 'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-                
+
             ],
             [
                 'id' => 12,
@@ -114,7 +114,7 @@ class TypeSeeder extends Seeder
                 'service_type' => 'appointment_service',
                 'image' => 'appointment.png',
                 'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-                
+
             ],
             [
                 'id' => 13,
@@ -123,7 +123,7 @@ class TypeSeeder extends Seeder
                 'service_type' => 'p2p',
                 'image' => 'P2P.png',
                 'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-                
+
             ],
             [
                 'id' => 14,
@@ -132,7 +132,16 @@ class TypeSeeder extends Seeder
                 'service_type' => 'car_rental',
                 'image' => 'template-ten.PNG',
                 'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-                
+
+            ],
+            [
+                'id' => 15,
+                'sequence' => 14,
+                'title' => 'Consultant',
+                'service_type' => 'consultant',
+                'image' => 'consultant.png',
+                'description' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
+
             ]
         );
         foreach ($types as $type) {

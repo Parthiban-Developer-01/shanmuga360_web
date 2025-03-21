@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Exports\VendorPaymentReportExport;
 use App\Models\VendorRegistrationDocument;
 use App\Http\Controllers\ShiprocketController;
+use App\Http\Controllers\Client\ProductController;
 use App\Http\Controllers\Client\{BaseController, VendorPayoutController};
 use App\Models\{MasterMeasurementKey, AddonOption, AddonOptionTranslation, CsvProductImport, Vendor, CsvVendorImport, VendorSlot, VendorDineinCategory, VendorBlockDate, Category, ServiceArea, ClientLanguage, ClientCurrency, AddonSet, AddonSetTranslation, Bid, BidRequest, ProductTranslation, Client, ClientPreference, Country, EstimateAddonOption, EstimateProduct, Product, Type, VendorCategory, UserPermissions, VendorDocs, SubscriptionPlansVendor, SubscriptionInvoicesVendor, SubscriptionInvoiceFeaturesVendor, SubscriptionFeaturesListVendor, VendorDineinTable, Woocommerce, TaxCategory, PayoutOption, VendorConnectedAccount, OrderVendor, ProductAddon, ProductVariant, ProductCategory, ProductImage, ShippingOption, VendorPayout, VendorRegistrationSelectOption, TaxRate, VendorMedia, CsvQrcodeImport, VendorFacilty, Facilty, Order, OrderVendorProduct, RoleOld, VendorSection, VendorMultiBanner, VendorMinAmount, VendorAdditionalInfo};
 
@@ -295,7 +296,7 @@ class VendorController extends BaseController
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request){
-
+        // dd($request->all());
         if(!auth()->user()->can('vendor-add') && !auth()->user()->is_superadmin)
         {
             return redirect('client/dashboard')->with('error','You do not have permission to do this task.');
@@ -360,6 +361,26 @@ class VendorController extends BaseController
 
         if($new_model){
             $this->addDataSaveVendor($request, $saveVendor  , 'false');
+        }
+        if($vendor->consultant == 1){
+            $slugs=['videocall','voicecall','chat'];
+            foreach($slugs as $slug){
+                $cat_id=Category::where('slug',$slug)->first()->id;
+                $productValidate= new ProductController();
+                $product_data=[
+                'vendor_id'=>$vendor->id,
+                'type_id'=>1,
+                'category'=>$cat_id,
+                'product_name'=>$request->name.$vendor->id.$slug,
+                'sku'=>$request->name.$vendor->id.$slug,
+                'url_slug'=>$request->name.$vendor->id.$slug,
+                'from_vendor_registration'=>1,
+                'is_live'=>1,
+                ];
+                $newRequest = new \Illuminate\Http\Request();
+                $newRequest->merge($product_data);
+                $product = $productValidate->store($newRequest);
+            }
         }
        // dd('a');
         if ($saveVendor > 0) {
@@ -1512,6 +1533,15 @@ class VendorController extends BaseController
         $vendor = Vendor::where('id', $id)->first();
         $msg = 'Order configuration';
         $vendor->is_show_vendor_details = ($request->has('is_show_vendor_details') && $request->is_show_vendor_details == 'on') ? 1 : 0;
+        $vendor->save();
+        return redirect()->back()->with('success', $msg . ' updated successfully!');
+    }
+    public function updateConsultantConfig(Request $request, $domain = '',  $id){
+        $vendor = Vendor::where('id', $id)->first();
+        $msg = 'Consultant configuration';
+        $vendor->video_call = ($request->has('video_call') && $request->video_call == 'on') ? 1 : 0;
+        $vendor->voice_call = ($request->has('voice_call') && $request->voice_call == 'on') ? 1 : 0;
+        $vendor->chat = ($request->has('chat') && $request->chat == 'on') ? 1 : 0;
         $vendor->save();
         return redirect()->back()->with('success', $msg . ' updated successfully!');
     }

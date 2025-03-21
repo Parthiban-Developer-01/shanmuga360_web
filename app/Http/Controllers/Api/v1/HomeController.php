@@ -72,7 +72,6 @@ class HomeController extends BaseController
 
             //mohit sir branch code updated by sohail farm meat
             $homeData['profile']->preferences->vendorMode = $vendorMode;
-
             $homeData['profile']->preferences->is_cab_pooling = (int) $getAdditionalPreference['is_cab_pooling'];
             $homeData['profile']->preferences->distance_matrix_app_status = (int) $getAdditionalPreference['distance_matrix_app_status'] ?? "";
             $homeData['profile']->preferences->chat_button = (int) $getAdditionalPreference['chat_button'];

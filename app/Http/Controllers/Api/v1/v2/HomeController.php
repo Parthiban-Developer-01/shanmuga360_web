@@ -257,7 +257,18 @@ class HomeController extends BaseController
                 }]);
 
 
-            $home_page_labels = $home_page_labels->get();
+                if($type == 'consultant'){
+                    $home_page_labels = $home_page_labels->where('slug','=','vendors')->get();
+
+                    foreach($home_page_labels as $label){
+                        if($label->slug == 'vendors'){
+                            $label->title = 'Consultants';
+                        }
+                    }
+                }else{
+                    $home_page_labels = $home_page_labels->get();
+
+                }
 
 
             if (count($home_page_labels) == 0)
@@ -343,6 +354,7 @@ class HomeController extends BaseController
 
 
             $user_vendor_count = UserVendor::where('user_id', $user->id)->count();
+
             $homeData = ['homePageLabels' => $home_page_labels, 'reqData' => $request->all(), 'selectedAddress' => $selectedAddress, 'latitude' => $latitude, 'longitude' => $longitude, 'enable_layout' => $enable_layout,'image_prefix' => $image_const_arr];
             $homeData['is_admin'] = $user_vendor_count > 0 ? 1 : 0;
             $homeData['mobile_banners'] = $mobile_banners??[];
@@ -376,6 +388,12 @@ class HomeController extends BaseController
         }
             $distance_unit=$clientPreferences->distance_unit_for_time;
             $homeData['distance_unit'] = $distance_unit;
+            if($type == 'consultant'){
+                $consultants=Vendor::where('consultant',1)->get();
+                $homeData['consultants'] = $consultants;
+                \Log::info($homeData['consultants']);
+            }
+
             return $this->successResponse($homeData);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode());

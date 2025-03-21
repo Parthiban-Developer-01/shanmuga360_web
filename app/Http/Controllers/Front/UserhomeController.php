@@ -555,9 +555,19 @@ class UserhomeController extends FrontController
                         $q->where('language_id', $langId);
                     }]);
 
-                $home_page_labels = $home_page_labels->get();
                 // if nothing in enblead for home page then show all
+                if($vendor_type == 'consultant'){
+                    $home_page_labels = $home_page_labels->where('slug','=','vendors')->get();
 
+                    foreach($home_page_labels as $label){
+                        if($label->slug == 'vendors'){
+                            $label->title = 'Consultants';
+                        }
+                    }
+                }else{
+                    $home_page_labels = $home_page_labels->get();
+
+                }
                 //     $home_page_labels = HomePageLabel::with('translations')->where('is_active', 1)->orderBy('order_by')->get();
                 $request->request->add(['type'=>Session::get('vendorType')??'delivery','noTinJson'=>1] );
                 $set_template = WebStylingOption::where('web_styling_id', 1)->where('is_selected', 1)->first();
@@ -586,7 +596,13 @@ class UserhomeController extends FrontController
 
 
                 $home_page_pickup_labels  = $home_page_pickup_labels->with('translations')->where('for_no_product_found_html',0)->orderBy('order_by')->get();
-
+                if($vendor_type == 'consultant'){
+                    foreach($home_page_pickup_labels as $label){
+                        if($label->slug == 'vendors'){
+                            $label->title = 'Consultants';
+                        }
+                    }
+                }
 
 
                 $for_no_product_found_html = $for_no_product_found_html->with('translations')->where('for_no_product_found_html',1)->orderBy('order_by')->get();
@@ -651,7 +667,6 @@ class UserhomeController extends FrontController
 
                 $homeData = ['categories' => $categories,'home' => $home,  'count' => $count, 'for_no_product_found_html' => $for_no_product_found_html,'homePagePickupLabels' => $home_page_pickup_labels, 'homePageLabels' => $home_page_labels, 'clientPreferences' => $client_preferences, 'banners' => $banners,'mobile_banners'=>$mobile_banners, 'navCategories' => $navCategories, 'selectedAddress' => $selectedAddress, 'latitude' => $latitude, 'longitude' => $longitude,'enable_layout'=>$enable_layout,'homePageData'=>$homePageData ,'is_service_product_price_from_dispatch_forOnDemand'=> $is_service_product_price_from_dispatch_forOnDemand,'vendor_type'=>$vendor_type];
 
-
                 $locations = [
                     [
                         'latitude' => $latitude,
@@ -660,7 +675,7 @@ class UserhomeController extends FrontController
                         //'data' => json_encode($homeData)
                     ]
                 ];
-                
+
                 $html = view('frontend.'.$view_page)->with($homeData)->render();
                 if($client_preferences->is_hyperlocal == 1) {
                     $this->storeLocations($locations,$html,$this->loc_key);
@@ -768,8 +783,7 @@ class UserhomeController extends FrontController
         $CabBookingLayoutTranslation = CabBookingLayoutTranslation::where('language_id', $language_id)->with('layout')
                                        ->whereHas('layout', function($q) use ($slugs){
                                             $q->whereIn('slug', $slugs);
-                                       })->whereNotNull('title')->select('title', 'cab_booking_layout_id')->get();
-
+                                        })->whereNotNull('title')->select('title', 'cab_booking_layout_id')->get();
         foreach($CabBookingLayoutTranslation as $translation)
         {
             switch ($translation->layout->slug) {

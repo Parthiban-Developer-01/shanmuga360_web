@@ -38,7 +38,7 @@ class VendorController extends FrontController
         $vendors = Vendor::byVendorSubscriptionRule($preferences)->whereHas('getAllCategory.category',function($q)use ($categoryTypes){
             $q->whereIn('type_id',$categoryTypes);
         })->with('products')->select('id', 'name', 'banner', 'address', 'order_pre_time','is_show_vendor_details' ,'order_min_amount', 'logo', 'slug', 'latitude', 'longitude')->where(['status'=> 1,$vendorType => 1]);
-       
+
 
         if (($preferences) && ($preferences->is_hyperlocal == 1)) {
             $latitude = Session::get('latitude') ?? $preferences->Default_latitude;
@@ -84,8 +84,8 @@ class VendorController extends FrontController
      *
      * @return \Illuminate\Http\Response
      */
-    public function vendorProducts(Request $request, $domain = '', $slug = 0){   
-        
+    public function vendorProducts(Request $request, $domain = '', $slug = 0){
+
         if($request->ajax())
         {
             $returnHTML = $this->vendorFilters($request,'',$slug);
@@ -101,7 +101,7 @@ class VendorController extends FrontController
         $Map_vendors = [];
         $vendorMultiBanner = [];
         $vendor = Vendor::with('slot.day', 'slotDate', 'productsLive.reviews')
-            ->select('id','email', 'name', 'slug', 'desc','short_desc', 'logo', 'banner', 'address', 'latitude', 'longitude', 'order_min_amount', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery', 'vendor_templete_id', 'is_show_vendor_details', 'website', 'show_slot','closed_store_order_scheduled','instagram_url','country','state',
+            ->select('id','email', 'name', 'slug', 'desc','short_desc', 'logo', 'banner', 'address', 'latitude', 'longitude', 'order_min_amount', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery', 'vendor_templete_id', 'is_show_vendor_details', 'website', 'show_slot','closed_store_order_scheduled','instagram_url','country','state','consultant',
             'dynamic_html')->where('slug', $slug)->where('status', 1)->firstOrFail();
         $vendor->is_vendor_closed = 0;
         if($vendor->show_slot == 0){
@@ -306,9 +306,8 @@ class VendorController extends FrontController
         }
         $product_tag_ids = Product::byProductCategoryServiceType($type)->where('vendor_id', $vendor->id)->where('is_live', 1)->pluck('id')->toArray();
         $tag_ids = ProductTag::whereIn('product_id',$product_tag_ids)->pluck('tag_id')->toArray();
-        $tags = Tag::whereIn('id',$tag_ids)->with('primary')->get();        
+        $tags = Tag::whereIn('id',$tag_ids)->with('primary')->get();
         $socialMediaUrls = VendorSocialMediaUrls::where('vendor_id', $vendor->id)->get();
-       
         return view('frontend/vendor-'.$page)->with(['show_range' => $show_range,'tags' => $tags, 'socialMediaUrls'=>$socialMediaUrls, 'range_products' => $range_products, 'vendor' => $vendor, 'listData' => $listData, 'navCategories' => $navCategories, 'newProducts' => $newProducts, 'variantSets' => $variantSets, 'brands' => $brands,'is_vendor_closed'=>$is_vendor_closed,'cartData'=>$cartData,'period' => $period ,'time_slots'=>$time_slots,'Map_vendors' =>$Map_vendors,'vendorMultiBanner'=>$vendorMultiBanner]);
     }
 
@@ -808,7 +807,7 @@ class VendorController extends FrontController
         $langId = Session::get('customerLanguage');
         $preferences = Session::get('preferences');
 
-      
+
         $clientCurrency = ClientCurrency::where('currency_id', Session::get('customerCurrency'))->first();
 
         $vendor = Vendor::with('slot.day', 'slotDate')
@@ -982,7 +981,7 @@ class VendorController extends FrontController
                             // });
                         }
                         $vendor_category = $vendor_category->where('status', 1)->where('vendor_id', $vid)->where('category_id', $cid)->first();
-                        
+
                         if($vendor_categories){
                             $vendorProducts = $products->where('category_id', $cid);
                             if($vendor_category){
@@ -1174,10 +1173,10 @@ class VendorController extends FrontController
         // return response()->json(array('status'=>'Success', 'html'=>$returnHTML));
         return $this->successResponse($data, '', 200);
     }
-    
-    
+
+
     public function vendorAllProducts(Request $request, $domain, $cat_id, $vendor_id)
-    {        
+    {
         $vendor = Vendor::with('slot.day', 'slotDate', 'productsLive.reviews')
         ->select('id','email','name','slug','desc','short_desc','logo','banner','address','latitude','longitude','order_min_amount','order_pre_time','auto_reject_time','dine_in','takeaway','delivery','vendor_templete_id','is_show_vendor_details','website','show_slot','closed_store_order_scheduled','instagram_url','country','state','dynamic_html'
             )->where('id', $vendor_id)->firstOrFail();

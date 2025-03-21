@@ -20,7 +20,9 @@ trait ProductActionTrait{
     {
         try
         {
+
             $vendors = Vendor::vendorOnline()->select('id')->where('status', 1)->where($type, 1);
+
             if (($preferences->is_hyperlocal == 1) && ($latitude) && ($longitude)) {
                     $point = new Point($longitude, $latitude);
                     $vendors->whereHas('serviceArea', function ($query) use ($point) {
@@ -33,6 +35,7 @@ trait ProductActionTrait{
             }else{
                 $vendors = $vendors->inRandomOrder();
             }
+
             return $vendors->pluck('id')->toArray();
         }
         catch (\Exception $e) {

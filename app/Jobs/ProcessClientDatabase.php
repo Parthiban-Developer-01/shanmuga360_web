@@ -18,7 +18,7 @@ class ProcessClientDatabase implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
 
-    protected $client_id; 
+    protected $client_id;
     protected $languId;
     protected $business_type;
     /**
@@ -58,9 +58,9 @@ class ProcessClientDatabase implements ShouldQueue
             }
             $userData['status'] = 1;
             $userData['is_superadmin'] = 1;
-           
+
         try {
-           
+
             $schemaName = 'royo_' . $client['database_name'] ?: config("database.connections.mysql.database");
             $default = [
                 'driver' => env('DB_CONNECTION', 'mysql'),
@@ -107,7 +107,7 @@ class ProcessClientDatabase implements ShouldQueue
                 'currency_id' => '147',
                 'is_primary' => '1',
                 'doller_compare' => 1.00
-            ];            
+            ];
 
             $query = "CREATE DATABASE $schemaName;";
 
@@ -137,6 +137,8 @@ class ProcessClientDatabase implements ShouldQueue
                 Artisan::call('db:seed', ['--class' => 'AddonsetDataSeeder', '--database' => $schemaName,  '--force' => true]);
                 Artisan::call('db:seed', ['--class' => 'VariantSeeder', '--database' => $schemaName,  '--force' => true]);
                 Artisan::call('db:seed', ['--class' => 'ProductSeeder', '--database' => $schemaName,  '--force' => true]);
+                Artisan::call('db:seed', ['--class' => 'ConsultCategorySeeder', '--database' => $schemaName,  '--force' => true]);
+
             }else{
                 $main_category = [
                     'id' => '1',

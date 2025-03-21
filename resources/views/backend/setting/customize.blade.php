@@ -278,7 +278,6 @@ $getAdditionalPreference = getAdditionalPreference(['is_phone_signup', 'gtag_id'
 
                     <div class="row align-items-start">
                         @foreach(config('constants.VendorTypes') as $vendor_typ_key => $vendor_typ_value)
-
                             @php
                                 $VendorTypesName = $vendor_typ_key.'_check';
                             @endphp

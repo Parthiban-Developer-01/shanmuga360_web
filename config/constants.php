@@ -20,12 +20,12 @@ return [
     'takeaway'     => 'Takeaway',           // Customer can order and take there meal along with them.
     'rental'       => 'Rentals',            // Products which are available for rents will be mentioned in this flow.
     'pick_drop'    => 'Pick & Drop',        // Rides or pickup delivery products will be shown in this flow.
-    'on_demand'    => 'Services',           // Services that are available any time you want to use it. 
+    'on_demand'    => 'Services',           // Services that are available any time you want to use it.
     'laundry'      => 'Laundry',            // Laundry related products are mentioned in this flow.
     'appointment'  => 'Appointment',        // appointment related products are mentioned in this flow.
     'p2p'          => 'P2P',
-    'car_rental'   => 'Car-Rental'
- 
+    'car_rental'   => 'Car-Rental',
+    'consultant'   => 'Consultant'
   ],
   // VendorTypes database
   // add these fields in table (client_preferences) rental_check,pick_check,on_demand_check,laundry_check
@@ -38,19 +38,19 @@ return [
     'takeaway'     => 'takewayicon',               // Customer can order and take there meal along with them.
     'pick_drop'    => 'pick_dropicon',          // Rides or pickup delivery products will be shown in this flow.
     'rental'       => 'rentalicon',             // Products which are available for rents will be mentioned in this flow.
-    'on_demand'    => 'on_demandicon',         // Services that are available any time you want to use it. 
+    'on_demand'    => 'on_demandicon',         // Services that are available any time you want to use it.
     'laundry'      => 'laundryicon',            // Laundry related products are mentioned in this flow.
     'appointment'  => 'appointmenticon',        // appointment related products are mentioned in this flow.
     'p2p'          => 'p2picon',
-    'car_rental'   => 'car_rentalicon'
-
+    'car_rental'   => 'car_rentalicon',
+    'consultant'   => 'consultanticon'
   ],
-  /**  
-   * these service types for category type 
-   * 
+  /**
+   * these service types for category type
+   *
    * */
   'ServiceTypes' => [
-    'products_service'   => "Products Service", // 
+    'products_service'   => "Products Service", //
     'rental_service'     => "Rental Service",
     'pick_drop_service'  => "Pick and Drop Service",
     'on_demand_service'  => "Services",
@@ -63,11 +63,12 @@ return [
     'takeaway'     => '3',           // Customer can order and take there meal along with them.
     'rental'       => '4',            // Products which are available for rents will be mentioned in this flow.
     'pick_drop'    => '5',        // Rides or pickup delivery products will be shown in this flow.
-    'on_demand'    => '6', // Services that are available any time you want to use it. 
+    'on_demand'    => '6', // Services that are available any time you want to use it.
     'laundry'      => '7',            // Laundry related products are mentioned in this flow.
-    'appointment'  => '8',  
+    'appointment'  => '8',
     'p2p'  => '9',
     'car_rental' => '10',
+    'consultant' => '11'
   ],
   'Period' =>[
     'days'     => 'Daily',
@@ -86,7 +87,7 @@ return [
   'onDemandPricingType' => [
     'vendor'     => 'Vendor Service',           // Delivery of the order will be sent to the ccustomer.
     'freelancer' => 'Freelancer Service',             // Customer can order and dine in the restaurant.
-    
+
 
   ],
 ];
