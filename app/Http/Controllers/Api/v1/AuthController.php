@@ -1203,6 +1203,7 @@ class AuthController extends BaseController
                 $sendTime = Carbon::now()->addMinutes(10)->toDateTimeString();
                 $request->request->add(['is_phone' => 1, 'phone_number' => $phone_number, 'phoneCode' => $phoneCode, 'sendTime' => $sendTime, 'codeSent' => 0]);
                 $user = User::where('dial_code', $dialCode)->where('phone_number', $phone_number)->first();
+                $deleteUserDevice = UserDevice::where('user_id', $user->id)->delete();
                // pr($user->toArray());
                 if (!$user) {
                     if(session()->get("locale") == "ar"){
@@ -1316,27 +1317,39 @@ class AuthController extends BaseController
                     $fromVendorAppLogin = 1;
                 }
 
-                if (!empty($request->fcm_token)) {
-                    $device = UserDevice::updateOrCreate(
-                        ['device_token' => $request->fcm_token],
-                        [
-                            'user_id' => $user->id,
-                            'device_type' => $request->device_type,
-                            'access_token' => $token,
-                            'is_vendor_app' => $fromVendorAppLogin
-                        ]
-                    );
-                } else {
-                    $device = UserDevice::updateOrCreate(
-                        ['device_token' => $request->device_token],
-                        [
-                            'user_id' => $user->id,
-                            'device_type' => $request->device_type,
-                            'access_token' => $token,
-                            'is_vendor_app' => $fromVendorAppLogin
-                        ]
-                    );
-                }
+                // if (!empty($request->fcm_token)) {
+                //     $device = UserDevice::updateOrCreate(
+                //         ['device_token' => $request->fcm_token],
+                //         [
+                //             'user_id' => $user->id,
+                //             'device_type' => $request->device_type,
+                //             'access_token' => $token,
+                //             'is_vendor_app' => $fromVendorAppLogin
+                //         ]
+                //     );
+                // } else {
+                //     $device = UserDevice::updateOrCreate(
+                //         ['device_token' => $request->device_token],
+                //         [
+                //             'user_id' => $user->id,
+                //             'device_type' => $request->device_type,
+                //             'access_token' => $token,
+                //             'is_vendor_app' => $fromVendorAppLogin
+                //         ]
+                //     );
+                // }
+                $deleteUserDevice = UserDevice::where('user_id', $user->id)->delete();
+
+                $deviceToken = !empty($request->fcm_token) ? $request->fcm_token : $request->device_token;
+                \Log::info('device_token', [$deviceToken]);
+                
+                $device = UserDevice::create([
+                    'device_token' => $deviceToken,
+                    'user_id' => $user->id,
+                    'device_type' => $request->device_type,
+                    'access_token' => $token,
+                    'is_vendor_app' => $fromVendorAppLogin
+                ]);
 
                 $user->auth_token = $token;
                 $user->save();

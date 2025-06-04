@@ -15,7 +15,7 @@ class UserVendor extends Model
      }
 
      public function vendors(){
-        return $this->belongsTo('App\Models\Vendor', 'vendor_id', 'id')->select('id','name');
+        return $this->belongsTo('App\Models\Vendor', 'vendor_id', 'id')->select('*');
      }
 
 }

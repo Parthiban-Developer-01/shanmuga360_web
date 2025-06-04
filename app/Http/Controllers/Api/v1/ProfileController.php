@@ -171,29 +171,57 @@ class ProfileController extends BaseController
      */
     public function updateWishlist(Request $request, $pid = 0)
     {
-        $product = Product::where('id', $pid)->first();
-        if (! $product) {
+        if($request->vendor_id){
+            \Log::info($request->vendor_id);
+            $vendor = Vendor::where('id', $request->vendor_id)->first();
+            if(!$vendor){
+                return response()->json([
+                    'error' => __('No record found.')
+                ], 404);
+            }
+            $exist = UserWishlist::where('user_id', Auth::user()->id)->where('vendor_id', $vendor->id)->first();
+            if ($exist) {
+                $exist->delete();
+                return response()->json([
+                    'data' => $vendor->id,
+                    'message' => __('Vendor has been removed from wishlist.')
+                ]);
+            }
+            $wishlist = new UserWishlist();
+            $wishlist->user_id = Auth::user()->id;
+            $wishlist->vendor_id = $vendor->id;
+            $wishlist->added_on = Carbon::now();
+            $wishlist->save();
             return response()->json([
-                'error' => __('No record found.')
-            ], 404);
-        }
-        $exist = UserWishlist::where('user_id', Auth::user()->id)->where('product_id', $product->id)->first();
-        if ($exist) {
-            $exist->delete();
+                'data' => $vendor->id,
+                'message' => __('Vendor has been added in wishlist.')
+            ]);
+        }else{
+            $product = Product::where('id', $pid)->first();
+            if (! $product) {
+                return response()->json([
+                    'error' => __('No record found.')
+                ], 404);
+            }
+            $exist = UserWishlist::where('user_id', Auth::user()->id)->where('product_id', $product->id)->first();
+            if ($exist) {
+                $exist->delete();
+                return response()->json([
+                    'data' => $product->id,
+                    'message' => __('Product has been removed from wishlist.')
+                ]);
+            }
+            $wishlist = new UserWishlist();
+            $wishlist->user_id = Auth::user()->id;
+            $wishlist->product_id = $product->id;
+            $wishlist->added_on = Carbon::now();
+            $wishlist->save();
             return response()->json([
                 'data' => $product->id,
-                'message' => __('Product has been removed from wishlist.')
+                'message' => __('Product has been added in wishlist.')
             ]);
         }
-        $wishlist = new UserWishlist();
-        $wishlist->user_id = Auth::user()->id;
-        $wishlist->product_id = $product->id;
-        $wishlist->added_on = Carbon::now();
-        $wishlist->save();
-        return response()->json([
-            'data' => $product->id,
-            'message' => __('Product has been added in wishlist.')
-        ]);
+       
     }
 
     /**

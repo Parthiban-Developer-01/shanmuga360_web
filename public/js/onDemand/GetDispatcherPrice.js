@@ -19,6 +19,7 @@ $(function(){
 
 $(document).on('click','.view_on_demand_price',async function(){
     var variant_id = $(this).data('variant_id');
+    
     OrderSessionStorage.setStorageSingle('variant_id',variant_id);
     OrderSessionStorage.setStorageSingle('add_to_cart_url',$(this).data('add_to_cart_url'));
     OrderSessionStorage.setStorageSingle('vendor_id',$(this).data('vendor_id'));
@@ -35,6 +36,7 @@ $(document).on('click','.view_on_demand_price',async function(){
     var todayDate = document.getElementById('productPriceModel_todayDate').value
     var formData ={
         "date" : todayDate,
+        "vendor_id" : $(this).data('vendor_id'),
     }
     ///$('.select-2').select2();
     await getGerenalSlot(formData);

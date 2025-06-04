@@ -67,7 +67,7 @@ class VendorController extends BaseController{
             $preferences = ClientPreference::select('distance_to_time_multiplier','distance_unit_for_time', 'is_hyperlocal', 'Default_location_name', 'Default_latitude', 'Default_longitude')->first();
             $langId = $user->language;
             $vendor = Vendor::vendorOnline()->select('id', 'name', 'desc', 'logo', 'banner', 'address', 'latitude', 'longitude', 'slug', 'show_slot',
-                        'order_min_amount', 'vendor_templete_id', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery','closed_store_order_scheduled')
+                        'order_min_amount', 'vendor_templete_id', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery','closed_store_order_scheduled','video_call','voice_call','chat')
                         ->withAvg('product', 'averageRating');
             if (($preferences) && ($preferences->is_hyperlocal == 1)) {
                 // $latitude = ($latitude) ? $latitude : $preferences->Default_latitude;
@@ -147,7 +147,16 @@ class VendorController extends BaseController{
                     //             $qr->select('category_id')->from('vendor_categories')
                     //                 ->where('vendor_id', $vid)->where('status', 0);
                     // })
-
+                    $allowed_slugs = [];
+                if ($vendor->video_call == 1) {
+                    $allowed_slugs[] = 'videocall';
+                }
+                if ($vendor->voice_call == 1) {
+                    $allowed_slugs[] = 'voicecall';
+                }
+                if ($vendor->chat == 1) {
+                    $allowed_slugs[] = 'chat';
+                }
             if($vendor->vendor_templete_id == 5){
                 $vendor_categories = VendorCategory::with(['category.translation' => function($q) use($langId){
                     $q->where('category_translations.language_id', $langId);
@@ -211,7 +220,7 @@ class VendorController extends BaseController{
                                 $q->where('language_id', $langId);
                             }
                         ])->select('id', 'sku', 'description', 'requires_shipping', 'sell_when_out_of_stock', 'url_slug', 'weight_unit', 'weight', 'vendor_id', 'has_variant', 'has_inventory', 'Requires_last_mile', 'averageRating', 'inquiry_only','minimum_order_count','batch_count');
-                    $products = $products->where('is_live', 1)->where('category_id', $category->category_id)->where('vendor_id', $vid)->get();
+                    $products = $products->where('is_live', 1)->where('category_id', $category->category_id)->where('vendor_id', $vid)->whereIn('slug', $allowed_slugs)->get();
 
                     if(!empty($products)){
                         foreach ($products as $key => $value) {
@@ -310,7 +319,9 @@ class VendorController extends BaseController{
                         }
                     ])->select('products.id', 'products.sku', 'products.requires_shipping', 'products.sell_when_out_of_stock', 'products.url_slug', 'products.weight_unit', 'products.weight', 'products.vendor_id', 'products.has_variant', 'products.has_inventory', 'products.Requires_last_mile', 'products.averageRating', 'products.category_id', 'products.minimum_order_count', 'products.batch_count')
                     ->where('products.vendor_id', $vid)
-                    ->where('products.is_live', 1)->paginate($limit, $page);
+                    ->where('products.is_live', 1)
+                    ->whereIn('products.slug', $allowed_slugs)
+                    ->paginate($limit, $page);
                 if(!empty($products)){
                     foreach ($products as $key => $product) {
                         foreach ($product->addOn as $key => $value) {
@@ -2169,16 +2180,17 @@ class VendorController extends BaseController{
         $venderFilternear   = $request->has('near_me') && $request->near_me ? $request->near_me : null;
 
         $type = $request->has('type') ? $request->type : 'delivery';
-        $vendorData = Vendor::byVendorSubscriptionRule($preferences)->select('id', 'slug', 'name', 'desc', 'banner', 'order_pre_time', 'order_min_amount', 'vendor_templete_id', 'show_slot', 'latitude', 'longitude','delivery_fee_minimum','delivery_fee_maximum')->withAvg('product', 'averageRating','closed_store_order_scheduled')->where($type, 1);
-
+        $vendorData = Vendor::byVendorSubscriptionRule($preferences)->select('id', 'slug', 'name', 'desc', 'banner', 'order_pre_time', 'order_min_amount', 'vendor_templete_id', 'show_slot', 'latitude', 'longitude','delivery_fee_minimum','delivery_fee_maximum','video_call','voice_call','chat')->withAvg('product', 'averageRating','closed_store_order_scheduled')->where($type, 1);
 
         $ses_vendors = $this->getServiceAreaVendors($latitude, $longitude, $type);
 
         // get vendor by category typ
         $categoryTypes = getServiceTypesCategory($type);
-        $vendorData = $vendorData->whereHas('getAllCategory.category',function($q)use ($categoryTypes){
-            $q->whereIn('type_id',$categoryTypes);
-        });
+        if($type != "consultant"){
+            $vendorData = $vendorData->whereHas('getAllCategory.category',function($q)use ($categoryTypes){
+                $q->whereIn('type_id',$categoryTypes);
+            });
+        }
 
         if (($preferences) && ($preferences->is_hyperlocal == 1)) {
             // $latitude = ($latitude) ? $latitude : $preferences->Default_latitude;
@@ -2543,7 +2555,6 @@ class VendorController extends BaseController{
                                 ->where('vendor_id', $vid);
                             })
                         ->groupBy('product_variant_sets.variant_type_id')->get();
-
 
 
             $response['filterData'] = $variantSets;
@@ -2957,5 +2968,40 @@ class VendorController extends BaseController{
             return $this->errorResponse($e->getMessage().''.$e->getLineNo(), $e->getCode());
         }
     }
+    public function vendorDetail(Request $request, $id){
+        $vendor = Vendor::find($id);
 
+        $allowed_slugs = [];
+        if ($vendor->video_call == 1) {
+            $allowed_slugs[] = 'videocall';
+        }
+        if ($vendor->voice_call == 1) {
+            $allowed_slugs[] = 'voicecall';
+        }
+        if ($vendor->chat == 1) {
+            $allowed_slugs[] = 'chat';
+        }
+        $consult_prods = Product::with('variant')
+            ->where('vendor_id', $vendor->id)
+            ->where('is_live', 1)
+            ->whereIn('slug', $allowed_slugs)
+            ->get();
+        return response()->json([
+            'status'=>'success',
+            'message'=>'Data fetched',
+            'data'=>$consult_prods
+        ]);
+    }
+
+    public function setVendorType(Request $request){
+        $vendor = Vendor::find($request->vendor_id);
+        // dd($vendor);
+        $vendor->vendor_type = $request->vendor_type;
+        $vendor->save();
+        return response()->json([
+            'status'=>'success',
+            'message'=>'Vendor type set successfully',
+            'data'=>$vendor
+        ]); 
+    }
 }

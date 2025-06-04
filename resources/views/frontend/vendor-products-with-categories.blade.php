@@ -27,6 +27,18 @@ span.alPriceValue, span.alPriceValue i {
 .vendor-products-wrapper .price_head h5{
     max-width:70%;
 }
+
+.consultant-title{
+    font-size: 16px;
+    font-weight: 600!important;
+    color: #000;
+}
+.hover-blue:hover {
+    background-color:rgba(38, 210, 223, 0.97) !important;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
 </style>
 @endsection
 @section('css-links')
@@ -67,10 +79,14 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                 <span class="bar-line"></span>
                             </div>
                             <span>{{ __('Menu') }}</span>
-                        </a>
+                        </a> 
+                            @php
+                                $vendor_type=Session::get('vendorType');
+                            @endphp
 
                         <div class="row">
                             <div class="col-12">
+                                @if($vendor_type != "consultant")
                                 <div class="col-sm-6 offset-sm-3">
                                     <div class="row  d-flex align-items-start justify-content-center m-0">
                                         <div class="col-7 vendor-search-bar mb-sm-0 mb-2 p-0">
@@ -102,7 +118,22 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row vendor-products-wrapper">
+                                @endif
+                               
+                                
+                                <div class="row vendor-`products-wrapper">
+                                    @if($vendor_type == "consultant")
+                                    <div class="col-sm-4 col-lg-3 border-right al_white_bg_round">
+                                        <div class="vendor-description"> 
+                                            <label class="consultant-title">{{__('About me')}} </label>
+                                            <label style="color: #000;">{{$vendor->desc}}</label>
+                                        </div>
+                                        <div class="working-information"> 
+                                            <label class="consultant-title">{{__('Working Information')}} </label>
+                                            <a href="https://maps.google.com/?q={{$vendor->address}}" target="_blank" style="color: #0066ff !important;"><i class="fa fa-map-marker" aria-hidden="true"></i> {{$vendor->address}}</a>
+                                        </div>
+                                    </div>
+                                    @else
                                     <div class="col-sm-4 col-lg-3 border-right al_white_bg_round">
                                         <nav class="scrollspy-menu ">
                                             <ul>
@@ -114,8 +145,73 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                             </ul>
                                         </nav>
                                     </div>
+                                    @endif
+                                    @if($vendor_type == "consultant")
                                     <div class="col-md-8 col-lg-6 alScrollspyProduct">
+                                        <div class="col-12 mb-2 p-0">
+                                            <label class="consultant-title">{{__('Appointment Type')}} </label>
+                                        </div>
+                                        <div class="col-12 d-sm-flex justify-content-start mb-2 p-0">
+                                            <div class="appointment-options d-flex">
+                                            @if($consult_prods->count() > 0)
+                                            @foreach($consult_prods as $prod)
+                                                @if($prod->slug == 'chat')
+                                                <div class="add_on_demand appointment-option text-center bg-white rounded p-3 mx-2 hover-blue cursor-pointer" 
+                                                    data-type="chat"
+                                                    data-variant_id="{{$prod->variant[0]->id}}"
+                                                    data-add_to_cart_url="{{ $add_to_cart }}"
+                                                    data-vendor_type="{{ $vendor_type }}"
+                                                    data-vendor_id="{{$prod->vendor_id}}"
+                                                    data-product_id="{{$prod->id}}">
+                                                    <i class="fa fa-comments-o fa-lg"></i>
+                                                    <p class="mb-0 mt-2">Chat</p>
+                                                    <small>{{ Session::get('currencySymbol') }}{{$prod->variant[0]->price}}</small>
+                                                </div>
+                                                @endif
+                                                
+                                                @if($prod->slug == 'videocall')
+                                                <div class="add_on_demand appointment-option text-center bg-white rounded p-3 mx-2 hover-blue cursor-pointer"
+                                                    data-type="videocall"
+                                                    data-variant_id="{{$prod->variant[0]->id}}"
+                                                    data-add_to_cart_url="{{ $add_to_cart }}"
+                                                    data-vendor_id="{{$prod->vendor_id}}"
+                                                    data-vendor_type="{{ $vendor_type }}"
+                                                    data-product_id="{{$prod->id}}">
 
+                                                    <i class="fa fa-video-camera fa-lg"></i>
+                                                    <p class="mb-0 mt-2">Video Call</p>
+                                                    <small>{{ Session::get('currencySymbol') }}{{$prod->variant[0]->price}}</small>
+                                                </div>
+                                                @endif
+
+                                                @if($prod->slug == 'voicecall')
+                                                <div class="add_on_demand appointment-option text-center bg-white rounded p-3 mx-2 hover-blue cursor-pointer"
+                                                    data-type="voicecall"
+                                                    data-variant_id="{{$prod->variant[0]->id}}"
+                                                    data-add_to_cart_url="{{ $add_to_cart }}"
+                                                    data-vendor_type="{{ $vendor_type }}"
+                                                    data-vendor_id="{{$prod->vendor_id}}"
+                                                    data-product_id="{{$prod->id}}">
+                                                    <i class="fa fa-phone fa-lg"></i>
+                                                    <p class="mb-0 mt-2">Voice Call</p>
+                                                    <small>{{ Session::get('currencySymbol') }}{{$prod->variant[0]->price}}</small>
+                                                </div>
+                                                @endif
+                                            @endforeach
+                                            @else
+                                            <div class="appointment-option text-center bg-white rounded p-3 mx-2" data-type="voicecall">
+                                                <p class="mb-0 mt-2">No Service Available</p>
+                                            </div>
+                                            @endif
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                    <!-- <div class="modal fade" id="timeslotmodal" tabindex="-1" role="dialog" aria-labelledby="timeslotmodalLabel" aria-hidden="true">
+                                    </div> -->
+                                    @else
+
+                                    <div class="col-md-8 col-lg-6 alScrollspyProduct">
                                         <div class="col-12 d-sm-flex justify-content-start mb-2 p-0">
                                             @if (isset($tags) && !empty($tags))
                                                 @foreach ($tags as $key => $tag)
@@ -242,7 +338,6 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                                                                                     style="display:none;"
                                                                                                     id="add_button_href{{ $cartProductId }}"
                                                                                                     data-variant_id="{{ $productVariantIdInCart }}"
-                                                                                                    data-add_to_cart_url="{{ route('addToCart') }}"
                                                                                                     data-vendor_id="{{ $vendor_id }}"
                                                                                                     data-product_id="{{ $product_id }}"
                                                                                                     data-addon="{{ $isAddonExist }}"
@@ -450,6 +545,19 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                             <h4 class="mt-3 mb-3 text-center">No product found</h4>
                                         @endforelse
                                     </div>
+                                    @endif
+                                    @if($vendor_type == "consultant")
+                                    <div class="col-12 col-lg-3 d-lg-inline-block d-none">
+                                        <div class="card-box p-0 cart-main-box">
+                                            <div class="p-2 d-flex align-items-center justify-content-between border-bottom">
+                                                <h4 class="right-card-title">{{ __('Reviews') }}</h4>
+                                            </div>
+                                            <div class="cart-main-box-inside d-flex align-items-center">
+                                                
+                                            </div>
+                                        </div>
+                                    </div>              
+                                    @else
                                     <div class="col-12 col-lg-3 d-lg-inline-block d-none">
                                         <div class="card-box p-0 cart-main-box">
                                             <div class="p-2 d-flex align-items-center justify-content-between border-bottom">
@@ -466,6 +574,8 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
                                             </div>
                                         </div>
                                     </div>
+                                    @endif
+                                    
                                 </div>
                                 <hr class="d-none d-md-block">
                             </div>
@@ -955,8 +1065,12 @@ if($getOnDemandPricingRule['is_price_from_freelancer'] ==1 ){
     @if($is_service_product_price_from_dispatch_forOnDemand ==1)
         @include('frontend.ondemand.productPriceModel');
     @endif
+
+    @if($vendor_type == 'consultant')
+        @include('frontend.consultant.timeslotmodal');
+    @endif
 @endsection
-@if($is_service_product_price_from_dispatch_forOnDemand ==1)
+@if($is_service_product_price_from_dispatch_forOnDemand ==1 )
 
     @section('custom-js')
     <script src="{{ asset('js/onDemand/GetDispatcherPrice.js') }}"></script>

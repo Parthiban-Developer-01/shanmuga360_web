@@ -4,8 +4,9 @@ namespace App\Services;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
-use App\Models\{ClientPreference, Order};
+use App\Models\{ClientPreference, Order,User};
 use Illuminate\Support\Arr;
+
 
 class FirebaseService
 {
@@ -60,6 +61,168 @@ class FirebaseService
             return null;
         }
     }
+    public function push_notification($user_ids, $data)
+    {
+        \Log::info('Starting push notification process');
+
+        $others = [];
+        $ios_types = [];
+        $web_types = []; // Array to store web FCM tokens
+        // Categorize users by device type
+        // dd($user_ids);
+        foreach ($user_ids as $user_id) {
+            $user_data = User::find($user_id);
+            // dd($user_data->device->first());
+            if ($user_data && $user_data->device->first()->device_token) {
+                if (strtolower($user_data->device->first()->device_type) == 'ios') {
+                    $ios_types[] = $user_data->device->first()->device_token;
+                    \Log::info('User categorized as iOS', ['user_id' => $user_id, 'fcm_id' => $user_data->device->first()->device_token]);
+                } else {
+                    $others[] = $user_data->device->first()->device_token;
+                    \Log::info('User categorized as Android/Other', ['user_id' => $user_id, 'fcm_id' => $user_data->device->first()->device_token]);
+                }
+
+            } else {
+                \Log::warning('User not found or FCM ID missing', ['user_id' => $user_id]);
+            }
+        }
+
+        // $user_data_admin = User::find(1);
+        // dd($user_data_admin);
+        // // \Log::info($user_data_admin->device->first()->device_type);
+        // // \Log::info($user_data_admin->device->first()->device_token);
+        // if (strtolower($user_data_admin->hasrole('admin'))) {
+        //     \Log::info($user_data_admin->hasrole('admin'));
+        //     \Log::info('Web===========');
+        //     $web_types[] = $user_data_admin->device->first()->device_token;
+        //     \Log::info('User categorized as Web', ['user_id' => $user_id, 'fcm_id' => $user_data_admin->device->first()->device_token]);
+        // }
+
+        \Log::info($others);
+        $timeToLive = null;
+        $priority = "normal";
+        $pushTypes = ["CALL", "CALL RINGING", "CALL ACCEPTED", "CALL CANCELED", "REQUEST COMPLETED", "BOOKING REQUEST", "EMERGENCY CALL CANCELED"];
+
+        if (in_array($data['pushType'], $pushTypes)) {
+            $priority = "high";
+            \Log::info('Notification priority set to high', ['pushType' => $data['pushType']]);
+        }
+
+        if (in_array($data['pushType'], ["CALL", "CALL RINGING", "CALL ACCEPTED", "CALL CANCELED"])) {
+            $timeToLive = 20;
+            \Log::info('Time to live set to 20 seconds', ['pushType' => $data['pushType']]);
+        }
+
+        $sound = "default";
+        if ($data['pushType'] == "CALL RINGING") {
+            $sound = "ring.wav";
+            \Log::info('Sound set to ring.wav for CALL RINGING');
+        }
+        $accessToken = getFcmOauthToken();
+        if (!$accessToken) {
+            return ['error' => 'Unable to fetch FCM OAuth token'];
+        }
+        foreach ($data as $key => $value) {
+        if (is_array($value)) {
+            // Recursively convert array values
+            $data[$key] = array_map('strval', $value);
+        } else {
+            $data[$key] = (string)$value;
+        }
+        }
+
+        // FCM project ID
+        $projectId = 'medicenta-expert';
+        $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+
+        // Prepare the notification payload for Android/Other
+        if (count($others) > 0) {
+            \Log::info($data);
+            $notification = [
+                'message' => [
+                    'token' => $others[0],
+                    'data' => $data,
+                ]
+            ];
+
+            if ($timeToLive) {
+                $notification['message']['android']['ttl'] = $timeToLive . 's';
+            }
+
+            \Log::info('Sending Android/Other notification', ['payload' => $notification]);
+            $this->sendConsultNotification($url, $notification, $accessToken);
+        } else {
+            \Log::info('No Android/Other users to notify');
+        }
+        // Prepare the notification payload for iOS
+        if (count($ios_types) > 0) {
+            $notification = [
+                'message' => [
+                    'token' => $ios_types[0],
+                    'notification' => [
+                        'title' => '',
+                        // $data["pushType"],
+                        'body' => $data["message"],
+                    ],
+                    'apns' => [
+                        'headers' => [
+                            'apns-priority' => $priority === 'high' ? '10' : '5',
+                        ],
+                        'payload' => [
+                            'aps' => [
+                                'alert' => [
+                                    'title' => '',
+                                    //$data["pushType"],
+                                    'body' => $data["message"],
+                                ],
+                                'sound' => $sound,
+                                'badge' => 0,
+                            ],
+                        ],
+                    ],
+                    'data' => $data,
+                ]
+            ];
+
+            if ($timeToLive) {
+                $notification['message']['apns']['headers']['apns-expiration'] = strval(time() + $timeToLive);
+            }
+
+            \Log::info('Sending iOS notification', ['payload' => $notification]);
+            $this->sendConsultNotification($url, $notification, $accessToken);
+        } else {
+            \Log::info('No iOS users to notify');
+        }
+        \Log::info('outer web notify');
+        if($data['pushType'] == 'New Request'){
+            \Log::info('web notify');
+            // Send to Web users
+            \Log::info(count($web_types));
+            if (count($web_types) > 0) {
+                \Log::info(count($web_types));
+                \Log::info('web notify inside');
+                foreach ($web_types as $web_token) {
+                    $notification = [
+                        'message' => [
+                            'token' => $web_token,
+                            'notification' => [
+                                'title' => $data['pushType'],
+                                'body' => $data['message'],
+                            ],
+                            'data' => [
+                                'sound' => 'warning.mp3', // Add sound field in data
+                                'pushType' => $data['pushType'],
+                                'message' => $data['message']
+                            ],
+                        ]
+                    ];
+                    \Log::info('Sending Web notification with sound', ['payload' => $notification]);
+                    $this->sendConsultNotification($url, $notification, $accessToken);
+                }
+            }
+        }
+        \Log::info('Push notification process completed');
+    }
 
     public function sendNotification($data,$is_vendor = 0) //$token, $title, $body
     {
@@ -78,119 +241,19 @@ class FirebaseService
             \Log::error('FCM Send Error: FCM project ID not found in database.');
             return false;
         }
-
-
-
-
         \Log::info('projectId');
         \Log::info($projectId);
         \Log::info('projectId');
-        //$url = "https://fcm.googleapis.com/v1/projects/{$this->projectId}/messages:send";
         $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
-        //$accessToken = $this->getAccessToken();
-        // $accessToken = Self::getAccessToken();
-
-
-
-
+       
         if (!$accessToken) {
             return ['error' => 'Unable to fetch access token'];
         }
-
-        // $data = [
-        //     'token' => $devices[0],
-        //     'notification' => [
-        //         'title' => $notification_content->subject,
-        //         'body'  => $body_content,
-        //         // 'sound' => "default",
-        //         // "icon" => (!empty($client_preferences->favicon)) ? $client_preferences->favicon['proxy_url'] . '200/200' . $client_preferences->favicon['image_path'] : '',
-        //         //'click_action' => '',
-        //         //"android_channel_id" => "default-channel-id",
-        //         //"redirect_type" => $redirect_URL['type']
-        //     ],
-        //     'android' => [
-        //         "priority" => 'HIGH',
-        //         'notification' => [
-        //             //'title' => $title,
-        //             'icon' => 'myicon',
-        //             'sound' => "notification.wav",
-        //             'click_action' => '',
-        //             'color' => '#ff0000',
-        //             'channel_id' => "default-channel-id",
-        //         ],
-        //     ],
-        //     'data' => [
-        //         'title' => $notification_content->subject,
-        //         'body'  => $body_content,
-        //         "type" => "order_status_change",
-        //         "order_id" =>"{$orderData->id}",
-        //         "vendor_id" =>$orderData->ordervendor->vendor_id ?? '',
-        //         "order_status" =>"{$order_status_id}",
-        //         "redirect_type" => "{$redirect_URL['type']}"
-        //     ],
-        //     //"priority" => "high"
-        // ];
-        // \Log::info( $data );
-
-
-
-
-
-        // $newData = [];
-
-        // if (is_array($data['registration_ids']) && count($data['registration_ids']) > 1) {
-        //     $newData['token'] = $data['registration_ids']; // Handle multiple tokens
-        // } else {
-        //     $newData['token'] = is_array($data['registration_ids']) ? $data['registration_ids'][0] : $data['registration_ids']; // Handle single token
-        // }
-
-        // $newData['notification'] = [];
-        // foreach ($data['notification'] as $key => $value) {
-        //     if (!in_array($key, ['sound', 'icon', 'click_action', 'android_channel_id', 'redirect_type'])) {
-        //         $newData['notification'][$key] = $value;
-        //     }
-        // }
-
-        // // Add the android section with nested notification settings
-        // $newData['android'] = [
-        //     'priority' => $data['priority'] ?? 'HIGH',
-        //     'notification' => [
-        //         'icon' => $data['icon'] ?? '',
-        //         'sound' => $data['sound'] ?? '',
-        //         'click_action' => $data['click_action'] ?? '',
-        //         'channel_id' => $data['android_channel_id'] ?? '',
-        //     ],
-        // ];
-
-        // // Process the data section, converting specific fields to strings
-        // $newData['data'] = [];
-        // foreach ($data['data'] as $key => $value) {
-        //     //if (in_array($key, ['order_id', 'order_status', 'redirect_type'])) {
-        //         $newData['data'][$key] = (string)$value;
-        //     //} else {
-        //         //$newData['data'][$key] = $value;
-        //     //}
-        // }
-
-        // Output the new data array
-        //print_r($newData);
-
-
          try {
 
             $messages = [];
             foreach ($data['registration_ids'] as $token) {
 
-                // $message = [
-                //     'token' => $token,
-                //     'notification' => [
-                //         'title' => $title,
-                //         'body' => $body,
-                //         'sound' => $sound,
-                //         'icon' => $icon,
-                //     ],
-                //     'data' => $data,
-                // ];
                 $message['token'] = $token;
 
                 foreach ($data['notification'] as $key => $value) {
@@ -224,26 +287,11 @@ class FirebaseService
                     ],
                 ]; 
 
-                // Arr::set($message, 'apns.payload.aps', [
-                //     'sound'        => Arr::get($data, 'notification.sound', ''),
-                //     'icon'         => Arr::get($data, 'notification.icon', ''),
-                //     'click_action' => Arr::get($data, 'notification.click_action', ''),
-                // ]);
-
-                // Process the data section, converting specific fields to strings
-                //$newData['data'] = [];
                 if(isset($data['data'])){
                 foreach ($data['data'] as $key => $value) {
-                    //if (in_array($key, ['order_id', 'order_status', 'redirect_type'])) {
                         $message['data'][$key] = (string)$value;
-                    //} else {
-                        //$newData['data'][$key] = $value;
-                    //}
                 }
             }
-
-                //$messages[] = $message;
-
                 try {
                     $response = $client->post($url, [
                         'headers' => [
@@ -269,60 +317,38 @@ class FirebaseService
             }
 
             return $results;
-
-            // $promises = function() use ($client, $messages, $url) {
-            //     foreach ($messages as $message) {
-            //         yield $client->requestAsync('POST', $url, [
-            //             'json' => [
-            //                 'validate_only' => false,
-            //                 'message' => $message
-            //             ],
-            //         ]);
-            //     }
-            // };
-
-            // $handleResponses = function (array $responses) {
-            //     foreach ($responses as $response) {
-            //         if ($response['state'] === Promise\PromiseInterface::FULFILLED) {
-            //             // $response['value'] is an instance of \Psr\Http\Message\RequestInterface
-            //             echo $response['value']->getBody();
-            //         } elseif ($response['state'] === Promise\PromiseInterface::REJECTED) {
-            //             // $response['reason'] is an exception
-            //             echo $response['reason']->getMessage();
-            //         }
-            //     }
-            // };
-
-            // Promise\Utils::settle($promises())
-            // ->then($handleResponses)
-            // ->wait();
-
-
-            \Log::info('response');
-            \Log::info($data);
-            \Log::info($messages);
-            \Log::info('response');
-
-            // $response = $client->post($url, [
-            //     'headers' => [
-            //         'Authorization' => 'Bearer ' . $accessToken,
-            //         'Content-Type' => 'application/json',
-            //     ],
-            //     'json' => [
-            //         'validate_only' => false,
-            //         'message' => $messages,
-            //     ],
-            // ]);
-
-            // return json_decode($response->getBody(), true);
+           
         } catch (RequestException $e) {
             // Handle the error appropriately
             return ['error' => $e->getMessage()];
         }
     }
 
+
+
     protected function base64UrlEncode($data)
     {
         return str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($data));
     }
+
+    private function sendConsultNotification($url, $notification, $accessToken)
+       {
+           try {
+               $client = new Client();
+               $response = $client->post($url, [
+                   'headers' => [
+                       'Authorization' => 'Bearer ' . $accessToken,
+                       'Content-Type' => 'application/json',
+                   ],
+                   'json' => $notification,
+               ]);
+    
+               $responseBody = json_decode($response->getBody(), true);
+               \Log::info('Notification sent successfully', ['response' => $responseBody]);
+               return $responseBody;
+           } catch (\Exception $e) {
+               \Log::error('Error sending push notification', ['exception' => $e->getMessage()]);
+               return ['error' => $e->getMessage()];
+           }
+       }
 }

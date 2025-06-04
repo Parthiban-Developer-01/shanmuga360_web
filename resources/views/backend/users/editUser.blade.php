@@ -367,7 +367,7 @@
 
                                             <td>
                                                 <div class="custom-control custom-switch">
-                                                    <input type="checkbox" class="custom-control-input vendor_permission_check" data-id="{{ $vendor->id }}"
+                                                    <input type="checkbox" class="custom-control-input vendor_permission_check" data-id="{{ $vendor->id }}" data-user_id="{{ $subadmin->id }}" data-consultant ="{{$vendor->consultant}}"
                                                     data-event-type="vendor_permission" id="vendor_permission_{{ $vendor->id}}"
                                                     name="vendor_permissions[]" value="{{ $vendor->id }}"
                                                     @if(in_array($vendor->id, $vendor_permissions)) checked @endif>
@@ -621,13 +621,42 @@
     <link rel="stylesheet" href="{{ asset('assets/css/jquery-ui.css') }}">
     <script>
          $('.permissoin-multiple').select2();
-         $(".all_vendor_check").click(function() {
+        $(".all_vendor_check").click(function() {
             if ($(this).is(':checked')) {
                 $('.vendor_permission_check').prop('checked', true);
             } else {
                 $('.vendor_permission_check').prop('checked', false);
             }
         });
+
+        $(".vendor_permission_check").click(function(e) {
+            var clickedCheckbox = $(this);
+            var vendor_id = clickedCheckbox.data('id');
+            var isConsultant = clickedCheckbox.data('consultant') == 1;
+
+            // If trying to check this and it's a consultant checkbox
+            if (clickedCheckbox.prop('checked') == true && isConsultant) {
+                // Check if any other consultant checkbox is already checked
+                var anotherChecked = false;
+
+                $(".vendor_permission_check").each(function() {
+                    if (
+                        $(this).data('consultant') == 1 &&
+                        $(this).data('id') != vendor_id &&
+                        $(this).prop('checked')
+                    ) {
+                        anotherChecked = true;
+                        return false; // break loop
+                    }
+                });
+
+                if (anotherChecked) {
+                    alert("Only one consultant vendor can be selected.");
+                    e.preventDefault(); // cancel the checkbox toggle
+                }
+            }
+        });
+
         
         $(document).ready(function(){
         	var role = '{{ $userRole??'' }}';

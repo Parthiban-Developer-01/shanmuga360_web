@@ -4453,6 +4453,9 @@ $(document).on("click", "#next-button-ondemand-3", function () {
 $(document).on("click", ".add_on_demand", function () {
     let that = $(this);
 
+    var vendor_type = that.data("vendor_type");
+
+    
 
     // end addons data
 
@@ -4463,8 +4466,44 @@ $(document).on("click", ".add_on_demand", function () {
     var variant_id = that.data("variant_id");
     var show_plus_minus = "#show_plus_minus" + product_id;
 
+    if(vendor_type == 'consultant'){
+        var todayDate = document.getElementById('timeslotmodal_todayDate').value
+
+        var formData ={
+            "date" : todayDate,
+            "vendor_id" : vendor_id,
+        }
+        console.log(formData);
+        
+        axios.post(`/get_gerenal_slot`, formData)
+        .then(async response => {
+            if(response.data.status == "Success"){
+                console.log(response.data);
+                
+            var html = response.data.html;
+            $('#timeslotmodal_slot').html(html);
+            $('#timeslotmodal').modal('show');
+            } else{
+                    Swal.fire({
+                        icon: 'error',
+                        title:_language.getLanString('Oops...'),
+                        text: _language.getLanString('Something went wrong, try again later!'),
+                    })
+            }
+        })
+        .catch(e => {
+            console.log(e);
+            Swal.fire({
+                icon: 'error',
+                title:_language.getLanString('Oops...'),
+                text: _language.getLanString('Something went wrong, try again later!'),
+            })
+        }) 
+    }
 
     if (!$.hasAjaxRunning()) {
+        console.log('ss');
+        
         addToCartOnDemand(ajaxCall, vendor_id, product_id, addonids, addonoptids, add_to_cart_url, variant_id, show_plus_minus, that);
 
     }
@@ -4591,6 +4630,7 @@ function updateQuantityOnDemand(cartproduct_id, quantity, base_price, iconElem =
 // on demand add to cart
 // dispatcherAgentData coming where we selecte price from dispatchr driver
 function addToCartOnDemand(ajaxCall, vendor_id, product_id, addonids, addonoptids, add_to_cart_url, variant_id, show_plus_minus, that, dispatcherAgentData = "") {
+    
     $.ajax({
         type: "post",
         dataType: "json",

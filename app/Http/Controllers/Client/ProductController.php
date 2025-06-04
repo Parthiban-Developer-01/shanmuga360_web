@@ -185,11 +185,12 @@ class ProductController extends BaseController
                 ProductTranslation::insert($datatrans);
                 DB::commit();
                 if($request->from_vendor_registration == 1){
-                    return response()->json([
-                        'status' => 'success',
-                        'message' => 'Product added successfully!',
-                        'product_id' => $product
-                    ]);
+                    // return response()->json([
+                    //     'status' => 'success',
+                    //     'message' => 'Product added successfully!',
+                    //     'product_id' => $product
+                    // ]);
+                    return $product->id;
                 }
                 return redirect('client/product/' . $product->id . '/edit')->with('success', __('Product added successfully!') );
             }

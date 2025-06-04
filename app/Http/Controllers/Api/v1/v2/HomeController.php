@@ -316,6 +316,7 @@ class HomeController extends BaseController
             }
 
             $venderIds  = $vendorData->where('status', 1)->pluck('id');
+
             $navCategories = $this->categoryNav($langId, $venderIds, $type , $request);
             } else{
                 $navCategories = $this->categoryNav($langId, @$homePageData['vendor_ids'], $type);
@@ -391,7 +392,9 @@ class HomeController extends BaseController
             if($type == 'consultant'){
                 $consultants=Vendor::where('consultant',1)->get();
                 $homeData['consultants'] = $consultants;
-                \Log::info($homeData['consultants']);
+                $recent_orders = Order::with('ordervendor.vendor')->where('user_id', $user->id)->where('luxury_option_id', '=', 11
+                 )->orderBy('created_at', 'desc')->limit(10)->get();
+                $homeData['recent_orders'] = $recent_orders;
             }
 
             return $this->successResponse($homeData);

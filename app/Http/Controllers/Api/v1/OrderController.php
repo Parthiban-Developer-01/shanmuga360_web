@@ -619,6 +619,10 @@ class OrderController extends BaseController
                             $order_product->product_delivery_fee = isset($vendor_cart_product->product_delivery_fee)?$vendor_cart_product->product_delivery_fee:0;
                             $product_variant_sets = '';
 
+                            $product_category = Product::where('id', $vendor_cart_product->product_id)->first();
+                            if ($product_category) {
+                                $order_product->category_id = $product_category->category_id;
+                            }
 
                             $order_product->is_price_buy_driver = $is_price_buy_driver;
 

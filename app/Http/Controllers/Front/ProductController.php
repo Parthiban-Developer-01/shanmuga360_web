@@ -764,7 +764,13 @@ class ProductController extends FrontController{
     public function getGerenalSlot(Request $request){
         $html  = '';
         $date =  $request->date ??  Carbon::now()->format('Y-m-d');
-        $Slots = $this->getGerenalSlotFromDispatcher($date); // GerenalSlot($request->date, '00:00:00', '24:00:00', $Duration="60");
+        $vendor_type = Session::get('vendorType');
+        if($vendor_type == "consultant"){
+            $Slots = getShowSlot($date,$request->vendor_id,'consultant'); 
+            $Slots = $Slots['slots'];
+        }else{
+            $Slots = $this->getGerenalSlotFromDispatcher($date); // GerenalSlot($request->date, '00:00:00', '24:00:00', $Duration="60");
+        }
 
 
         foreach ($Slots as $Slot){

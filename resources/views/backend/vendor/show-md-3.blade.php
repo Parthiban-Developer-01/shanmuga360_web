@@ -1014,7 +1014,8 @@ aria-hidden="true">
                 <div class="custom-dd dd nestable_list_1" id="nestable_list_1">
                     <ol class="dd-list">
                         @forelse($builds as $build)
-                        @if($build['translation_one'])
+                        
+                        @if($build['translation_one'] && $build['slug'] != 'videocall' && $build['slug'] != 'voicecall' && $build['slug'] != 'chat')
                         <li class="dd-item dd3-item" data-category_id="{{$build['id']}}">
                             <div class="dd3-content">
                                 <img class="rounded-circle mr-1"

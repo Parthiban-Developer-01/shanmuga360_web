@@ -38,7 +38,7 @@ class OrderProduct extends Model{
     }
     public function categories()
     {
-      return $this->hasOne('App\Models\Category','category_id','id');
+      return $this->hasOne('App\Models\Category','id','category_id');
     }
   
     public function coupon(){

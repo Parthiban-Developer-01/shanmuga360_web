@@ -632,7 +632,13 @@ trait ProductActionTrait{
                 $joinQuery  = " LEFT JOIN `vendor_categories` ON `vendor_categories`.`vendor_id`= `vendors`.`id` ";
                 $joinQuery .= " LEFT JOIN `categories` ON `categories`.`id`= `vendor_categories`.`category_id` ";
                 $joinQuery .= " LEFT JOIN `category_translations` ON `category_translations`.`category_id`= `categories`.`id` AND `category_translations`.`language_id` = $language_id ";
-                $whereQuery  = " where `vendors`.`status` = 1 AND `vendor_categories`.`status` = 1";
+                if($type == "consultant"){
+                    $whereQuery ='where `vendors`.`consultant` = 1 ';
+                }
+                else{
+                    
+                    $whereQuery  = " where `vendors`.`status` = 1 AND `vendor_categories`.`status` = 1";
+                }
 
             $whereInQuery = '';
 

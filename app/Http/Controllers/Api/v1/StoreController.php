@@ -195,7 +195,7 @@ class StoreController extends BaseController
 			$limit = $request->has('limit') ? $request->limit : 12;
 			$page = $request->has('page') ? $request->page : 1;
 			$user_vendor_ids = UserVendor::where('user_id', $user->id)->pluck('vendor_id')->toArray();
-			$vendors_list = Vendor::where('status', 1)->whereIn('id', $user_vendor_ids)->select('id', 'name', 'logo')->paginate($limit, $page);
+			$vendors_list = Vendor::where('status', 1)->whereIn('id', $user_vendor_ids)->select('id', 'name', 'logo','vendor_type')->paginate($limit, $page);
 			return $this->successResponse($vendors_list, '', 200);
 		} catch (Exception $e) {
 			return $this->errorResponse('Server Error', $e->getCode());
@@ -404,6 +404,7 @@ class StoreController extends BaseController
 			$limit = $request->has('limit') ? $request->limit : 12;
 			$page = $request->has('page') ? $request->page : 1;
 			$type = $request->has('type') ? $request->type : '';
+			$vendor_type = Vendor::where('id', $vendor_id)->first()->vendor_type;
 			if ($type == '') {
 				$this->errorResponse(__('Missing Required parameters'), 400);
 			}
@@ -435,8 +436,12 @@ class StoreController extends BaseController
 					$q1->orWhere(function ($q2) {
 						$q2->whereIn('payment_option_id', [1, 38]);
 					});
-				})
-				->orderBy('id', 'DESC')->paginate($limit, $page);
+				});
+				if($vendor_type == 1){
+					$order_list = $order_list->where('luxury_option_id',11)->orderBy('id', 'DESC')->paginate($limit, $page);
+				}else{
+					$order_list = $order_list->whereNotIn('luxury_option_id',[11])->orderBy('id', 'DESC')->paginate($limit, $page);
+				}
 
 			foreach ($order_list as $order) {
 				$order_status = [];

@@ -258,6 +258,7 @@ class VendorController extends BaseController
                 $q->whereNull('vendor_id');
             })->orderBy('position', 'asc')
             ->orderBy('id', 'asc')
+            ->whereNotIn('slug', ['chat','voicecall','videocall'])
             ->where('status', 1)
             ->orderBy('parent_id', 'asc')->get();
             if ($categories) {
@@ -375,11 +376,17 @@ class VendorController extends BaseController
                 'sku'=>$request->name.$vendor->id.$slug,
                 'url_slug'=>$request->name.$vendor->id.$slug,
                 'from_vendor_registration'=>1,
-                'is_live'=>1,
                 ];
                 $newRequest = new \Illuminate\Http\Request();
                 $newRequest->merge($product_data);
-                $product = $productValidate->store($newRequest);
+                $product_id= $productValidate->store($newRequest);
+                $product_update = Product::find($product_id);
+                \Log::info($product_update);
+                if($product_update){
+                    $product_update->is_live = 1;
+                    $product_update->slug = $slug;
+                    $product_update->save();
+                }
             }
         }
        // dd('a');
@@ -2095,6 +2102,17 @@ class VendorController extends BaseController
         ];
         $client = User::where('id', $id)->update($data);
         $user = User::where('id', $id)->first();
+        $vendor=Vendor::where('id',$request->vendor_id)->first();
+        if($vendor->consultant == 1){
+            $uservendors=UserVendor::where('user_id',$id)->whereHas('vendors',function($q){
+                $q->where('consultant',1);
+            })->count();
+            if($uservendors >=1){
+                return $this->errorResponse('User Is already assigned',404);
+            }
+            
+        }
+        
 
          //Assign user to role for permission
          if($user){

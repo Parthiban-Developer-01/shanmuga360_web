@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Front;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Front\FrontController;
-use App\Models\{UserWishlist, Product, ClientCurrency};
+use App\Models\{UserWishlist, Product, ClientCurrency, Vendor};
 use Carbon\Carbon;
 use Auth;
 use Session;
@@ -58,22 +58,41 @@ class WishlistController extends FrontController
      */
     public function updateWishlist(Request $request)
     {
-        
-        $product = Product::where('sku', $request->sku)->firstOrFail();
-        $exist = UserWishlist::where('user_id', Auth::user()->id)->where('product_id', $product->id)->first();
-        if($exist){
-            $exist->delete();
+        if($request->vendor_id){
+            $vendor = Vendor::where('id', $request->vendor_id)->first();
+            $exist = UserWishlist::where('user_id', Auth::user()->id)->where('vendor_id', $vendor->id)->first();
+            if($exist){
+                $exist->delete();
+                $wishListCount =  UserWishlist::where('user_id', Auth::user()->id)->count('id');
+                return response()->json(array('status' => 'success', 'message'=> 'Vendor has been removed from wishlist.','wishListCount'=>$wishListCount));
+            }
+            $wishlist = new UserWishlist();
+            $wishlist->user_id = Auth::user()->id;
+            $wishlist->vendor_id = $vendor->id;
+            $wishlist->added_on = Carbon::now();
+            $wishlist->save();
             $wishListCount =  UserWishlist::where('user_id', Auth::user()->id)->count('id');
-            return response()->json(array('status' => 'success', 'message'=> 'Product has been removed from wishlist.','wishListCount'=>$wishListCount));
+            return response()->json(array('status' => 'success', 'message' => 'Vendor has been added in wishlist.','wishListCount'=>$wishListCount));
+
         }
-        $wishlist = new UserWishlist();
-        $wishlist->user_id = Auth::user()->id;
-        $wishlist->product_id = $product->id;
-        $wishlist->product_variant_id = $request->variant_id;
-        $wishlist->added_on = Carbon::now();
-        $wishlist->save();
-        $wishListCount =  UserWishlist::where('user_id', Auth::user()->id)->count('id');
-        return response()->json(array('status' => 'success', 'message' => 'Product has been added in wishlist.','wishListCount'=>$wishListCount));
+        else{
+            $product = Product::where('sku', $request->sku)->firstOrFail();
+            $exist = UserWishlist::where('user_id', Auth::user()->id)->where('product_id', $product->id)->first();
+            if($exist){
+                $exist->delete();
+                $wishListCount =  UserWishlist::where('user_id', Auth::user()->id)->count('id');
+                return response()->json(array('status' => 'success', 'message'=> 'Product has been removed from wishlist.','wishListCount'=>$wishListCount));
+            }
+            $wishlist = new UserWishlist();
+            $wishlist->user_id = Auth::user()->id;
+            $wishlist->product_id = $product->id;
+            $wishlist->product_variant_id = $request->variant_id;
+            $wishlist->added_on = Carbon::now();
+            $wishlist->save();
+            $wishListCount =  UserWishlist::where('user_id', Auth::user()->id)->count('id');
+            return response()->json(array('status' => 'success', 'message' => 'Product has been added in wishlist.','wishListCount'=>$wishListCount));
+    
+        }
     }
 
      /**

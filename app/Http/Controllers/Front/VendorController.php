@@ -99,9 +99,10 @@ class VendorController extends FrontController
         $period      = [];
         $time_slots  = [];
         $Map_vendors = [];
+        $consult_prods = [];
         $vendorMultiBanner = [];
         $vendor = Vendor::with('slot.day', 'slotDate', 'productsLive.reviews')
-            ->select('id','email', 'name', 'slug', 'desc','short_desc', 'logo', 'banner', 'address', 'latitude', 'longitude', 'order_min_amount', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery', 'vendor_templete_id', 'is_show_vendor_details', 'website', 'show_slot','closed_store_order_scheduled','instagram_url','country','state','consultant',
+            ->select('id','email', 'name', 'slug', 'desc','short_desc', 'logo', 'banner', 'address', 'latitude', 'longitude', 'order_min_amount', 'order_pre_time', 'auto_reject_time', 'dine_in', 'takeaway', 'delivery', 'vendor_templete_id', 'is_show_vendor_details', 'website', 'show_slot','closed_store_order_scheduled','instagram_url','country','state','consultant','video_call','voice_call','chat',
             'dynamic_html')->where('slug', $slug)->where('status', 1)->firstOrFail();
         $vendor->is_vendor_closed = 0;
         if($vendor->show_slot == 0){
@@ -286,7 +287,7 @@ class VendorController extends FrontController
         else{
             $page = 'products';
         }
-
+        
         $is_vendor_closed = 0;
         if($vendor->show_slot == 0){
             if( ($vendor->slotDate->isEmpty()) && ($vendor->slot->isEmpty()) ){
@@ -304,11 +305,31 @@ class VendorController extends FrontController
                 }
             }
         }
+        if($vendor->consultant == 1){
+            $allowed_slugs = [];
+            if ($vendor->video_call == 1) {
+                $allowed_slugs[] = 'videocall';
+            }
+            if ($vendor->voice_call == 1) {
+                $allowed_slugs[] = 'voicecall';
+            }
+            if ($vendor->chat == 1) {
+                $allowed_slugs[] = 'chat';
+            }
+            $consult_prods = Product::with('variant')
+                ->where('vendor_id', $vendor->id)
+                ->where('is_live', 1)
+                ->whereIn('slug', $allowed_slugs)
+                ->get();
+        }
         $product_tag_ids = Product::byProductCategoryServiceType($type)->where('vendor_id', $vendor->id)->where('is_live', 1)->pluck('id')->toArray();
         $tag_ids = ProductTag::whereIn('product_id',$product_tag_ids)->pluck('tag_id')->toArray();
         $tags = Tag::whereIn('id',$tag_ids)->with('primary')->get();
         $socialMediaUrls = VendorSocialMediaUrls::where('vendor_id', $vendor->id)->get();
-        return view('frontend/vendor-'.$page)->with(['show_range' => $show_range,'tags' => $tags, 'socialMediaUrls'=>$socialMediaUrls, 'range_products' => $range_products, 'vendor' => $vendor, 'listData' => $listData, 'navCategories' => $navCategories, 'newProducts' => $newProducts, 'variantSets' => $variantSets, 'brands' => $brands,'is_vendor_closed'=>$is_vendor_closed,'cartData'=>$cartData,'period' => $period ,'time_slots'=>$time_slots,'Map_vendors' =>$Map_vendors,'vendorMultiBanner'=>$vendorMultiBanner]);
+        if($type == 'consultant'){
+            $page = 'products-with-categories';
+        }
+        return view('frontend/vendor-'.$page)->with(['consult_prods'=>$consult_prods,'show_range' => $show_range,'tags' => $tags, 'socialMediaUrls'=>$socialMediaUrls, 'range_products' => $range_products, 'vendor' => $vendor, 'listData' => $listData, 'navCategories' => $navCategories, 'newProducts' => $newProducts, 'variantSets' => $variantSets, 'brands' => $brands,'is_vendor_closed'=>$is_vendor_closed,'cartData'=>$cartData,'period' => $period ,'time_slots'=>$time_slots,'Map_vendors' =>$Map_vendors,'vendorMultiBanner'=>$vendorMultiBanner]);
     }
 
     /**
@@ -406,6 +427,8 @@ class VendorController extends FrontController
         // $page = ($vendor->vendor_templete_id == 2) ? 'categories' : 'products';
         $range_products = Product::join('product_variants', 'product_variants.product_id', '=', 'products.id')->orderBy('product_variants.price', 'desc')->select('*')->where('is_live', 1)->where('vendor_id', $vendor->id)->get();
 
+
+        
         if( (isset($preferences->is_hyperlocal)) && ($preferences->is_hyperlocal == 1) ){
             if(Session::has('vendors')){
                 $vendors = Session::get('vendors');
@@ -424,6 +447,7 @@ class VendorController extends FrontController
                 // abort(404);
             }
         }
+        
         return view('frontend/vendor-'.$page)->with(['vendor' => $vendor, 'show_range' => $show_range, 'listData' => $listData, 'navCategories' => $navCategories, 'newProducts' => $newProducts, 'variantSets' => $variantSets, 'brands' => $brands, 'range_products' => $range_products, 'vendor_category' => $slug2]);
     }
 

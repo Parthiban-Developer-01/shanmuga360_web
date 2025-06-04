@@ -133,8 +133,10 @@ Route::group(['prefix' => 'v1', 'middleware' => ['ApiLocalization']], function (
 
         Route::get('home-restaurents', 'Api\v1\HomeController@homeRestaurents');
         Route::get('category-restaurents/{category_id}', 'Api\v1\HomeController@categoryRestaurents');
+        Route::post('vendor-detail/{id?}','Api\v1\VendorController@vendorDetail');
 
         Route::get('allergic-items', 'Api\v1\AllergicItemController@index');
+        Route::post('start-call', 'Api\v1\CallerController@startCall');
 
     });
 

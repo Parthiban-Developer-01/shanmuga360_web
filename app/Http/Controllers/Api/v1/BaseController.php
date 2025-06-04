@@ -401,6 +401,7 @@ class BaseController extends Controller{
         if($celebrity_check == 0){
             $categories = $categories->where('categories.type_id', '!=', 5);
         }
+            $slugs = ['chat','voicecall','videocall'];
 
         $categories = $categories->where('categories.is_visible', 1)
                         ->where('categories.status', '!=', $status)
@@ -411,6 +412,7 @@ class BaseController extends Controller{
                         ->whereNull('categories.vendor_id')
                         ->withCount('products')
                         ->orderBy('categories.position', 'asc')
+                        ->whereNotIn('categories.slug', $slugs)
                         ->groupBy('id');
 
 

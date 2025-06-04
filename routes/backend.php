@@ -419,6 +419,8 @@ Route::group(['middleware' => 'adminLanguageSwitch'], function () {
         Route::post('order/update-product-rental-return-client', 'Client\OrderController@updateProductRentalReturn')->name('update.order.rental.return.client');
 
         Route::put('newUpdate/edit/{id}', 'Client\UserController@newUpdate')->name('customer.new.update');
+        Route::post('vendor/permission/check', 'Client\UserController@userVendorPermissionCheck')->name('user.vendor.permission.check');
+
         Route::put('profile/{id}', 'Client\UserController@updateProfile')->name('client.profile.update');
         Route::post('password/update', 'Client\UserController@changePassword')->name('cl.password.update');
         Route::post('customer/change/status', 'Client\UserController@changeStatus')->name('customer.changeStatus');
