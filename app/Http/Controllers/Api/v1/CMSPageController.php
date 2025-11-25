@@ -47,7 +47,7 @@ class CMSPageController extends BaseController
         $page_id = $request->page_id ? $request->page_id : 3;
         $code = $request->header('code');
         $client = Client::where('code',$code)->first();
-        $server_url = "https://".$client->sub_domain.env('SUBMAINDOMAIN')."/";
+        $server_url = "https://".$client->custom_domain.env('SUBMAINDOMAIN')."/";
         $data['terms_and_conditions'] = $server_url . 'page/terms-conditions';
         $data['privacy_policy'] = $server_url . 'page/privacy-policy';
 
@@ -83,7 +83,7 @@ class CMSPageController extends BaseController
                 $faq =   FaqTranslations::where('page_id',$page_detail->id)->where('language_id', $langId)->get();
                 $data['faq_data'] = $faq;
             }
-            $vendor_registration_documents = VendorRegistrationDocument::with('primary')->get();
+            $vendor_registration_documents = VendorRegistrationDocument::with('primary','options.translation')->get();
             $data['vendor_registration_documents'] = $vendor_registration_documents;
         }else {
             $driver_types = array(
