@@ -326,7 +326,7 @@ body .rating-form .btn-reset {
                         <h4 class="mb-2 mb-0"> <span class="">{{ __("Available Services") }}</span></h4>
                         <button type="submit" class="btn btn-info waves-effect waves-light" {{$vendor->status == 1 ? '' : 'disabled'}}>{{ __("Save") }}</button>
                     </div>
-                    <div class="mt-2">
+                    <!-- <div class="mt-2">
                         <label class="mr-3">
                         <input type="checkbox" data-plugin="switchery" name="video_call" class="form-control" data-color="#43bee1" @if($vendor->video_call == 1) checked @endif {{$vendor->status == 1 ? '' : 'disabled'}}>
                         <span class="ml-2">Video Call</span>
@@ -338,7 +338,35 @@ body .rating-form .btn-reset {
                     <label>
                         <input type="checkbox" data-plugin="switchery" name="chat" class="form-control" data-color="#43bee1" @if($vendor->chat == 1) checked @endif {{$vendor->status == 1 ? '' : 'disabled'}}>
                         <span class="ml-2">Chat</span>
-                    </label>
+                    </label> -->
+                    @foreach($builds as $build)
+                        @if($build['translation_one'] && in_array($build['slug'], ['videocall', 'voicecall', 'chat']))
+
+                            @php
+                                // map to vendor column dynamically based on NAME
+                                $name = strtolower($build['translation_one']['name']); // example: Video Call
+                                $field = str_replace(' ', '_', $name);                 // video_call
+                            @endphp
+
+                            {{-- Send category ID --}}
+                            <input type="hidden" name="categories[]" value="{{ $build['id'] }}">
+
+                            {{-- Send category NAME (for matching vendor fields) --}}
+                            <input type="hidden" name="category_names[{{ $build['id'] }}]" value="{{ $name }}">
+
+                            <label class="mr-3">
+                                <input type="checkbox"
+                                    name="{{ $field }}"
+                                    data-plugin="switchery"
+                                    data-color="#43bee1"
+                                    class="form-control"
+                                    @if($vendor->$field == 1) checked @endif
+                                    {{ $vendor->status == 1 ? '' : 'disabled' }}>
+                                <span class="ml-2">{{ $build['translation_one']['name'] }}</span>
+                            </label>
+
+                        @endif
+                    @endforeach
                 </div>
                 </form>
             </div>

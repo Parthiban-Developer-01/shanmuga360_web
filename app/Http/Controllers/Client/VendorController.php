@@ -1543,14 +1543,52 @@ class VendorController extends BaseController
         $vendor->save();
         return redirect()->back()->with('success', $msg . ' updated successfully!');
     }
-    public function updateConsultantConfig(Request $request, $domain = '',  $id){
-        $vendor = Vendor::where('id', $id)->first();
-        $msg = 'Consultant configuration';
-        $vendor->video_call = ($request->has('video_call') && $request->video_call == 'on') ? 1 : 0;
-        $vendor->voice_call = ($request->has('voice_call') && $request->voice_call == 'on') ? 1 : 0;
-        $vendor->chat = ($request->has('chat') && $request->chat == 'on') ? 1 : 0;
+    // public function updateConsultantConfig(Request $request, $domain = '',  $id){
+    //     $vendor = Vendor::where('id', $id)->first();
+    //     $msg = 'Consultant configuration';
+    //     $vendor->video_call = ($request->has('video_call') && $request->video_call == 'on') ? 1 : 0;
+    //     $vendor->voice_call = ($request->has('voice_call') && $request->voice_call == 'on') ? 1 : 0;
+    //     $vendor->chat = ($request->has('chat') && $request->chat == 'on') ? 1 : 0;
+    //     $vendor->save();
+    //     return redirect()->back()->with('success', $msg . ' updated successfully!');
+    // }
+
+    public function updateConsultantConfig(Request $request, $domain = '', $id){
+        $vendor = Vendor::find($id);
+        $msg = 'Consultant configuration'; 
+        foreach ($request->category_names as $cid => $name) { 
+            $field = str_replace(' ', '_', strtolower($name));
+ 
+            if (in_array($field, ['video_call', 'voice_call', 'chat'])) {
+                $vendor->$field = $request->has($field) ? 1 : 0;
+            }
+        }
+
         $vendor->save();
-        return redirect()->back()->with('success', $msg . ' updated successfully!');
+ 
+        foreach ($request->categories as $cid) {
+  
+            $catName = strtolower($request->category_names[$cid]);  
+            $field = str_replace(' ', '_', $catName);    
+
+            $status = isset($vendor->$field) ? $vendor->$field : 0;
+
+            $vendorCat = VendorCategory::where('vendor_id', $vendor->id)
+                ->where('category_id', $cid)
+                ->first();
+
+            if ($vendorCat) {
+                $vendorCat->update(['status' => $status]);
+            } else {
+                VendorCategory::create([
+                    'vendor_id' => $vendor->id,
+                    'category_id' => $cid,
+                    'status' => $status,
+                ]);
+            }
+        }
+
+        return back()->with('success', $msg . ' updated successfully!');
     }
 
      /**     update vendor configuration data     */
