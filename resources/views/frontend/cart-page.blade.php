@@ -1704,6 +1704,8 @@
                                     if(count($cart_details->user_allAddresses) == 0 || $serviceType == 'rental' || $serviceType == 'p2p'){
                                         $disablePlaceBtn = 'disabled';
                                     }
+                                    $type = ((session()->get('vendorType'))?session()->get('vendorType'):$type);
+                                    
                                 @endphp
                                 @if($cart_details->total_payable_amount>0 || $cart_details->wallet_amount_used > 0)
                                 @if ($additionalPreference['is_token_currency_enable'] == 1)
@@ -1711,7 +1713,7 @@
                                     @if ($cart_details->wallet_amount_used > 0)
                                         @if ($cart_error_message == '')
                                             <button id="order_placed_btn" class="btn btn-solid d-none" type="button"
-                                                {{ $disablePlaceBtn}}>{{ __('Place Order') }}</button>
+                                                {{ $disablePlaceBtn}}> {{ $type == 'consultant' ? __('Book Now') : __('Place Order') }}</button>
                                         @else
                                             <div class="alert p-0" role="alert">
                                                 <div class="alert-danger p-1">{{ $cart_error_message }}</div>
@@ -1722,9 +1724,10 @@
                                             href="{{ route('user.wallet') }}">{{ __('Need Topup Wallet') }}</a>
                                     @endif
                                 @else
+                               
                                     @if ($cart_error_message == '')
                                         <button id="order_placed_btn" class="btn btn-solid d-none" type="button"
-                                        {{ $disablePlaceBtn}}>{{ __('Place Order') }}</button>
+                                        {{ $disablePlaceBtn}}> {{ $type == 'consultant' ? __('Book Now') : __('Place Order') }}</button>
                                     @else
                                         <div class="alert p-0" role="alert">
                                             <div class="alert-danger p-1">{{ $cart_error_message }}</div>

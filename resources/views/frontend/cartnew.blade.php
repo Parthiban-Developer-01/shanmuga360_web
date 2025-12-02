@@ -174,6 +174,7 @@ $urlImg = $clientData ? $clientData->logo['original'] : ' ';
 $languageList = \App\Models\ClientLanguage::with('language')->where('is_active', 1)->orderBy('is_primary', 'desc')->get();
 $currencyList = \App\Models\ClientCurrency::with('currency')->orderBy('is_primary', 'desc')->get();
 $client_preferences = \App\Models\ClientPreference::first();
+ $type = ((session()->get('vendorType'))?session()->get('vendorType'):$type);
 @endphp
 
 
@@ -479,6 +480,9 @@ $client_preferences = \App\Models\ClientPreference::first();
         <a class="nav-link <%= payment_option.slug == 'cash_on_delivery' ? 'active': ''%>" id="v-pills-<%= payment_option.slug %>-tab" data-toggle="pill" href="#v-pills-<%= payment_option.slug %>" role="tab" aria-controls="v-pills-wallet" aria-selected="true" data-payment_option_id="<%= payment_option.id %>"><%= payment_option.title %></a>
     <% }); %>
 </script>
+<script>
+        var vendorType = '{{ $type }}';
+    </script>
 <script type="text/template" id="payment_method_tab_pane_template">
     <% if(payment_options == '') { %>
         <h6>{{__('Payment Options Not Avaialable')}}</h6>
@@ -490,11 +494,16 @@ $client_preferences = \App\Models\ClientPreference::first();
                 @method('POST')
                 <% _.each(payment_options, function(payment_option, k){%>
                     <div class="" id="" role="tabpanel">
-                        <label class="radio mt-2">
-                            <%= payment_option.title %>
+                        <label class="radio mt-2" >
+                            <% if (payment_option.code === 'cod' && vendorType === 'consultant') { %>
+                                Pay after service
+                            <% } else { %>
+                                <%= payment_option.title %>
+                            <% } %>
                             <input type="radio" name="cart_payment_method" id="radio-<%= payment_option.slug %>" value="<%= payment_option.id %>" data-payment_option_id="<%= payment_option.id %>">
                             <span class="checkround"></span>
                         </label>
+                        
                         <% if(payment_option.slug == 'stripe') { %>
                             <div class="col-md-12 mt-3 mb-3 stripe_element_wrapper option-wrapper d-none">
                                 <div class="form-control">
@@ -700,7 +709,7 @@ $client_preferences = \App\Models\ClientPreference::first();
             </div>
             <div class="row">
                 <div class="col-sm-12 p-0 d-flex flex-fill">
-                    <button type="button" style="width:100%;" class="btn btn-solid ml-1 proceed_to_pay">{{__('Place Order')}}
+                    <button type="button" style="width:100%;" class="btn btn-solid ml-1 proceed_to_pay">{{ $type == 'consultant' ? __('Book Now') : __('Place Order') }}
                         <img style="width:5%; display:none;" id="proceed_to_pay_loader" src="{{asset('assets/images/loader.gif')}}"/>
                     </button>
                 </div>
