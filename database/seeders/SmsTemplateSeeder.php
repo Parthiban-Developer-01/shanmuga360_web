@@ -29,6 +29,7 @@ class SmsTemplateSeeder extends Seeder
             ['id' => 10,'label' => "Order Completed", 'slug' => 'order-completed', 'subject' => "Order Completed", 'content' => "Hi {user_name} Your ride {order_number} successfully completed.", 'tags' => "{user_name},{order_number}"],
             ['id' => 11,'label' => "Ride Booked", 'slug' => 'ride-booked', 'subject' => "Ride Booked Confirmation.", 'content' => "Hi {user_name} Your ride {order_number} successfully booked.", 'tags' => "{user_name},{order_number}"],
             ['id' => 12,'label' => "Order Canceled (Vendor)", 'slug' => 'order-canceled-vendor', 'subject' => "Order Canceled (Vendor)", 'content' => "Your order ({order_id}) is canecelled by Admin", 'tags' => "{order_number}"],
+            ['id' => 13,'label' => "Order Accpeted (Vendor)", 'slug' => 'order-accpeted-vendor', 'subject' => "Order Accpeted (Vendor)", 'content' => "Your order ({order_id}) is accpeted by Admin", 'tags' => "{order_number}"],
 
         );
 

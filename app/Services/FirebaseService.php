@@ -62,8 +62,7 @@ class FirebaseService
         }
     }
     public function push_notification($user_ids, $data)
-    {
-        \Log::info('Starting push notification process');
+    { 
 
         $others = [];
         $ios_types = [];
@@ -76,14 +75,11 @@ class FirebaseService
             if ($user_data && $user_data->device->first()->device_token) {
                 if (strtolower($user_data->device->first()->device_type) == 'ios') {
                     $ios_types[] = $user_data->device->first()->device_token;
-                    \Log::info('User categorized as iOS', ['user_id' => $user_id, 'fcm_id' => $user_data->device->first()->device_token]);
                 } else {
                     $others[] = $user_data->device->first()->device_token;
-                    \Log::info('User categorized as Android/Other', ['user_id' => $user_id, 'fcm_id' => $user_data->device->first()->device_token]);
                 }
 
             } else {
-                \Log::warning('User not found or FCM ID missing', ['user_id' => $user_id]);
             }
         }
 
@@ -97,26 +93,22 @@ class FirebaseService
         //     $web_types[] = $user_data_admin->device->first()->device_token;
         //     \Log::info('User categorized as Web', ['user_id' => $user_id, 'fcm_id' => $user_data_admin->device->first()->device_token]);
         // }
-
-        \Log::info($others);
+ 
         $timeToLive = null;
         $priority = "normal";
         $pushTypes = ["CALL", "CALL RINGING", "CALL ACCEPTED", "CALL CANCELED", "REQUEST COMPLETED", "BOOKING REQUEST", "EMERGENCY CALL CANCELED"];
 
         if (in_array($data['pushType'], $pushTypes)) {
-            $priority = "high";
-            \Log::info('Notification priority set to high', ['pushType' => $data['pushType']]);
+            $priority = "high"; 
         }
 
         if (in_array($data['pushType'], ["CALL", "CALL RINGING", "CALL ACCEPTED", "CALL CANCELED"])) {
-            $timeToLive = 20;
-            \Log::info('Time to live set to 20 seconds', ['pushType' => $data['pushType']]);
+            $timeToLive = 20; 
         }
 
         $sound = "default";
         if ($data['pushType'] == "CALL RINGING") {
-            $sound = "ring.wav";
-            \Log::info('Sound set to ring.wav for CALL RINGING');
+            $sound = "ring.wav"; 
         }
         $accessToken = getFcmOauthToken();
         if (!$accessToken) {
@@ -136,8 +128,7 @@ class FirebaseService
         $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
 
         // Prepare the notification payload for Android/Other
-        if (count($others) > 0) {
-            \Log::info($data);
+        if (count($others) > 0) { 
             $notification = [
                 'message' => [
                     'token' => $others[0],
@@ -148,11 +139,9 @@ class FirebaseService
             if ($timeToLive) {
                 $notification['message']['android']['ttl'] = $timeToLive . 's';
             }
-
-            \Log::info('Sending Android/Other notification', ['payload' => $notification]);
+ 
             $this->sendConsultNotification($url, $notification, $accessToken);
-        } else {
-            \Log::info('No Android/Other users to notify');
+        } else { 
         }
         // Prepare the notification payload for iOS
         if (count($ios_types) > 0) {
@@ -187,20 +176,14 @@ class FirebaseService
             if ($timeToLive) {
                 $notification['message']['apns']['headers']['apns-expiration'] = strval(time() + $timeToLive);
             }
-
-            \Log::info('Sending iOS notification', ['payload' => $notification]);
+ 
             $this->sendConsultNotification($url, $notification, $accessToken);
-        } else {
-            \Log::info('No iOS users to notify');
-        }
-        \Log::info('outer web notify');
+        } else { 
+        } 
+
         if($data['pushType'] == 'New Request'){
-            \Log::info('web notify');
             // Send to Web users
-            \Log::info(count($web_types));
-            if (count($web_types) > 0) {
-                \Log::info(count($web_types));
-                \Log::info('web notify inside');
+            if (count($web_types) > 0) { 
                 foreach ($web_types as $web_token) {
                     $notification = [
                         'message' => [
@@ -215,13 +198,11 @@ class FirebaseService
                                 'message' => $data['message']
                             ],
                         ]
-                    ];
-                    \Log::info('Sending Web notification with sound', ['payload' => $notification]);
+                    ]; 
                     $this->sendConsultNotification($url, $notification, $accessToken);
                 }
             }
-        }
-        \Log::info('Push notification process completed');
+        } 
     }
 
     public function sendNotification($data,$is_vendor = 0) //$token, $title, $body
@@ -240,10 +221,7 @@ class FirebaseService
         if (!$preference) {
             \Log::error('FCM Send Error: FCM project ID not found in database.');
             return false;
-        }
-        \Log::info('projectId');
-        \Log::info($projectId);
-        \Log::info('projectId');
+        } 
         $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
        
         if (!$accessToken) {
@@ -343,11 +321,9 @@ class FirebaseService
                    'json' => $notification,
                ]);
     
-               $responseBody = json_decode($response->getBody(), true);
-               \Log::info('Notification sent successfully', ['response' => $responseBody]);
+               $responseBody = json_decode($response->getBody(), true); 
                return $responseBody;
-           } catch (\Exception $e) {
-               \Log::error('Error sending push notification', ['exception' => $e->getMessage()]);
+           } catch (\Exception $e) { 
                return ['error' => $e->getMessage()];
            }
        }

@@ -338,11 +338,8 @@ if (!function_exists('transformToFcmV1Format')) {
 
 if (!function_exists('sendFcmCurlRequest')) {
     function sendFcmCurlRequest($data ,$fcm_server_key = '',$is_vendor = 0)
-    {
-        \Log::info('fcm curl function ');
+    { 
         $response = FirebaseService::sendNotification($data,$is_vendor);
-        \Log::info('fcm curl firebase response');
-        \Log::info($response);
         return $response;
 
         $fcm_server_key = ($fcm_server_key =='') ? ClientPreference::select('fcm_server_key')->first()->fcm_server_key :  $fcm_server_key ;
@@ -377,10 +374,8 @@ if (!function_exists('sendFcmCurlRequest')) {
 if (!function_exists('sendFcmCurlRequest2')) {
     function sendFcmCurlRequest2($data)
     {
-
-        \Log::info('come sin notification');
-        $response = FirebaseService::sendNotification($data);
-        \Log::info($response);
+ 
+        $response = FirebaseService::sendNotification($data); 
         return $response;
 
 

@@ -148,6 +148,13 @@ class NotificationTemplateSeeder extends Seeder
                 'tags' => '{order_id}',
                 'content' => 'Your order ({order_id}) is canecelled by Admin',
                 'slug' => 'order-cancelled-vendor'
+            ],
+            [
+                'label' =>'Order Accepted (Vendor)',
+                'subject' => 'Order Accepted',
+                'tags' => '{order_id}',
+                'content' => 'Your order ({order_id}) is accepted by Admin',
+                'slug' => 'order-accepted-vendor'
             ]
         ];
         NotificationTemplate::truncate();
