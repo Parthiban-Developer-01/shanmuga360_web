@@ -2058,6 +2058,40 @@ class CartController extends BaseController
         $duration = $duration->slot_minutes??'';
 
         $slots = showSlot($request->date,$vendorId,$delivery,$duration, 1, 'pickup',$cartId); // Added 1 for pickup
+          // Filter out past slots for the selected date (based on client timezone)
+        if (!empty($slots) && !empty($request->date)) {
+            $client = Client::select('timezone')->first();
+            $timezone = $client->timezone ?? config('app.timezone', 'UTC');
+            $today_in_tz = Carbon::now($timezone)->toDateString();
+
+            // Only apply time filtering when the requested date is "today" in client timezone
+            if ($request->date === $today_in_tz) {
+                $now = Carbon::now($timezone);
+
+                $slots = array_values(array_filter($slots, function ($item) use ($now, $timezone, $request) {
+                    if (!is_array($item) || !isset($item['value'])) {
+                        return false;
+                    }
+
+                    $value = $item['value'];
+                    $parts = explode(' - ', $value);
+                    if (empty($parts[0])) {
+                        return false;
+                    }
+
+                    $start_time_raw = trim($parts[0]);
+
+                    try {
+                        $slot_start = Carbon::parse($request->date . ' ' . $start_time_raw, $timezone);
+                    } catch (\Exception $e) {
+                        // If parsing fails, keep the slot to avoid hiding valid data unexpectedly
+                        return true;
+                    }
+
+                    return $slot_start->greaterThanOrEqualTo($now);
+                }));
+            }
+        }
 
         if(count($slots)<=0){
             $slot = [];
