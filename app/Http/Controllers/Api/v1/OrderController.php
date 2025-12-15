@@ -2786,6 +2786,7 @@ class OrderController extends BaseController
                     $discount_amount = 0;
                     $opt_quantity_price = 0;
                     $product_addons = [];
+                    $product_details = [];
                     $vendor->vendor_name = $vendor->vendor->name;
                     foreach ($vendor->products as  $product) {
 
@@ -2879,7 +2880,18 @@ class OrderController extends BaseController
                         if($product->slot_id != '' && $product->delivery_date != '' && $product->slot_price != ''){
                             $slot_based_Price += $product->slot_price;
                         }
+
+                        $product_details[] = [
+                            'price'               => $product->price,
+                            'qty'                 => $product->quantity,
+                            'product_id'          => $product->product_id,
+                            'title'               => $product->product_name,
+                            'scheduled_date_time' => $product->scheduled_date_time,
+                            'schedule_slot'       => $product->schedule_slot ?? null,
+                        ];
                     }
+
+                    $vendor->product_details = $product_details;
                     if ($vendor->delivery_fee > 0) {
                         $order_pre_time = ($vendor->order_pre_time > 0) ? $vendor->order_pre_time : 0;
                         $user_to_vendor_time = ($vendor->user_to_vendor_time > 0) ? $vendor->user_to_vendor_time : 0;
