@@ -85,10 +85,7 @@ class Order extends Model implements Auditable
     {
         return $this->hasMany('App\Models\OrderTax', 'order_id', 'id')->latest();
     }
-    public function prescription()
-    {
-        return $this->hasMany('App\Models\OrderProductPrescription', 'order_id', 'id');
-    }
+     
     public function user_vendor()
     {
         return $this->hasManyThrough(
@@ -188,5 +185,10 @@ class Order extends Model implements Auditable
 
         return collect($taxCollection);
     }
+    public function prescription()
+    {
+        return $this->hasOne('App\Models\OrderPrescription','order_id', 'id');  
+    } 
+    
 }
 

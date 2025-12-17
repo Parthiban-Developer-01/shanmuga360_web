@@ -13,7 +13,7 @@ use App\Http\Controllers\Api\v1\BaseController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Pagination\Paginator;
-use App\Models\{User, Vendor, Order, UserVendor, ProductAvailability, PaymentOption, VendorCategory, Product, VendorOrderStatus, OrderStatusOption, ClientCurrency, Category_translation, OrderVendor, LuxuryOption, ClientLanguage, ProductCategory, ProductVariant, ProductTranslation, Variant, Brand, AddonSet, TaxCategory, ClientPreference, Celebrity, ProductImage, ProductAddon, ProductUpSell, ProductCrossSell, ProductRelated, ProductCelebrity, ProductTag, VendorMedia, ProductVariantSet, CartProduct, Category, OrderQrcodeLinks, ProductVariantImage, RescheduleOrder, UserWishlist, ProductAttribute, Attribute, Client, Notification, NotificationTemplate, OrderProduct, Type, UserDevice, VendorFacilty, VendorMinAmount};
+use App\Models\{User, OrderProductPrescription,Vendor, Order, UserVendor, ProductAvailability, PaymentOption, VendorCategory, Product, VendorOrderStatus, OrderStatusOption, ClientCurrency, Category_translation, OrderVendor, LuxuryOption, ClientLanguage, ProductCategory, ProductVariant, ProductTranslation, Variant, Brand, AddonSet, TaxCategory, ClientPreference, Celebrity, ProductImage, ProductAddon, ProductUpSell, ProductCrossSell, ProductRelated, ProductCelebrity, ProductTag, VendorMedia, ProductVariantSet, CartProduct, Category, OrderQrcodeLinks, ProductVariantImage, RescheduleOrder, UserWishlist, ProductAttribute, Attribute, Client, Notification, NotificationTemplate, OrderProduct, Type, UserDevice, VendorFacilty, VendorMinAmount, OrderPrescription, PrescriptionMedicine, PrescriptionImage};
 use Carbon\CarbonPeriod;
 use Log;
 use PhpParser\JsonDecoder;
@@ -2972,5 +2972,139 @@ public function send_notification(Request $request)
             return false;
         }
     }
+	public function uploadOrderPrescription(Request $request)
+	{
+		\Log::info(['asdasd' =>$request->all()]);
+		DB::beginTransaction(); 
+		
+		try {
+			$user = Auth::user();
+			if (!$user) {
+				return $this->errorResponse('Unauthorized', 401);
+			}
+
+			$order_id = $request->input('order_id');
+			$type     = (int) $request->input('type'); // 1: digital(image), 2: manual(text)
+
+			if (empty($order_id)) {
+				return $this->errorResponse('Order ID is required', 400);
+			}
+
+			if (!in_array($type, [1, 2])) {
+				return $this->errorResponse('Invalid prescription type', 400);
+			}
+
+			$order = Order::find($order_id);
+			if (!$order) {
+				return $this->errorResponse('Order not found', 404);
+			}
+
+			$user_vendor = UserVendor::where('user_id', $user->id)->first();
+			if (!$user_vendor) {
+				return $this->errorResponse('User is not associated with any vendor', 403);
+			}
+			$vendor_id = $user_vendor->vendor_id;
+
+			$order_vendor = OrderVendor::where('order_id', $order_id)
+				->where('vendor_id', $vendor_id)
+				->first();
+
+			if (!$order_vendor) {
+				return $this->errorResponse('Order does not belong to this vendor', 403);
+			}
+
+			$orderPrescription = new OrderPrescription();
+			$orderPrescription->order_id = $order_id;
+			$orderPrescription->type     = $type;
+			$orderPrescription->title    = $request->input('title');
+
+			if ($type === 2) {
+				$medicinesJson = $request->input('medicines');
+				if (empty($medicinesJson)) {
+					return $this->errorResponse('Medicines are required for manual prescription', 400);
+				}
+
+				$medicines = json_decode($medicinesJson, true);
+				if (json_last_error() !== JSON_ERROR_NONE || !is_array($medicines)) {
+					return $this->errorResponse('Invalid medicines data format', 400);
+				}
+
+				$notes = $request->input('pre_scription_notes');
+				if (empty($notes) && !empty($medicines[0]['prescriptionNote'])) {
+					$notes = $medicines[0]['prescriptionNote'];
+				}
+				$orderPrescription->pre_scription_notes = $notes;
+				$orderPrescription->save();
+
+				foreach ($medicines as $medicine) {
+					$prescriptionMedicine = new PrescriptionMedicine();
+					$prescriptionMedicine->order_prescription_id = $orderPrescription->id;
+					$prescriptionMedicine->prescription_id       = $orderPrescription->id;
+					$prescriptionMedicine->medicine_name         = $medicine['medicine_name'] ?? null;
+					$prescriptionMedicine->duration              = $medicine['duration'] ?? null;
+					$prescriptionMedicine->dosage_type           = $medicine['dosage_type'] ?? null;
+					$prescriptionMedicine->dosage_timing         = isset($medicine['dosage_timing']) ? json_encode($medicine['dosage_timing']) : null;
+					$prescriptionMedicine->days                  = isset($medicine['days']) ? json_encode($medicine['days']) : null;
+					$prescriptionMedicine->dosage_frequency      = $medicine['dosage_frequency'] ?? null;
+					$prescriptionMedicine->save();
+				}
+
+				DB::commit();  
+				return $this->successResponse([
+					'message'              => 'Manual prescription saved successfully',
+					'order_prescription_id'=> $orderPrescription->id,
+				], 'Prescription uploaded successfully', 200);
+			}
+
+			$files = $request->file('file');
+			if (empty($files)) {
+				$files = $request->file('file[]');
+			}
+
+			if (empty($files)) {
+				return $this->errorResponse('No files uploaded', 400);
+			}
+
+			$orderPrescription->save();
+
+			$uploaded_files = [];
+			$files_array = is_array($files) ? $files : [$files];
+
+			foreach ($files_array as $file) {
+				if ($file && $file->isValid()) { 
+					$folder = 'prescription_images'; 
+					$path = Storage::disk('s3')->put($folder, $file, 'public'); 
+ 
+					$prescriptionImage = new PrescriptionImage();
+					$prescriptionImage->prescription_id = $orderPrescription->id;
+					$prescriptionImage->image_path      = $path; 
+					$prescriptionImage->save(); 
+					$uploaded_files[] = $path;
+				}
+			}
+
+			if (empty($uploaded_files)) {
+				return $this->errorResponse('Failed to upload files', 400);
+			}
+ 
+			$orderPrescription->file_path = end($uploaded_files);
+			$orderPrescription->save();
+
+
+			DB::commit();  
+
+			return $this->successResponse([
+				'message'               => 'Prescription uploaded successfully',
+				'order_prescription_id' => $orderPrescription->id,
+				'files'                 => $uploaded_files
+			], 'Prescription uploaded successfully', 200);
+
+		} catch (\Exception $e) {
+			DB::rollBack();  
+			Log::error('Prescription upload error: ' . $e->getMessage());
+			return $this->errorResponse('An error occurred while uploading prescription: ' . $e->getMessage(), 500);
+		}
+	}
+
 
 }

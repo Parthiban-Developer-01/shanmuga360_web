@@ -2392,7 +2392,7 @@ class OrderController extends BaseController
 
                 break;
             case 'past':
-                $orders->whereIn('order_status_option_id', [6, 3, 9]);
+                $orders->whereIn('order_status_option_id', [6]);
                 // if($additionalPreference['is_service_product_price_from_dispatch'] ==1){
                 //     $orders->whereHas('products', function ($q) {
                 //         $q->where('dispatcher_status_option_id',5); //1=pending,5= complete,6 reject
@@ -2646,7 +2646,7 @@ class OrderController extends BaseController
             $preferences = ClientPreference::first();
 
             if ($vendor_id) {
-                $order = Order::with(['driver_rating','vendors.products.Routes','reports',
+                $order = Order::with(['driver_rating','vendors.products.Routes','reports','prescription','prescription.prescriptionMedicines',
                     // 'vendors' => function ($q) use ($vendor_id) {
                     //     $q->where('vendor_id', $vendor_id);
 
@@ -2699,7 +2699,7 @@ class OrderController extends BaseController
                     [
                         'driver_rating',
                         'reports',
-                        'vendors.vendor',
+                        'vendors.vendor','prescription','prescription.prescriptionMedicines',
                         'vendors.products.Routes',
                         'vendors.products.translation' => function ($q) use ($language_id) {
                             $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
