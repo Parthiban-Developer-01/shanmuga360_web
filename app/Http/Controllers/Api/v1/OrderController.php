@@ -2405,6 +2405,12 @@ class OrderController extends BaseController
                     $query->whereIn('order_status_option_id', $order_status_options);
                 });
                 break;
+            case 'cancelled':
+            $order_status_options = [6];
+            $orders->whereHas('status', function ($query) use ($order_status_options) {
+                $query->whereIn('order_status_option_id', $order_status_options);
+            });
+            break;
         }
         $orders = $orders->with(['orderDetail.editingInCart', 'products.product.translation', 'vendor:id,name,logo,banner,return_request,cancel_order_in_processing', 'products.productReturn',
         'exchanged_of_order.orderDetail', 'exchanged_to_order.orderDetail', 'cancel_request','products.Routes','products.order_product_status','products.product.category.categoryDetail'=>function ($q){
