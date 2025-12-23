@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class CsvProductImport extends Model
 {
     use HasFactory;
+    protected $fillable=['vendor_id'];
     protected $appends = ['storage_url'];
     /*public function getStorageUrlAttribute($value){
         return Storage::url('csv_products/'.$this->name);

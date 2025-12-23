@@ -1385,17 +1385,28 @@ class ProductController extends BaseController
             $fileModel->status = 1;
             $fileModel->save();
             if (File::exists($fileModel->storage_url)) {
-                $csv = file($fileModel->storage_url);
-                $chunks = array_chunk($csv, 2000);
-                $header = [];
-                $flag = 0;
-                foreach ($chunks as $key => $chunk) {
-                    $data = array_map('str_getcsv', $chunk);
-                    if ($key == 0) {
-                        $header = $data[0];
-                        unset($data[0]);
+                // Use fgetcsv to correctly handle quoted newlines in description cells
+                $rows = [];
+                if (($handle = fopen($fileModel->storage_url, 'r')) !== false) {
+                    while (($row = fgetcsv($handle)) !== false) {
+                        // skip empty lines
+                        if ($row === null || (count($row) === 1 && trim((string)$row[0]) === '')) {
+                            continue;
+                        }
+                        $rows[] = $row;
                     }
-                    $flag = ProductImportCsvJob::dispatch($fileModel->vendor_id, $fileModel->id, $data, $header)->onQueue('csv_import');
+                    fclose($handle);
+                }
+
+                $header = [];
+                if (! empty($rows)) {
+                    $header = array_shift($rows);
+                }
+
+                $chunks = array_chunk($rows, 2000);
+                $flag = 0;
+                foreach ($chunks as $chunk) {
+                    $flag = ProductImportCsvJob::dispatch($fileModel->vendor_id, $fileModel->id, $chunk, $header)->onQueue('csv_import');
                 }
                 if ($flag) {
                     unlink($fileModel->storage_url);
