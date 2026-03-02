@@ -68,7 +68,7 @@ class OrderController extends BaseController
         $user = Auth::user();
         $return_requests = OrderReturnRequest::where('status', 'Pending')->where('type', 1);
         $rescheduleOrderCount = RescheduleOrder::count();
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $return_requests = $return_requests->whereHas('order.vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -81,7 +81,7 @@ class OrderController extends BaseController
 
         // cancel order requests
         $cancel_order_requests = OrderCancelRequest::where('status', 0);
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $cancel_order_requests = $cancel_order_requests->whereHas('order.vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -91,13 +91,13 @@ class OrderController extends BaseController
         // Pending counts
         $pending_order_count = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with('vendors')->whereHas('vendors', function ($query) use ($user) {
             $query->where('order_status_option_id', 1);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
             }
         });
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $pending_order_count = $pending_order_count->whereHas('vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -121,13 +121,13 @@ class OrderController extends BaseController
         // past orders count
         $past_order_count = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with('vendors')->whereHas('vendors', function ($query) use ($user) {
             $query->whereIn('order_status_option_id', [6, 3]);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
             }
         });
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $past_order_count = $past_order_count->whereHas('vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -147,13 +147,13 @@ class OrderController extends BaseController
         // active orders count
         $active_order_count = Order::onlyEnabledLuxuryOptions($EnabledLuxuryOptions)->with('vendors')->whereHas('vendors', function ($query) use ($user) {
             $query->whereIn('order_status_option_id', [2, 4, 5]);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
             }
         });
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $active_order_count = $active_order_count->whereHas('vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -175,7 +175,7 @@ class OrderController extends BaseController
 
         // all vendors
         $vendors = Vendor::where('status', '!=', '2')->orderBy('id', 'desc');
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $vendors = $vendors->whereHas('permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -209,7 +209,7 @@ class OrderController extends BaseController
     }
 
     public function postOrderFilter(Request $request, $domain = '')
-    {
+    { 
 
         $response = [];
         $user = Auth::user();
@@ -229,14 +229,14 @@ class OrderController extends BaseController
             $q->withoutAppends();
         }, 'vendors.products.translation' => function ($q) use ($langId) {
             $q->where('language_id', $langId);
-        }, 'vendors.status', 'orderStatusVendor', 'address', 'user']);
+        }, 'vendors.status', 'orderStatusVendor', 'address', 'user']); 
 
 
         $orders = $orders->with(['vendors.exchanged_of_order.orderDetail', 'vendors.exchanged_to_order.orderDetail']);
 
+ 
 
-
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $orders = $orders->whereHas('vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -254,7 +254,7 @@ class OrderController extends BaseController
                     });
             });
         })->orderBy('id', 'asc');
-        if ($user->is_superadmin == 0) {
+        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
             $order_count = $order_count->whereHas('vendors.vendor.permissionToUser', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             });
@@ -325,7 +325,7 @@ class OrderController extends BaseController
                 case 'pending_orders':
                     $orders = $orders->with('vendors', function ($query) use ($user) {
                         $query->where('order_status_option_id', 1);
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -343,7 +343,7 @@ class OrderController extends BaseController
                     $order_status_options = [2, 4, 5];
                     $orders = $orders->with(['vendors' => function ($query) use ($order_status_options, $user) {
                         $query->whereIn('order_status_option_id', $order_status_options);
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -362,7 +362,7 @@ class OrderController extends BaseController
                     $order_status_options = [6, 3, 9];
                     $orders = $orders->with(['vendors' => function ($query) use ($order_status_options, $user) {
                         $query->whereIn('order_status_option_id', $order_status_options);
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -380,7 +380,7 @@ class OrderController extends BaseController
                     $order_status_options = [1, 6];
                     $orders = $orders->with(['vendors' => function ($query) use ($order_status_options, $user) {
 
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -399,7 +399,7 @@ class OrderController extends BaseController
                     $order_status_options = [6];
                     $orders = $orders->with(['vendors' => function ($query) use ($user) {
 
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -418,7 +418,7 @@ class OrderController extends BaseController
                     $order_status_options = [6];
                     $orders = $orders->with(['vendors' => function ($query) use ($order_status_options, $user) {
 
-                        if ($user->is_superadmin == 0) {
+                        if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                             $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                                 $query1->where('user_id', $user->id);
                             });
@@ -525,7 +525,7 @@ class OrderController extends BaseController
         // Pending orders count
         $pending_orders = $pending_orders->with('vendors', function ($query) use ($user) {
             $query->where('order_status_option_id', 1);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
@@ -538,20 +538,19 @@ class OrderController extends BaseController
         $order_status_optionsa = [2, 4, 5];
         $active_orders = $active_orders->with('vendors', function ($query) use ($order_status_optionsa, $user) {
             $query->whereIn('order_status_option_id', $order_status_optionsa);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
             }
         })->whereHas('vendors', function ($query) use ($order_status_optionsa) {
             $query->whereIn('order_status_option_id', $order_status_optionsa);
-        })->count();
-
+        })->count(); 
         // Past orders count
         $order_status_optionsd = [6, 3];
         $orders_history = $orders_history->with('vendors', function ($query) use ($order_status_optionsd, $user) {
             $query->whereIn('order_status_option_id', $order_status_optionsd);
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $query->whereHas('vendor.permissionToUser', function ($query1) use ($user) {
                     $query1->where('user_id', $user->id);
                 });
@@ -656,7 +655,7 @@ class OrderController extends BaseController
                 $orders->forget($key);
             }
             $order->scheduled_date_time = $scheduled_date_time;
-            $order->security_amount = $security_amount;
+            @$order->security_amount = $security_amount;
         }
         $admincurrency = ClientCurrency::getAdminCurrencySymbol();
 
@@ -2659,7 +2658,7 @@ class OrderController extends BaseController
         try {
             $user = Auth::user();
             $orders_list = OrderReturnRequest::where('status', $status)->whereIn('type', [1, 3])->with('product', 'order')->orderBy('updated_at', 'DESC');
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $orders_list = $orders_list->whereHas('order.vendors.vendor.permissionToUser', function ($query) {
                     $query->where('user_id', Auth::user()->id);
                 });
@@ -2668,7 +2667,7 @@ class OrderController extends BaseController
             $clientCurrency = ClientCurrency::where('is_primary', 1)->first();
             // all vendors
             $vendors = Vendor::where('status', '!=', '2')->orderBy('id', 'desc');
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $vendors = $vendors->whereHas('permissionToUser', function ($query) use ($user) {
                     $query->where('user_id', $user->id);
                 });
@@ -2695,7 +2694,7 @@ class OrderController extends BaseController
             $user = Auth::user();
             $timezone = $user->timezone;
             $orders_list = OrderReturnRequest::with('product', 'order')->orderBy('updated_at', 'DESC');
-            if ($user->is_superadmin == 0) {
+            if ($user->is_superadmin == 0 && (!$user->can('order-accept'))) {
                 $orders_list = $orders_list->whereHas('order.vendors.vendor.permissionToUser', function ($query) {
                     $query->where('user_id', Auth::user()->id);
                 });
