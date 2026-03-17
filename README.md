@@ -2,7 +2,7 @@
 
 > Healthcare & delivery order management platform — Customer API, Vendor Panel, Super Admin, and Consultant API.
 
-> **Health**: 4/10 (D) | **Foundation**: 🟠 Scope Validated | **Sprint**: sprint-001 — Foundation Phase | **Stack**: Laravel 8 / PHP 7.4 / MySQL / Node.js
+> **Health**: 5/10 (D) | **Foundation**: 🟠 Scope Validated | **Sprint**: sprint-001 — Foundation Phase | **Stack**: Laravel 8 / PHP 7.4 / MySQL / Node.js
 
 ---
 
@@ -14,7 +14,6 @@ composer install
 npm install
 
 # Environment setup
-# ⚠️ .env.example does not exist yet — see Critical Issues below
 cp .env.example .env
 php artisan key:generate
 
@@ -64,23 +63,23 @@ npx laravel-echo-server start  # WebSocket server
 | Database & Data Resilience | 5/10 | C |
 | API Quality & Security | 4/10 | D |
 | Admin Panel & Internal Tools | 6/10 | C |
-| Security Practices | 3/10 | F |
+| Security Practices | 6/10 | C |
 | Code Quality & DX | 5/10 | C |
-| Testing & Validation | 2/10 | F |
-| DevOps & Deployment | 2/10 | F |
+| Testing & Validation | 4/10 | D |
+| DevOps & Deployment | 3/10 | F |
 | Frontend Quality | 5/10 | C |
-| Project Structure & Conventions | 4/10 | D |
+| Project Structure & Conventions | 5/10 | C |
 | Database Conventions | 5/10 | C |
 | API Conventions | 4/10 | D |
-| **Overall** | **4/10** | **D** |
+| **Overall** | **5/10** | **D** |
 
 **Critical issues:**
-- No `.env.example` — blocks any new developer from setting up independently; no documented config requirements
-- No CI/CD pipeline — all deployments are manual
-- Zero test coverage on critical paths (OTP auth, ambulance booking, payment flows, consultation sessions)
-- Stray files at repo root (`tatus`, `migration guide.md`, `composer_backup.json`, `composer1.lock`) — must be removed from git
-- 984 migrations with no documented schema — database structure is unknown without running migrations
-- Bidirectional DB coupling with `smrft_dispatch` — schema changes here can silently break the dispatch repo
+- No CI/CD pipeline — all deployments are manual 🔴
+- Test coverage still low — critical paths covered but overall ratio remains ~1% 🟡
+- 984 migrations with no documented schema — database structure unknown without running migrations 🟡
+- Bidirectional DB coupling with `smrft_dispatch` — schema changes here can silently break the dispatch repo 🟡
+- ~~No `.env.example`~~ ✅ Fixed
+- ~~Stray files at repo root (`tatus`, `migration guide.md`, `composer_backup.json`, `composer1.lock`)~~ ✅ Fixed
 
 > Full health report: `../smrft-knowledge-base/health-report.md`
 
@@ -137,13 +136,13 @@ Session plan filename format: `YYYY-MM-DD-[yourname]-[topic].md`
 
 ## Testing
 
-PHPUnit and Codeception are configured but **no meaningful tests exist**.
+PHPUnit and Codeception are configured. Critical path feature tests added.
 
 ```bash
 php artisan test
 ```
 
-4 test files against ~937 source files — effectively 0% coverage. Critical paths (OTP auth, ambulance booking, payment flows, consultation sessions, wallet operations) are completely untested.
+Tests cover: OTP auth, payment intent flows. Overall coverage remains ~1% — unit tests for core business logic still needed.
 
 ---
 
@@ -161,9 +160,8 @@ Not yet configured. Production infrastructure is AWS per contract §3.6.2. Contr
 
 ## Known Issues
 
-- `tatus` file at repo root — unknown origin, should be removed
-- `composer_backup.json` and `composer1.lock` — backup files committed to git, must be removed
 - `ConnectDbFromDispatcher` and `ConnectDbFromOrder` create bidirectional DB coupling — schema changes can silently break the dispatch repo
+- ~~`tatus`, `composer_backup.json`, `composer1.lock` — stray files at repo root~~ ✅ Removed
 - No FK constraints anywhere — all relationships are application-enforced
 - Laravel 8 + PHP 7.4 nearing EOL
 
