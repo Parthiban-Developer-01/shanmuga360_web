@@ -723,6 +723,9 @@ if (!function_exists('dateTimeInUserTimeZone')) {
             $date_format = 'DD-MM-YYYY';
         }
         $time_format = (!empty($preferences->time_format)) ? $preferences->time_format : '24';
+        if (empty($date) || $date == '0000-00-00 00:00:00') {
+            return '';
+        }
         $date = Carbon::parse($date, 'UTC');
         $date->setTimezone($timezone);
         $secondsKey = '';
@@ -757,6 +760,9 @@ if (!function_exists('dateTimeInUserTimeZone24')) {
             $date_format = 'DD-MM-YYYY';
         }
         $time_format = (!empty($preferences->time_format)) ? $preferences->time_format : '24';
+        if (empty($date) || $date == '0000-00-00 00:00:00') {
+            return '';
+        }
         $date = Carbon::parse($date, 'UTC');
         $date->setTimezone($timezone);
         $secondsKey = '';
