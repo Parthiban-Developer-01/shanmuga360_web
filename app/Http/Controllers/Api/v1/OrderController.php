@@ -2780,6 +2780,7 @@ class OrderController extends BaseController
                 $total_markup_Price = 0;
                 $slot_based_Price = 0;
                 foreach ($order->vendors as $vendor) {
+                     if (!$vendor->vendor) { continue; }
                     $vendor_order_status = VendorOrderStatus::with('OrderStatusOption')->where('order_id', $order_id)->where('vendor_id', $vendor->vendor->id)->orderBy('id', 'DESC')->first();
                     if ($vendor_order_status) {
                         $vendor->order_status =  ['current_status' => ['id' => $vendor_order_status->OrderStatusOption->id, 'title' => __($vendor_order_status->OrderStatusOption->title)]];
@@ -4925,6 +4926,7 @@ class OrderController extends BaseController
                 $total_markup_Price = 0;
                 $slot_based_Price = 0;
                 foreach ($order->vendors as $vendor) {
+                     if (!$vendor->vendor) { continue; }
                     $vendor_order_status = VendorOrderStatus::with('OrderStatusOption')->where('order_id', $order_id)->where('vendor_id', $vendor->vendor->id)->orderBy('id', 'DESC')->first();
                     if ($vendor_order_status) {
                         $vendor->order_status =  ['current_status' => ['id' => $vendor_order_status->OrderStatusOption->id, 'title' => __($vendor_order_status->OrderStatusOption->title)]];
