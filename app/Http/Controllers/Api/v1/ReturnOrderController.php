@@ -530,15 +530,13 @@ class ReturnOrderController extends BaseController{
                         }
                     }
 
-                    //if($currentOrderStatus->payment_option_id != 1){
                     if ($return_response['vendor_return_amount'] > 0) {
                         $user = User::find(Auth::id());
                         $wallet = $user->wallet;
-                        $credit_amount = $return_response['vendor_return_amount']; //$currentOrderStatus->payable_amount;
+                        $credit_amount = $return_response['vendor_return_amount'];
                         $wallet->depositFloat($credit_amount, ['Wallet has been <b>Credited</b> for return #' . $currentOrderStatus->orderDetail->order_number . ' (' . $currentOrderStatus->vendor->name . ')']);
                         $this->sendWalletNotification($user->id, $currentOrderStatus->orderDetail->order_number);
                     }
-                    // }
                     // diarise loyalty
                     $orderData->loyalty_points_used = $orderData->loyalty_points_used - $return_response['vendor_loyalty_points'];
                     $orderData->loyalty_amount_saved = $orderData->loyalty_amount_saved - $return_response['vendor_loyalty_amount'];

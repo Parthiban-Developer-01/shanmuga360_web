@@ -250,7 +250,8 @@ trait OrderTrait
 
             $vendor_wallet_amount = ($order_total_wallet_amount * $vendor_contribution_percentage) / 100;
         }
-        if ($order->payment_status == 1) {
+        // COD (1) and offline (38) are not online payments — exclude even though payment_status=1
+        if ($order->payment_status == 1 && !in_array($order->payment_option_id, [1, 38])) {
             $order_total_payable_amount =  $order->payable_amount;
             // deduction  canceld order online payment  amount
             $order_total_payable_amount = $order_total_payable_amount - $canceld_order_payments->sum_of_online_payment_amount;
@@ -353,7 +354,8 @@ trait OrderTrait
 
             $vendor_wallet_amount = ($order_total_wallet_amount * $vendor_contribution_percentage) / 100;
         }
-        if ($order->payment_status == 1) {
+        // COD (1) and offline (38) are not online payments — exclude even though payment_status=1
+        if ($order->payment_status == 1 && !in_array($order->payment_option_id, [1, 38])) {
             $order_total_payable_amount =  $order->payable_amount;
             // deduction  canceld order online payment  amount
             $order_total_payable_amount = $order_total_payable_amount - $canceld_order_payments->sum_of_online_payment_amount;
