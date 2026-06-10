@@ -1544,7 +1544,7 @@ class PickupDeliveryController extends BaseController{
         $user = Auth::user();
         $langId = $user->language ?? 1;
         $preferences = ClientPreference::where('id', '>', 0)->first();
-        $order = OrderVendor::with('orderDetail','orderDetail.orderLocation')->where('order_id',$request->order_id)
+        $order = OrderVendor::with('orderDetail','orderDetail.orderLocation','orderDetail.address')->where('order_id',$request->order_id)
         ->with(['products.productRating.reviewFiles','products.product.translation', 'products.product.category.categoryDetail.translation' => function($q) use($langId){
             $q->where('category_translations.language_id', $langId);
         }])
@@ -1658,6 +1658,7 @@ class PickupDeliveryController extends BaseController{
             }
             $response['order_details'] = $order->toArray();
             $response['order_driver_rating'] = $order_driver_rating;
+            $response['user_address'] = $order->orderDetail->address ?? null;
             return $this->successResponse($response);
         }else{
             return $this->errorResponse('', 400, $response);

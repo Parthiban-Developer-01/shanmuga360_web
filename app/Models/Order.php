@@ -97,6 +97,17 @@ class Order extends Model implements Auditable
             'vendor_id' // Local key on the environments table...
         );
     }
+      public function getCreatedAtAttribute($value)
+    {
+        if (empty($value)) return $value;
+        $timezone = \Auth::user()->timezone ?? 'UTC';
+        return \Carbon\Carbon::parse($value, 'UTC')->setTimezone($timezone)->toIso8601String();
+    }
+    
+    public function productPrescriptions()
+    {
+        return $this->hasMany('App\Models\OrderProductPrescription', 'order_id', 'id');
+    }
 
     public function getTotalDiscountCalculateAttribute()
     {

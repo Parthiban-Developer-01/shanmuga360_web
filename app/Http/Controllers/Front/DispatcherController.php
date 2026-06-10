@@ -750,7 +750,11 @@ class DispatcherController extends FrontController
 
                 //$data->payable_amount=$data->payable_amount+$data->fixed_fee_amount;
                 //dd($data->payable_amount);
-                return $this->successResponse($order, null, 201);
+                $timezone = $user->timezone ?? Client::orderBy('id','asc')->value('timezone') ?? config('app.timezone', 'UTC');
+                $orderData = $order->toArray();
+                $orderData['created_at'] = \Carbon\Carbon::parse($order->created_at)->setTimezone($timezone)->toIso8601String();
+                $orderData['updated_at'] = \Carbon\Carbon::parse($order->updated_at)->setTimezone($timezone)->toIso8601String();
+                return $this->successResponse($orderData, null, 201);
             }
 
         } catch (Exception $e) {

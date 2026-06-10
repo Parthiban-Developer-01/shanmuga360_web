@@ -2099,7 +2099,13 @@ class CartController extends BaseController
             $slot = $slots;
         }
 
-        $data = ['data'=>$slots];
+       $vendor = Vendor::where('id', $vendorId)->select('show_slot')->with(['slot', 'slotDate'])->first();
+        $is_vendor_closed = 0;
+        if ($vendor && $vendor->show_slot == 0) {
+            $is_vendor_closed = ($vendor->slot->isEmpty() && $vendor->slotDate->isEmpty()) ? 1 : 0;
+        }
+
+        $data = ['data' => $slots, 'is_vendor_closed' => $is_vendor_closed];
 
         return response()->json($data);
     }

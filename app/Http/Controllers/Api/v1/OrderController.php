@@ -2652,7 +2652,7 @@ class OrderController extends BaseController
             $preferences = ClientPreference::first();
 
             if ($vendor_id) {
-                $order = Order::with(['driver_rating','vendors.products.Routes','reports','prescription','prescription.prescriptionMedicines',
+                 $order = Order::with(['driver_rating','vendors.products.Routes','reports','prescription','prescription.prescriptionMedicines','productPrescriptions',
                     // 'vendors' => function ($q) use ($vendor_id) {
                     //     $q->where('vendor_id', $vendor_id);
 
@@ -2705,7 +2705,7 @@ class OrderController extends BaseController
                     [
                         'driver_rating',
                         'reports',
-                        'vendors.vendor','prescription','prescription.prescriptionMedicines',
+                       'vendors.vendor','prescription','prescription.prescriptionMedicines','productPrescriptions',
                         'vendors.products.Routes',
                         'vendors.products.translation' => function ($q) use ($language_id) {
                             $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
@@ -3049,7 +3049,11 @@ class OrderController extends BaseController
             $order['user_document_list'] =  $user_registration_documents;
             $order['category_KYC_document'] = $category_KYC_document??null;
             $order->slot_based_Price =  $slot_based_Price??0;
-            return $this->successResponse($order, null, 201);
+             $timezone = $request->header('timezone', 'UTC');
+            $orderData = $order->toArray();
+            $orderData['created_at'] = \Carbon\Carbon::parse($order->created_at)->setTimezone($timezone)->toIso8601String();
+            $orderData['updated_at'] = \Carbon\Carbon::parse($order->updated_at)->setTimezone($timezone)->toIso8601String();
+            return $this->successResponse($orderData, null, 201);
         } catch (Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode());
         }
