@@ -58,7 +58,17 @@ class HomeController extends BaseController
                     if($preferences->preferences->$clientVendorTypes == 1){
                         $vendorData['name'] = getNomenclatureName($vendor_typ_value, true);
                         $iconFiledName = config('constants.VendorTypesIcon.'.$vendor_typ_key);
-                        $vendorData["icon"] = $clientPreferences->$iconFiledName ? $clientPreferences->$iconFiledName : asset('images/al_custom3.png');
+                        $iconValue = $clientPreferences->$iconFiledName ?? null;
+                        if (is_array($iconValue) && !empty($iconValue)) {
+                            $vendorData["icon"] = $iconValue;
+                        } else {
+                            $fallback = asset('images/al_custom3.png');
+                            $vendorData["icon"] = [
+                                'proxy_url'  => \Config::get('app.IMG_URL1'),
+                                'image_path' => $fallback,
+                                'image_fit'  => \Config::get('app.FIT_URl'),
+                            ];
+                        }
                         //$vendorData["name"] = $clientVendorTypes;
                         //$client_preference_detail->$iconFiledName['proxy_url'].'36/26'.$client_preference_detail-> $iconFiledName['image_path']
                         //$vendorData["name"] = $clientVendorTypes;
@@ -1193,6 +1203,54 @@ class HomeController extends BaseController
                 }
 
                 return $this->successResponse($response);
+            } elseif ($for == 'vendor') {
+                $products = Product::byProductCategoryServiceType($action)->with([
+                    'category.categoryDetail.translation' => function ($q) use ($langId) {
+                        $q->where('category_translations.language_id', $langId);
+                    },
+                    'media', 'media.image', 'vendor', 'translation', 'variant',
+                ])->join('product_translations as pt', 'pt.product_id', 'products.id')
+                    ->select('products.id', 'products.sku', 'products.vendor_id', 'pt.title as dataname', 'pt.body_html', 'pt.meta_title', 'pt.meta_keyword', 'pt.meta_description')
+                    ->where('pt.language_id', $langId)
+                    ->whereHas('vendor', function ($query) use ($action) {
+                        $query->where($action, 1);
+                    })
+                    ->where('products.vendor_id', $dataId)
+                    ->where(function ($q) use ($keyword) {
+                        $q->where('products.sku', 'LIKE', '%' . $keyword . '%')
+                            ->orWhere('products.url_slug', 'LIKE', '%' . $keyword . '%')
+                            ->orWhere('pt.title', 'LIKE', '%' . $keyword . '%');
+                    })
+                    ->where('products.is_live', 1)
+                    ->whereIn('vendor_id', $allowed_vendors)
+                    ->whereNull('deleted_at')
+                    ->groupBy('products.id')
+                    ->paginate($limit, $page);
+
+                $product_results = [];
+                $user = Auth::user();
+                $clientCurrency = ClientCurrency::where('currency_id', $user->currency)->first();
+
+                foreach ($products as $product) {
+                    $product->response_type = 'product';
+                    $product->image_url = ($product->media->isNotEmpty()) ? $product->media->first()->image->path['image_fit'] . '300/300' . $product->media->first()->image->path['image_path'] : '';
+                    foreach ($product->variant as $key => $value) {
+                        $product->variant[$key]->multiplier = $clientCurrency->doller_compare;
+                        $product->variant[$key]->price *= $product->variant[$key]->multiplier;
+                        $product->variant[$key]->compare_at_price *= $product->variant[$key]->multiplier;
+                    }
+                    $product_results[] = $product;
+                }
+                if (@$product_results) {
+                    $response[] = [
+                        'id'          => 4,
+                        'title'       => __('Product'),
+                        'result'      => $product_results,
+                        'lastPage'    => $products->lastPage(),
+                        'currentPage' => $products->currentPage(),
+                        'total'       => $products->total(),
+                    ];
+                }
             } else {
                 $products = Product::byProductCategoryServiceType($action)->with(['vendor'=>function($q) {
                     $q->select('id','name');
@@ -1208,10 +1266,6 @@ class HomeController extends BaseController
                         $q->where('products.sku', ' LIKE', '%' . $keyword . '%')
                             ->orWhere('products.url_slug', 'LIKE', '%' . $keyword . '%')
                             ->orWhere('pt.title', 'LIKE', '%' . $keyword . '%');
-                            // ->orWhere('pt.body_html', 'LIKE', '%' . $keyword . '%')
-                            // ->orWhere('pt.meta_title', 'LIKE', '%' . $keyword . '%')
-                            // ->orWhere('pt.meta_keyword', 'LIKE', '%' . $keyword . '%')
-                            // ->orWhere('pt.meta_description', 'LIKE', '%' . $keyword . '%');
                     });
                 if ($for == 'category') {
                     $prodIds = array();
@@ -1222,9 +1276,6 @@ class HomeController extends BaseController
                         }
                     }
                     $products = $products->whereIn('products.id', $prodIds);
-                }
-                if ($for == 'vendor') {
-                    $products = $products->where('products.vendor_id', $dataId);
                 }
                 if ($for == 'brand') {
                     $products = $products->where('products.brand_id', $dataId);

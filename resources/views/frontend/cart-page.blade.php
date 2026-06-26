@@ -205,7 +205,7 @@
                                         id="min_order_validation_error_{{ $product->vendor->id }}"
                                         style="display:none;">Your cart will be expired in </div>
                                 </div>
-                                @if ($product->is_vendor_closed == 1 && $product->closed_store_order_scheduled == 0)
+                                @if ($serviceType != 'consultant' && $product->is_vendor_closed == 1 && $product->closed_store_order_scheduled == 0)
                                     {{-- {{ $closed_store = 1; }} --}}
                                     <div class="col-12">
                                         <div class="text-danger">
@@ -213,7 +213,7 @@
                                                 class="fa fa-exclamation-circle"></i>{{ getNomenclatureName('Vendors', true) . __(' is not accepting orders right now.') }}
                                         </div>
                                     </div>
-                                @elseif($product->is_vendor_closed == 1 && $product->closed_store_order_scheduled == 1)
+                                @elseif($serviceType != 'consultant' && $product->is_vendor_closed == 1 && $product->closed_store_order_scheduled == 1)
                                     <div class="col-12">
                                         <div class="text-danger">
                                             <i class="fa fa-exclamation-circle"></i>
@@ -424,7 +424,7 @@
                                                     @if ($cart_details->pharmacy_check == 1)
                                                     @php
                                                         $class = '';
-                                                        if($vendor_product->product->validate_pharmacy_check == 1){
+                                                        if($vendor_product->product->pharmacy_check == 1){
                                                             $class = 'validate_prescription';
                                                         }
                                                     @endphp
@@ -484,10 +484,11 @@
 
                                                         @if ($vendor_product->product->pharmacy_check == 1)
                                                             <button type="button"
-                                                                class="float-left btn btn-solid prescription_btn mt-2"
+                                                                class="float-left btn btn-solid prescription_btn validate_prescription mt-2"
                                                                 data-cart="{{ $vendor_product->cart_id }}"
                                                                 data-product="{{ $vendor_product->product->id }}"
-                                                                data-vendor_id="{{ $vendor_product->vendor_id }}">{{ __('Add Prescription') }}</button>
+                                                                data-vendor_id="{{ $vendor_product->vendor_id }}"
+                                                                data-cart_product_prescription="{{ $vendor_product->cart_product_prescription??0 }}">{{ __('Add Prescription') }}</button>
                                                             @if ($vendor_product->cart_product_prescription > 0)
                                                                 <h4 class="mt-0 mb-1"
                                                                     style="word-wrap: break-word; line-height:20px;float: left;">
@@ -1707,7 +1708,7 @@
                                     $type = ((session()->get('vendorType'))?session()->get('vendorType'):$type);
                                     
                                 @endphp
-                                @if($cart_details->total_payable_amount>0 || $cart_details->wallet_amount_used > 0)
+                                @if($cart_details->total_payable_amount>0 || $cart_details->wallet_amount_used > 0 || $serviceType == 'consultant')
                                 @if ($additionalPreference['is_token_currency_enable'] == 1)
 
                                     @if ($cart_details->wallet_amount_used > 0)

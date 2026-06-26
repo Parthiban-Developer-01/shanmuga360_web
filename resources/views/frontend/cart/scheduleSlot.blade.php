@@ -16,10 +16,11 @@
                                     value="{{ $cart_details->vendor_id }}">
                                 <input type="hidden" class="custom-control-input check"
                                     id="tasknow" name="task_type"
-                                    value="{{ $cart_details->schedule_type == 'schedule' ? 'schedule' : 'now' }}">
+                                    value="{{ ($serviceType == 'consultant' || $cart_details->schedule_type == 'schedule') ? 'schedule' : 'now' }}">
                             </li>
                             @if ($cart_details->delay_date == 0)
                             @endif
+                            @if ($serviceType != 'consultant')
                             <li class="d-inline-block ">
                                 <input type="radio"
                                     class="custom-control-input check taskschedulebtn"
@@ -40,24 +41,34 @@
                                         style="display:none!important" aria-hidden="true"></i>
                                 </li>
                             @endif
+                            @endif
                         </ul>
                         <div class=" col-sm-12 p-0 pull-right datenow d-flex align-items-center justify-content-end text-right mr-1 {{ $cart_details->schedule_type.'  '.$cart_details->is_vendor_closed }}"
                             id="schedule_div"
-                            style="{{( $cart_details->schedule_type == 'schedule' && $cart_details->is_vendor_closed == 1 )? '' : 'display:none!important' }}">
+                            style="{{ ($serviceType == 'consultant' || ($cart_details->schedule_type == 'schedule' && $cart_details->is_vendor_closed == 1)) ? '' : 'display:none!important' }}">
 
 
                             @if ($cart_details->slotsCnt == 0)
-                            
+
                                     <input type="datetime-local" min="<?=date('Y-m-d H:i')?>" id="schedule_datetime"
                                         class="form-control" placeholder="Inline calendar"
                                         value="{{ $cart_details->schedule_type == 'schedule' ? $cart_details->scheduled_date_time : '' }}"
                                         min="{{ $cart_details->delay_date != '0' ? $cart_details->delay_date : '' }}">
                             @else
+                                @php
+                                    $today = date('Y-m-d');
+                                    $scheduledVal = $cart_details->scheduled_date_time ?? '';
+                                    $delayVal = $cart_details->delay_date ?? '';
+                                    $validScheduled = ($scheduledVal && $scheduledVal >= $today);
+                                    $validDelay = ($delayVal && $delayVal != '0' && $delayVal >= $today);
+                                    $dateValue = $validScheduled ? $scheduledVal : ($validDelay ? $delayVal : $today);
+                                    $minDate = $validDelay ? $delayVal : $today;
+                                @endphp
                                 <input type="date" id="schedule_datetime"
                                     class="form-control schedule_datetime"
                                     placeholder="Inline calendar"
-                                    value="{{ !empty($cart_details->scheduled_date_time) ? $cart_details->scheduled_date_time : $cart_details->delay_date }}"
-                                    min="{{ $cart_details->delay_date }}">
+                                    value="{{ $dateValue }}"
+                                    min="{{ $minDate }}">
                                 <input type="hidden" id="checkSlot" value="1">
                                 <select name="slots" id="slot"
                                     onchange="checkSlotOrders();" class="form-control">

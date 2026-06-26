@@ -1109,10 +1109,13 @@ class HomeController extends BaseController
         // }
         $preferences = ClientPreference::select('distance_to_time_multiplier', 'distance_unit_for_time', 'is_hyperlocal', 'Default_location_name', 'Default_latitude', 'Default_longitude', 'slots_with_service_area')->first();
         $categoryTypes = getServiceTypesCategory($action);
-        $vendors = Vendor::whereHas('getAllCategory.category', function ($q) use ($categoryTypes) {
-            $q->whereIn('type_id', $categoryTypes);
-        })
-        ->select('id', 'name', 'name  as dataname', 'logo', 'address',  'slug', 'desc', 'banner', 'order_pre_time', 'order_min_amount', 'vendor_templete_id', 'show_slot', 'latitude', 'longitude')
+        $vendors = Vendor::query();
+        if ($action !== 'consultant' && !empty($categoryTypes)) {
+            $vendors = $vendors->whereHas('getAllCategory.category', function ($q) use ($categoryTypes) {
+                $q->whereIn('type_id', $categoryTypes);
+            });
+        }
+        $vendors = $vendors->select('id', 'name', 'name  as dataname', 'logo', 'address',  'slug', 'desc', 'banner', 'order_pre_time', 'order_min_amount', 'vendor_templete_id', 'show_slot', 'latitude', 'longitude')
         ->withAvg('product', 'averageRating','closed_store_order_scheduled')
         ->where($action, 1);
         if (($preferences) && ($preferences->is_hyperlocal == 1) && ($latitude) && ($longitude)) {
@@ -1142,11 +1145,14 @@ class HomeController extends BaseController
             }
         }
 
-        $vendors = $vendors->where(function ($q) use ($keyword) {
+        $strippedKeyword = '%' . str_replace('.', '', $keyword) . '%';
+        $vendors = $vendors->where(function ($q) use ($keyword, $strippedKeyword) {
             // foreach ($keyword as $word) {
             //     $q->orwhere('name', 'LIKE', '%'.$word . '%')->orWhere('address', 'LIKE', '%'.$word . '%');
             // }
-            $q->where('name', 'LIKE', '%'. $keyword .'%')->orWhere('address', 'LIKE', '%' . $keyword . '%');
+            $q->where('name', 'LIKE', '%'. $keyword .'%')
+              ->orWhereRaw("REPLACE(name, '.', '') LIKE ?", [$strippedKeyword])
+              ->orWhere('address', 'LIKE', '%' . $keyword . '%');
         })->where('status', 1);
         // if(@$orderBy){
         //     $vendors = $vendors->orderByRaw("CASE ".$orderBy." ELSE 10 END, name");

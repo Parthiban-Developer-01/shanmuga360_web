@@ -381,7 +381,7 @@ class VendorController extends BaseController{
      * @return \Illuminate\Http\Response
      */
 
-     public function updateConfig(Request $request, $domain = '',  $id)
+    public function updateConfig(Request $request, $domain = '',  $id)
     {
         $vendor = Vendor::where('id', $id)->first();
         $msg = 'Order configuration';
@@ -1546,21 +1546,28 @@ class VendorController extends BaseController{
                 $user->save();
             }
             $vendor = new Vendor();
-            $count = 0;
-            if($client_preference){
-                if($client_preference->dinein_check == 1){$count++;}
-                if($client_preference->takeaway_check == 1){$count++;}
-                if($client_preference->delivery_check == 1){$count++;}
-            }
-            if($count > 1){
-                $vendor->dine_in = ($request->has('dine_in') && $request->dine_in == 1) ? 1 : 0;
+            // Consultant vendors do not use delivery/dine_in/takeaway — always respect request values
+            if ($request->consultant == 1) {
+                $vendor->dine_in  = ($request->has('dine_in')  && $request->dine_in  == 1) ? 1 : 0;
                 $vendor->takeaway = ($request->has('takeaway') && $request->takeaway == 1) ? 1 : 0;
                 $vendor->delivery = ($request->has('delivery') && $request->delivery == 1) ? 1 : 0;
-            }
-            else{
-                $vendor->dine_in = $client_preference->dinein_check == 1 ? 1 : 0;
-                $vendor->takeaway = $client_preference->takeaway_check == 1 ? 1 : 0;
-                $vendor->delivery = $client_preference->delivery_check == 1 ? 1 : 0;
+            } else {
+                $count = 0;
+                if($client_preference){
+                    if($client_preference->dinein_check == 1){$count++;}
+                    if($client_preference->takeaway_check == 1){$count++;}
+                    if($client_preference->delivery_check == 1){$count++;}
+                }
+                if($count > 1){
+                    $vendor->dine_in  = ($request->has('dine_in')  && $request->dine_in  == 1) ? 1 : 0;
+                    $vendor->takeaway = ($request->has('takeaway') && $request->takeaway == 1) ? 1 : 0;
+                    $vendor->delivery = ($request->has('delivery') && $request->delivery == 1) ? 1 : 0;
+                }
+                else{
+                    $vendor->dine_in  = $client_preference->dinein_check  == 1 ? 1 : 0;
+                    $vendor->takeaway = $client_preference->takeaway_check == 1 ? 1 : 0;
+                    $vendor->delivery = $client_preference->delivery_check == 1 ? 1 : 0;
+                }
             }
 
             $vendor->rental = ($client_preference->rental_check == 1 && $request->rental == 1) ? 1 : 0;
@@ -1590,8 +1597,15 @@ class VendorController extends BaseController{
             $vendor->desc = $request->vendor_description;
             $vendor->slug = Str::slug($request->name, "-");
             $vendor->is_seller   = 0;
-            $vendor->vendor_type = $request->vendor_type ?? 0;
             $vendor->consultant  = $request->consultant  ?? 0;
+            // vendor_type must match consultant flag for order filtering to work
+            $vendor->vendor_type = ($vendor->consultant == 1) ? 1 : ($request->vendor_type ?? 0);
+            // auto-enable all 3 services when registering as consultant
+            if ($vendor->consultant == 1) {
+                $vendor->video_call = $request->video_call ?? 1;
+                $vendor->voice_call = $request->voice_call ?? 1;
+                $vendor->chat       = $request->chat       ?? 1;
+            }
             $vendor->save();
             $permission_details = PermissionsOld::whereIn('id', [1,2,3,12,17,18,19,20,21])->get();
             if ($vendor_registration_documents->count() > 0) {
@@ -1621,6 +1635,35 @@ class VendorController extends BaseController{
             UserVendor::create(['user_id' => $user->id, 'vendor_id' => $vendor->id]);
             foreach ($permission_details as $permission_detail) {
                 UserPermissions::create(['user_id' => $user->id, 'permission_id' => $permission_detail->id]);
+            }
+
+            // Auto-create videocall, voicecall, chat products for consultant vendors
+            if ($vendor->consultant == 1) {
+                $slugs = ['videocall', 'voicecall', 'chat'];
+                foreach ($slugs as $slug) {
+                    $category = \App\Models\Category::where('slug', $slug)->first();
+                    if ($category) {
+                        $productController = new \App\Http\Controllers\Client\ProductController();
+                        $product_data = [
+                            'vendor_id'                => $vendor->id,
+                            'type_id'                  => 1,
+                            'category'                 => $category->id,
+                            'product_name'             => $vendor->name . $vendor->id . $slug,
+                            'sku'                      => $vendor->name . $vendor->id . $slug,
+                            'url_slug'                 => $vendor->name . $vendor->id . $slug,
+                            'from_vendor_registration' => 1,
+                        ];
+                        $newRequest = new \Illuminate\Http\Request();
+                        $newRequest->merge($product_data);
+                        $product_id = $productController->store($newRequest);
+                        $product = \App\Models\Product::find($product_id);
+                        if ($product) {
+                            $product->is_live = 1;
+                            $product->slug    = $slug;
+                            $product->save();
+                        }
+                    }
+                }
             }
 
             $getAdditionalPreference = getAdditionalPreference(['is_gst_required_for_vendor_registration', 'is_baking_details_required_for_vendor_registration', 'is_advance_details_required_for_vendor_registration', 'is_vendor_category_required_for_vendor_registration']);

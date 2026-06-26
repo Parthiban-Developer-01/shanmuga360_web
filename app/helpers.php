@@ -471,8 +471,9 @@ if (! function_exists('sendNotificationToCustomer')) {
     function sendNotificationToCustomer($devices,$order_number=''){
         $client_preferences = ClientPreference::select('fcm_server_key','favicon')->first();
         if (!empty($devices) && !empty($client_preferences->fcm_server_key)) {
+            $registrationIds = is_array($devices) ? $devices : [$devices];
             $data = [
-                "registration_ids" => $devices,
+                "registration_ids" => $registrationIds,
                 "notification" => [
                     'title'     => 'Order Received',
                     'body'      => 'Your order no. #'.$order_number.' has been received!',
@@ -979,7 +980,7 @@ if (!function_exists('SplitTime')) {
         $EndTime = strtotime($EndTime); //Get Timestamp
         $AddMins = $Duration * 60;
         $endtm = 0;
-        while ($StartTime <= $EndTime) {
+        while ($StartTime < $EndTime) {
             $endtm = $StartTime + $AddMins;
             if ($endtm>$EndTime) {
                 $endtm = $EndTime;
@@ -1267,7 +1268,7 @@ if (!function_exists('SplitTimeTemp')) {
     $AddMins = $Duration * 60;
         $endtm = 0;
 
-        while ($StartTime <= $EndTime) {
+        while ($StartTime < $EndTime) {
             $endtm = $StartTime + $AddMins;
             if ($endtm>$EndTime) {
                 $endtm = $EndTime;
@@ -1311,17 +1312,19 @@ if (!function_exists('findSlot')) {
         }
         if (isset($slots) && count((array)$slots)>0) {
             $time = explode(' - ', $slots[0]['value']);
+            $slotStart = trim($time[0]);
+            $ts = strtotime($myDate . 'T' . $slotStart);
 
             if ($api != 'api') {
                 if($api == 'webFormet'){ // webFormet for geting date and time
                     return ['date'=>$myDate,
-                            'time'=>$time[0],
-                            'datetime'=>date('d M, Y h:i:A', strtotime($myDate.'T'.$time[0]))
+                            'time'=>$slotStart,
+                            'datetime'=> ($ts > 0) ? date('d M, Y h:i:A', $ts) : ''
                         ];
                 }
-                return date('d M, Y h:i:A', strtotime($myDate.'T'.$time[0]));
+                return ($ts > 0) ? date('d M, Y h:i:A', $ts) : '';
             } else {
-                return date('Y-m-d', strtotime($myDate.'T'.$time[0]));
+                return ($ts > 0) ? date('Y-m-d', $ts) : '';
             }
         } else {
             return 0;

@@ -1116,7 +1116,9 @@ class CustomerAuthController extends FrontController
             $vendor->longitude = $request->longitude;
             $vendor->desc = $request->vendor_description;
             $vendor->slug = Str::slug($request->name, "-");
-            $vendor->is_seller = $request->vendor_type ?? 0;
+            $vendor->is_seller   = 0;
+            // if consultant flag is set, vendor_type must also be 1 for order filtering to work
+            $vendor->vendor_type = ($vendor->consultant == 1) ? 1 : ($request->vendor_type ?? 0);
             $vendor->save();
             if($request->vendor_type == 0){
                 $permission_details = PermissionsOld::whereIn('id', [1,2,3,12,17,18,19,20,21]);
@@ -1152,6 +1154,36 @@ class CustomerAuthController extends FrontController
             foreach ($permission_details as $permission_detail) {
                 UserPermissions::create(['user_id' => $user->id, 'permission_id' => $permission_detail->id]);
             }
+
+            // Auto-create videocall, voicecall, chat products for consultant vendors
+            if ($vendor->consultant == 1) {
+                $slugs = ['videocall', 'voicecall', 'chat'];
+                foreach ($slugs as $slug) {
+                    $category = \App\Models\Category::where('slug', $slug)->first();
+                    if ($category) {
+                        $productController = new \App\Http\Controllers\Client\ProductController();
+                        $product_data = [
+                            'vendor_id'               => $vendor->id,
+                            'type_id'                 => 1,
+                            'category'                => $category->id,
+                            'product_name'            => $vendor->name . $vendor->id . $slug,
+                            'sku'                     => $vendor->name . $vendor->id . $slug,
+                            'url_slug'                => $vendor->name . $vendor->id . $slug,
+                            'from_vendor_registration' => 1,
+                        ];
+                        $newRequest = new \Illuminate\Http\Request();
+                        $newRequest->merge($product_data);
+                        $product_id = $productController->store($newRequest);
+                        $product = \App\Models\Product::find($product_id);
+                        if ($product) {
+                            $product->is_live = 1;
+                            $product->slug    = $slug;
+                            $product->save();
+                        }
+                    }
+                }
+            }
+
             // vendor additional data
             $this->addDataSaveVendor($request , $vendor->id);
 

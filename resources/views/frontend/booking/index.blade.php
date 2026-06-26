@@ -176,6 +176,8 @@
             margin-left: 15px !important;
             top: 50px;
             left: 0;
+            bottom: 0;
+            height: calc(100vh - 50px);
         }
 
         body .alFullMapForm .scheduled-footer .btn {
@@ -188,14 +190,15 @@
 
         /* body .alFullMapForm .scheduled-footer .btn:hover{ } */
         .booking-experienceNew {
-            background-color: #fff;
+            position: absolute;
+            top: 0;
             left: 0;
-            height: 100%;
-            /* height: auto; */
+            right: 0;
+            bottom: 0;
+            background-color: #fff;
             overflow-x: hidden;
-            overflow-y: scroll;
-            width: 100%;
-            padding-bottom:30px;
+            overflow-y: auto;
+            padding-bottom: 30px;
         }
 
         .slick_bid_ride .slick-items{
@@ -316,6 +319,92 @@ input[type=number]::-webkit-outer-spin-button {
 
 .text-loader i {
     font-size: 16px !important;
+}
+
+/* Vehicle card redesign */
+.vehicle-list-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 16px 6px;
+    border-bottom: 1px solid #f0f0f0;
+}
+a.vehical-view-box {
+    display: flex !important;
+    align-items: center;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid #f2f2f2;
+    text-decoration: none;
+    color: #222;
+    transition: background 0.15s ease;
+    background: #fff;
+}
+a.vehical-view-box:hover,
+a.vehical-view-box.active {
+    background: #f0f7ff;
+    text-decoration: none;
+    color: #222;
+    border-left: 3px solid var(--theme-deafult);
+}
+.veh-img-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: #f4f6fb;
+    border: 1px solid #e5e8ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+    overflow: hidden;
+}
+.veh-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+}
+.veh-info {
+    flex: 1;
+    min-width: 0;
+}
+.veh-info .veh-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.veh-info .veh-desc {
+    font-size: 12px;
+    color: #999;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.veh-price-col {
+    flex-shrink: 0;
+    text-align: right;
+    margin-left: 8px;
+}
+.veh-price-col .veh-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--theme-deafult);
+    display: block;
+    white-space: nowrap;
+}
+.veh-price-col .veh-arrow {
+    color: #ccc;
+    font-size: 11px;
+    margin-top: 2px;
+    display: block;
 }
     </style>
     <section id="alTaxiBookingWrapper" class="cab-booking pt-0 pb-0">
@@ -676,26 +765,21 @@ input[type=number]::-webkit-outer-spin-button {
         </script>
         <script type="text/template" id="products_template">
             <% if(results != ''){ %>
+            <div class="vehicle-list-header">{{ __('Available Vehicles') }}</div>
             <% _.each(results, function(result, key){%>
-                <a class="vehical-view-box d-flex align-items-center no-gutters px-2" href="javascript:void(0)" data-product_id="<%= result.id %>">
-                    <div class="col-2 vehicle-icon">
-                        <img class='img-fluid' src='<%= result.image_url %>'>
+                <a class="vehical-view-box" href="javascript:void(0)" data-product_id="<%= result.id %>">
+                    <div class="veh-img-wrap">
+                        <img src='<%= result.image_url %>' alt='<%= result.name %>'>
                     </div>
-                    <div class="col-10">
-
-                        <div class="row no-gutters">
-                            <div class="col vehicle-details">
-                                <h4 class="m-0"><b><%= result.name %></b></h4>
-                               <h6 class="m-0"><%= result.description %></h6>
-                            </div>
-                            <div class="col ride-price pl-2 text-right">
-                            <p class="mb-0"><b>{{Session::get('currencySymbol')}}<%= result.tags_price%></b></p>
-                            </div>
-                        </div>
-
+                    <div class="veh-info">
+                        <p class="veh-name"><%= result.name %></p>
+                        <p class="veh-desc"><%= result.description %></p>
+                    </div>
+                    <div class="veh-price-col">
+                        <span class="veh-price">{{Session::get('currencySymbol')}}<%= result.tags_price %></span>
+                        <span class="veh-arrow"><i class="fa fa-chevron-right"></i></span>
                     </div>
                 </a>
-                <hr class="m-0">
             <% }); %>
             <% }else{ %>
                 <div class="col-12 vehicle-details text-center">
@@ -1137,18 +1221,15 @@ input[type=number]::-webkit-outer-spin-button {
             <input type="hidden" name="friendPhoneNumber" value="<%= result.friend_phone_name %>">
         </div>
 
-    </div>
     <span id="show_error_of_booking" class="error"></span>
 
     <div class="payment-promo-container p-2">
-    <% if(result.tags_price > 0){ %>
-        <h4 class="d-flex align-items-center justify-content-between mb-2 cab_payment_method_selection"  data-toggle="modal" data-target="#payment_modal">
+        <h4 class="d-flex align-items-center justify-content-between mb-2 cab_payment_method_selection" style="display:flex !important; min-height:44px; background:#f8f9fa; border:1px solid #e0e0e0; border-radius:6px; padding:10px 12px; cursor:pointer; color:#333;">
             <span id="payment_type">
-                <i class="fa fa-money" aria-hidden="true"></i> {{__('Cash')}}
+                <i class="fa fa-money mr-2" aria-hidden="true"></i> {{__('Cash')}}
             </span>
             <i class="fa fa-angle-down" aria-hidden="true"></i>
         </h4>
-    <% } %>
         <div class="row">
             <div class="col-12">
             <%
@@ -1165,10 +1246,12 @@ input[type=number]::-webkit-outer-spin-button {
             </div>-->
         </div>
     </div>
+
+    </div>
 </script>
 
                 <script type="text/template" id="payment_methods_template">
-    <% if(payment_options != '') { %>
+    <% if(payment_options && payment_options.length > 0) { %>
         <form method="POST" id="cab_payment_method_form">
             @csrf
             @method('POST')
@@ -1723,6 +1806,9 @@ input[type=number]::-webkit-outer-spin-button {
     @if (in_array('payphone', $client_payment_options))
         <script src="https://pay.payphonetodoesposible.com/api/button/js?appId={{ $payphone_id }}"></script>
     @endif
+    @if (in_array('razorpay', $client_payment_options))
+        <script type="text/javascript" src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    @endif
     @if (in_array('khalti', $client_payment_options))
         <script src="https://khalti.s3.ap-south-1.amazonaws.com/KPG/dist/2020.12.17.0.0.0/khalti-checkout.iffe.js"></script>
     @endif
@@ -1867,7 +1953,7 @@ input[type=number]::-webkit-outer-spin-button {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"
         integrity="sha512-qTXRIMyZIFb8iQcfjXWCO8+M5Tbc38Qi5WzdPOYZHIlZpzBHG3L3by84BBBOiRGiEb7KKtAOAs5qYdUiZiQNNQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ asset('js/cab_booking.js') }}"></script>
+    <script src="{{ asset('js/cab_booking.js') }}?v={{ filemtime(public_path('js/cab_booking.js')) }}"></script>
     <script src="{{ asset('js/biding.js') }}"></script>
     <script src="{{asset('assets/libs/flatpickr/flatpickr.min.js')}}"></script>
 

@@ -121,7 +121,7 @@
                             </div>
 
 
-                            <div  style="display:{{(($themeId==3)?'block':'none')}}" class="card changeIcon">
+                            <div  style="display:{{(($themeId==3 || $themeId==6)?'block':'none')}}" class="card changeIcon">
                                 <div class="card-body al_custom_control">
                                     {{-- <h3 class="header-title">{{ __("Change Theme Icon") }}</h3> --}}
                                     <div class="row">
@@ -156,22 +156,24 @@
                                 <h4 class="header-title">{{ __("Home Page Style") }}</h4>
                                 <div class="row mt-3">
                                     @foreach($homepage_style_options as $homepage_style)
-                                        @if (!($client_preference_detail->business_type == "emart" && ($homepage_style->name == "On Demand Service" || $homepage_style->name == "p2p")))
-                                            <div class="col-xl-4 col-lg-6 col-md-6 mb-3 alThemeDemoSec">
-                                                <div class="card mb-0">
-                                                    <div class="card-body p-0">
-                                                        <div class="col-sm-12 custom-control custom-radio radio_new p-0">
-                                                            <input type="radio" {{$homepage_style->is_selected == 1 ? 'checked' : ''}} value="{{$homepage_style->id}}" onchange="submitHomePageForm(this.id)" id="{{$homepage_style->id}}" name="home_styles" class="custom-control-input " }}>
-                                                            <label class="custom-control-label" for="{{$homepage_style->id}}">
-                                                                <span class="card-img-top img-fluid" style="background-image: url( {{('../images/'.$homepage_style->image)}})"></span>
-                                                                <!-- <img  src="{{url('images/'.$homepage_style->image)}}" alt="Card image cap"> -->
+                                        @if($homepage_style->is_selected == 1)
+                                            @if (!($client_preference_detail->business_type == "emart" && ($homepage_style->name == "On Demand Service" || $homepage_style->name == "p2p")))
+                                                <div class="col-xl-4 col-lg-6 col-md-6 mb-3 alThemeDemoSec">
+                                                    <div class="card mb-0">
+                                                        <div class="card-body p-0">
+                                                            <div class="col-sm-12 custom-control custom-radio radio_new p-0">
+                                                                <input type="radio" {{$homepage_style->is_selected == 1 ? 'checked' : ''}} value="{{$homepage_style->id}}" onchange="submitHomePageForm(this.id)" id="{{$homepage_style->id}}" name="home_styles" class="custom-control-input " }}>
+                                                                <label class="custom-control-label" for="{{$homepage_style->id}}">
+                                                                    <span class="card-img-top img-fluid" style="background-image: url( {{('../images/'.$homepage_style->image)}})"></span>
+                                                                    <!-- <img  src="{{url('images/'.$homepage_style->image)}}" alt="Card image cap"> -->
 
-                                                            </label>
+                                                                </label>
+                                                            </div>
                                                         </div>
                                                     </div>
+                                                    <span class="alTemplateName mt-3 w-100">{{$homepage_style->name}}</span>
                                                 </div>
-                                                <span class="alTemplateName mt-3 w-100">{{$homepage_style->name}}</span>
-                                            </div>
+                                            @endif
                                         @endif
                                     @endforeach
                                 </div>
@@ -1165,8 +1167,8 @@ $(document).on('click', '.deletePickupSection', function() {
                        $('.changeIcon').hide();
                        $('.changeIconOnTheme4').show();
                    } else if(response.theme == 6){
-                       $('.changeIcon').hide();
-                       $('.changeIconOnTheme4').show();
+                       $('.changeIconOnTheme4').hide();
+                       $('.changeIcon').show();
                    }else{
                         $('.changeIcon').hide();
                         $('.changeIconOnTheme4').hide();

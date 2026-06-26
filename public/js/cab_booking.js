@@ -19,11 +19,13 @@ var stripe_payment_method = null;
                         var selected = $('#pickup_now_bid').attr("data-payment_method");
                         $("#payment_modal_bid .modal-body").append(payment_methods_template({payment_options: response.data, type:type}));
                         $("#payment_modal_bid .select_cab_payment_method[value='"+selected+"']").prop("checked", true);
+                        $("#payment_modal_bid").modal('show');
                     }
                     else{
                         var selected = $('#pickup_now').attr("data-payment_method");
                         $("#payment_modal .modal-body").append(payment_methods_template({payment_options: response.data, type:type}));
                         $("#payment_modal .select_cab_payment_method[value='"+selected+"']").prop("checked", true);
+                        $("#payment_modal").modal('show');
                     }
                 }
             }
@@ -1278,13 +1280,15 @@ $(document).ready(function () {
                 if(response.status == 'Success'){
                     $('#cab_booking_promo_code_list_main_div').html('');
                     if(response.data.length != 0){
-                        $('.promo-box').removeClass('d-none');
                         $('.cab-detail-box').addClass('d-none');
+                        $('.promo-box').removeClass('d-none');
+                        $('.booking-experienceNew').scrollTop(0);
                         let cab_booking_promo_code_template = _.template($('#cab_booking_promo_code_template').html());
                         $("#cab_booking_promo_code_list_main_div").append(cab_booking_promo_code_template({promo_codes: response.data, vendor_id:vendor_id, product_id:product_id, amount:amount})).show();
                     }else{
-                        $('.promo-box').removeClass('d-none');
                         $('.cab-detail-box').addClass('d-none');
+                        $('.promo-box').removeClass('d-none');
+                        $('.booking-experienceNew').scrollTop(0);
                         let cab_booking_promo_code_template = _.template($('#cab_booking_promo_code_template').html());
                         $("#cab_booking_promo_code_list_main_div").html(no_coupon_available_message).show();
                     }
@@ -1345,6 +1349,7 @@ $(document).ready(function () {
                 if(response.status == 'Success'){
                     $('.promo-box').addClass('d-none');
                     $('.cab-detail-box').removeClass('d-none');
+                    $('.booking-experienceNew').scrollTop(0);
                     $('#promo_code_list_btn_cab_booking').hide();
                     $('#remove_promo_code_cab_booking_btn').show();
                     let real_amount = $('.cab-detail-box #real_amount').text();
@@ -1388,6 +1393,7 @@ $(document).ready(function () {
     $(document).on("click",".close-promo-code-detail-box",function() {
         $('.promo-box').addClass('d-none');
         $('.cab-detail-box').removeClass('d-none');
+        $('.booking-experienceNew').scrollTop(0);
     });
 
     $(document).on("click",".close-cab-detail-box",function() {
@@ -1399,7 +1405,9 @@ $(document).ready(function () {
         $('.scheduled-ride-list').attr("style", "display: none !important");
     });
     $(document).on("click",".vehical-view-box",function() {
-        let product_id = $(this).data('product_id');
+        $('.vehical-view-box').removeClass('active');
+        $(this).addClass('active');
+        let product_id = $(this).attr('data-product_id');
         getVehicleDetail(product_id);
     });
     $(document).on("click",".category-view-box",function() {
@@ -1463,8 +1471,11 @@ $(document).ready(function () {
             dataType: 'json',
             data: {locations:locations,rider_id:rider_id, schedule_date_delivery:schedule_datetime, is_cab_pooling:is_cab_pooling, no_seats_for_pooling:no_seats_for_pooling,recurringformPost,rental_hour:parseInt(rentalHr)},
             url: get_product_detail+'/'+product_id,
+            error: function(xhr) {
+                remove_spinner('.cab-booking-loader');
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to load vehicle details. Please try again. (' + xhr.status + ')' });
+            },
             success: function(response) {
-                console.log({response});
                 remove_spinner('.cab-booking-loader');
                 if(response.status == 'Success'){
                     $('#cab_detail_box').html('');
@@ -1494,7 +1505,9 @@ $(document).ready(function () {
 
                             let cab_detail_box_template = _.template($('#cab_detail_box_template').html());
                             $("#cab_detail_box").append(cab_detail_box_template(cabData)).show();
+                            console.log('[cab] payment h4 count:', $('#cab_detail_box .cab_payment_method_selection').length, 'display:', $('#cab_detail_box .cab_payment_method_selection').css('display'));
                         }
+                        $('.booking-experienceNew').scrollTop(0);
 
                         if($('input[name="is_cab_pooling_radio"]:checked').val() == 0 || $('input[name="is_cab_pooling_radio"]:checked').val() === undefined)
                         {

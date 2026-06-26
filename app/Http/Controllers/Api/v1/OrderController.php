@@ -2373,6 +2373,19 @@ class OrderController extends BaseController
         $type = $request->has('type') ? $request->type : 'active';
         $orders = OrderVendor::where('user_id', $user->id)->with('products')->orderBy('id', 'DESC');
 
+        $serviceType = $request->header('service_type');
+        if ($serviceType === 'consultant') {
+            $orders->whereHas('vendor', function ($q) {
+                $q->where('consultant', 1);
+            });
+        } else {
+            $orders->whereHas('vendor', function ($q) {
+                $q->where(function ($q2) {
+                    $q2->whereNull('consultant')->orWhere('consultant', 0);
+                });
+            });
+        }
+
         $additionalPreference =getAdditionalPreference(['is_service_product_price_from_dispatch']);
         switch ($type) {
             case 'pending': // which order not assign yet in driver
@@ -2674,7 +2687,7 @@ class OrderController extends BaseController
                         $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
                         $q->where('language_id', $language_id);
                     },
-                    'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.coupon', 'address', 'vendors.products.productRating', 'vendors.allStatus',
+                    'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.products.prescription', 'vendors.coupon', 'address', 'vendors.products.productRating', 'vendors.allStatus',
                     'vendors.tempCart' => function($q){
                         $q->where('is_submitted', 1)->where('is_approved', 0);
                     },
@@ -2711,7 +2724,7 @@ class OrderController extends BaseController
                             $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
                             $q->where('language_id', $language_id);
                         },
-                        'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.coupon', 'address', 'vendors.products.productRating',
+                        'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.products.prescription', 'vendors.coupon', 'address', 'vendors.products.productRating',
                         'vendors.dineInTable.translations' => function ($qry) use ($language_id) {
                             $qry->where('language_id', $language_id);
                         }, 'vendors.dineInTable.category',
@@ -2835,6 +2848,7 @@ class OrderController extends BaseController
                             $product->address = '';
                         }
                         $product->product_name = isset($product->translation)?$product->translation->title:$product->product_name;
+                        $product->slug = $product->product->slug ?? null;
                         //till here
                         $product->scheduled_date_time = (($product->scheduled_date_time!=null)?dateTimeInUserTimeZone($product->scheduled_date_time, $user->timezone):null);
                         $product_addons = [];
@@ -2877,6 +2891,16 @@ class OrderController extends BaseController
                         }
 
                         $product->product_addons = $product_addons;
+                        
+                        $prescriptionImages = [];
+                        foreach ($product->prescription as $pres) {
+                            if ($pres->order_id != $order_id) continue;
+                            $presData = $pres->prescription;
+                            if (!empty($presData['proxy_url']) && !empty($presData['image_path'])) {
+                                $prescriptionImages[] = $presData['proxy_url'] . '500/500' . $presData['image_path'];
+                            }
+                        }
+                        $product->prescription_images = $prescriptionImages;
                         if(auth()->user()->is_admin){
                             $product->price = $product->price - $product->markup_price;
                         }else{
@@ -2893,6 +2917,7 @@ class OrderController extends BaseController
                             'qty'                 => $product->quantity,
                             'product_id'          => $product->product_id,
                             'title'               => $product->product_name,
+                            'slug'                => $product->slug,
                             'scheduled_date_time' => $product->scheduled_date_time,
                             'schedule_slot'       => $product->schedule_slot ?? null,
                         ];
@@ -4817,7 +4842,7 @@ class OrderController extends BaseController
                         $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
                         $q->where('language_id', $language_id);
                     },
-                    'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.coupon', 'address', 'vendors.products.productRating', 'vendors.allStatus',
+                    'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.products.prescription', 'vendors.coupon', 'address', 'vendors.products.productRating', 'vendors.allStatus',
                     'vendors.tempCart' => function($q){
                         $q->where('is_submitted', 1)->where('is_approved', 0);
                     },
@@ -4854,7 +4879,7 @@ class OrderController extends BaseController
                             $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
                             $q->where('language_id', $language_id);
                         },
-                        'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.coupon', 'address', 'vendors.products.productRating',
+                        'vendors.products.pvariant.vset.optionData.trans', 'vendors.products.addon', 'vendors.products.prescription', 'vendors.coupon', 'address', 'vendors.products.productRating',
                         'vendors.dineInTable.translations' => function ($qry) use ($language_id) {
                             $qry->where('language_id', $language_id);
                         }, 'vendors.dineInTable.category',

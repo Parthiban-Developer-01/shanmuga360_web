@@ -504,9 +504,25 @@ $timezone = Auth::user()->timezone;
                                                 @endif
                                             </p>
 
-                                            @foreach ($product->prescription as $pres)
-                                            <br><a target="_blank" href="{{ $pres ? @$pres->prescription['proxy_url'] . '500/500' . @$pres->prescription['image_path'] : '' }}">{{ $product->prescription ? 'Prescription' : '' }}</a>
-                                            @endforeach
+                                            @php
+                                                $presUrls = [];
+                                                foreach ($product->prescription as $pres) {
+                                                    $url = $pres ? @$pres->prescription['proxy_url'] . '500/500' . @$pres->prescription['image_path'] : '';
+                                                    if ($url) $presUrls[] = $url;
+                                                }
+                                            @endphp
+                                            @if(count($presUrls) > 0)
+                                            <div class="mt-2">
+                                                <button type="button" class="btn btn-sm btn-info"
+                                                    onclick="showPrescriptionModal({{ json_encode($presUrls) }})">
+                                                    <i class="fa fa-file-image-o mr-1"></i>
+                                                    {{ __('View Prescription') }}
+                                                    @if(count($presUrls) > 1)
+                                                        ({{ count($presUrls) }})
+                                                    @endif
+                                                </button>
+                                            </div>
+                                            @endif
 
                                             <p class="p-0 m-0">
                                                 {{ substr($product->product_variant_sets, 0, -2) }}
@@ -1087,6 +1103,15 @@ $timezone = Auth::user()->timezone;
                 </p>
                 @endif
 
+                @if ($order->scheduled_date_time && $order->scheduled_slot)
+                <p class="mb-2 text-danger"><span class="fw-semibold me-2">{{ __('Appointment Date') }} :</span>
+                    {{ date('Y-m-d', strtotime(dateTimeInUserTimeZone($order->scheduled_date_time, $timezone))) }}
+                </p>
+                <p class="mb-2 text-danger"><span class="fw-semibold me-2">{{ __('Appointment Slot') }} :</span>
+                    {{ $order->scheduled_slot }}
+                </p>
+                @endif
+
                 @if ($order->schedule_pickup)
                 <p class="mb-2 text-danger"><span class="fw-semibold me-2">{{ __('Schedule Pickup') }}
                         :</span>
@@ -1478,6 +1503,53 @@ $timezone = Auth::user()->timezone;
         </div>
       </div>
 
+
+    <!-- Prescription Modal -->
+    <div id="prescriptionModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="prescriptionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="prescriptionModalLabel">{{ __('Prescription') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="prescriptionModalBody" style="max-height:75vh; overflow-y:auto;">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background:none; border:1px solid #6c757d; color:#6c757d;" data-dismiss="modal">{{ __('Close') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    function showPrescriptionModal(images) {
+        var body = document.getElementById('prescriptionModalBody');
+        body.innerHTML = '';
+        images.forEach(function(url, index) {
+            var wrapper = document.createElement('div');
+            wrapper.style.cssText = 'margin-bottom:16px; text-align:center;';
+            if (images.length > 1) {
+                var label = document.createElement('p');
+                label.style.cssText = 'font-weight:600; margin-bottom:6px;';
+                label.textContent = '{{ __("Prescription") }} ' + (index + 1) + ' / ' + images.length;
+                wrapper.appendChild(label);
+            }
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = '{{ __("Prescription") }}';
+            img.style.cssText = 'max-width:100%; border:1px solid #dee2e6; border-radius:6px;';
+            var link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.title = '{{ __("Open full size") }}';
+            link.appendChild(img);
+            wrapper.appendChild(link);
+            body.appendChild(wrapper);
+        });
+        $('#prescriptionModal').modal('show');
+    }
+    </script>
 
     <script src="{{asset('assets/libs/sweetalert2/sweetalert2.min.js')}}"></script>
     <script>

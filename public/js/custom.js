@@ -1072,6 +1072,20 @@ async function checkSlotValidation() {
 }
 $(document).on("click", "#order_placed_btn", async function () {
 
+    if (typeof vendorType !== 'undefined' && vendorType === 'consultant') {
+        var consultantTaskType = $("input[name='task_type']").val();
+        var consultantDate = $("#schedule_datetime").val();
+        var consultantSlot = $("#slot").val();
+        if (consultantTaskType !== 'schedule' || !consultantDate) {
+            Swal.fire({ icon: 'error', title: 'Oops...', text: 'Please click Schedule and select a date before booking.' });
+            return false;
+        }
+        if (!consultantSlot || consultantSlot === '') {
+            Swal.fire({ icon: 'error', title: 'Oops...', text: 'Please select a time slot before booking.' });
+            return false;
+        }
+    }
+
     $('.adone_item .item').each(function (index, element) {
         let min = $(this).data('min');
         let max = $(this).data('max');
@@ -1107,7 +1121,7 @@ $(document).on("click", "#order_placed_btn", async function () {
         Swal.fire({
             icon: 'error',
             title: 'Oops...',
-            text: 'kindly select a prescription!',
+            text: 'kindly upload a prescription!',
             //footer: '<a href="">Why do I have this issue?</a>'
         })
         return false;
@@ -1308,19 +1322,20 @@ $(document).on("click", "#order_placed_btn", async function () {
 
     if (cartAmount == 0) {
         var params = [specific_instructions, task_type, schedule_dropoff, schedule_pickup, schedule_dt, comment_for_pickup_driver, comment_for_dropoff_driver, comment_for_vendor, delivery_type, slot, address];
-        // Save Cart Page Detail Forcely If user is paying from his cart.
-        var checkParam = saveCartPageDetails(params);
-        if (checkParam != false) {
-            placeOrder(address, 1, '', tip, delivery_type, other_taxes_string); // Adready Added
-            return false;
-        }
+        // Save cart schedule first, then place order only after save succeeds
+        saveCartPageDetails(params).then(function(success) {
+            if (success) {
+                placeOrder(address, 1, '', tip, delivery_type, other_taxes_string);
+            }
+        });
+        return false;
     } else {
         $.ajax({
             type: "POST",
             dataType: 'json',
             url: update_cart_schedule,
             data: {
-                specific_instructions: specific_instructions, task_type: task_type, schedule_dropoff: schedule_dropoff, schedule_pickup: schedule_pickup, schedule_dt: schedule_dt, comment_for_pickup_driver: comment_for_pickup_driver, comment_for_dropoff_driver: comment_for_dropoff_driver, comment_for_vendor: comment_for_vendor, delivery_type: delivery_type, slot: slot, dropoff_scheduled_slot: slot_dropoff, address: address, payable_amount: cartAmount
+                specific_instructions: specific_instructions, task_type: task_type, schedule_dropoff: schedule_dropoff, schedule_pickup: schedule_pickup, schedule_dt: schedule_dt, comment_for_pickup_driver: comment_for_pickup_driver, comment_for_dropoff_driver: comment_for_dropoff_driver, comment_for_vendor: comment_for_vendor, delivery_type: delivery_type, slot: slot, dropoff_scheduled_slot: slot_dropoff, address: address, payable_amount: cartAmount, check_prescription: 1
             }
             , success: function (response) {
                 $(".error_prescription").attr("style", "display:none");
@@ -1343,10 +1358,17 @@ $(document).on("click", "#order_placed_btn", async function () {
                     });
                     return false;
                 } else if (response.status == "error_prescription") {
-                    $.each(response.presciptionProducts, function (key, product_id) {
-                        $("#error_prescription_" + product_id).attr("style", "display:block");
+                    $.each(response.prescriptionProducts, function (key, product_id) {
+                        if ($("#error_prescription_" + product_id).length) {
+                            $("#error_prescription_" + product_id).attr("style", "display:block");
+                        }
                     });
-
+                    Swal.fire({
+                        title: 'Prescription Required',
+                        text: 'Please upload a valid prescription for the required products before placing your order.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
                     return false;
                 } else if (response.status == "Pending") {
                     window.location.replace(verifyaccounturl);
@@ -1409,20 +1431,20 @@ $(document).on("click", "#order_placed_btn", async function () {
 
 function saveCartPageDetails(...params) {
     var param = params.toString().split(',');
-    $.ajax({
-        type: "POST",
-        dataType: 'json',
-        url: update_cart_schedule,
-        data: { specific_instructions: param[0], task_type: param[1], schedule_dropoff: param[2], schedule_pickup: param[3], schedule_dt: param[4], comment_for_pickup_driver: param[5], comment_for_dropoff_driver: param[6], comment_for_vendor: param[7], delivery_type: param[8], slot: param[9], address: param[10] },
-        success: function (response) {
-            if (response.status == "Success") {
-                return true
-            } else {
-                return false;
+    return new Promise(function(resolve) {
+        $.ajax({
+            type: "POST",
+            dataType: 'json',
+            url: update_cart_schedule,
+            data: { specific_instructions: param[0], task_type: param[1], schedule_dropoff: param[2], schedule_pickup: param[3], schedule_dt: param[4], comment_for_pickup_driver: param[5], comment_for_dropoff_driver: param[6], comment_for_vendor: param[7], delivery_type: param[8], slot: param[9], address: param[10] },
+            success: function (response) {
+                resolve(response.status == "Success");
+            },
+            error: function() {
+                resolve(false);
             }
-        },
+        });
     });
-
 }
 
 $(document).delegate("#topup_wallet_btn", "click", function () {
@@ -5131,6 +5153,9 @@ $(document).on('click', '.prescription_btn', function (e) {
 
 $(document).on('click', '.submitPrescriptionForm', function (e) {
     e.preventDefault();
+    var $btn = $(this);
+    if ($btn.prop('disabled')) return false;
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Uploading...');
     var form = document.getElementById('save_prescription_form');
     var formData = new FormData(form);
     var route_uri = "add/product/prescription";
@@ -5153,7 +5178,6 @@ $(document).on('click', '.submitPrescriptionForm', function (e) {
                 $(".loader_box").show();
             },
             success: function (response) {
-
                 if (response.status == 'success') {
                     $(".modal .close").click();
                     location.reload();
@@ -5165,8 +5189,11 @@ $(document).on('click', '.submitPrescriptionForm', function (e) {
             },
             complete: function () {
                 $('.loader_box').hide();
+                $btn.prop('disabled', false).html('Submit');
             }
         });
+    } else {
+        $btn.prop('disabled', false).html('Submit');
     }
 });
 

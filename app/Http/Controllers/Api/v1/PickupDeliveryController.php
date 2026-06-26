@@ -690,9 +690,13 @@ class PickupDeliveryController extends BaseController{
                //Send sendNotificationToCustomer
                if (isset($request->schedule_time) && !empty($request->schedule_time))
                {
-                   $order_number = $order_place['data']->order_number??$order_place['data']['order_number'];
-                   $device_token = UserDevice::whereUserId($user->id)->orderBy('id','desc')->value('device_token');
-                   sendNotificationToCustomer($device_token,$order_number);
+                   try {
+                       $order_number = $order_place['data']->order_number??$order_place['data']['order_number'];
+                       $device_token = UserDevice::whereUserId($user->id)->orderBy('id','desc')->value('device_token');
+                       sendNotificationToCustomer($device_token,$order_number);
+                   } catch(\Exception $notifEx) {
+                       \Log::error('Schedule ride notification failed: '.$notifEx->getMessage());
+                   }
                }
 
                return  $order_place;

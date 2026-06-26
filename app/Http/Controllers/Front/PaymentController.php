@@ -95,6 +95,12 @@ class PaymentController extends FrontController{
         }elseif(@$getAdditionalPreference['is_cod_payment']==1){
             $payment_options = PaymentOption::select('id', 'code', 'title', 'credentials')->where('status', 1)->where('id', '=', 1)->get();
         }
+        // Consultant service: only online payment, no COD (Pay After Service)
+        if ($serviceType == 'consultant') {
+            $payment_options = $payment_options->reject(function ($option) {
+                return $option->code == 'cod';
+            });
+        }
         //till here
         foreach ($payment_options as $k => $payment_option) {
             if(((in_array($payment_option->code, $ex_codes)) || (!empty($payment_option->credentials)))){

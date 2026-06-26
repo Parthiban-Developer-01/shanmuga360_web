@@ -1833,6 +1833,13 @@ var stripe_ideal_publishable_key = '{{ $stripe_ideal_publishable_key }}';
         var schedule_slot = $('#slot').val();
         var vendor_id = $('#vendor_id').val();
 
+        if (typeof vendorType !== 'undefined' && vendorType === 'consultant') {
+            if (!schedule_slot || schedule_slot === '') {
+                $('#order_placed_btn').attr("disabled", true);
+                return;
+            }
+        }
+
         $.ajax({
             type: "GET",
             data: {
