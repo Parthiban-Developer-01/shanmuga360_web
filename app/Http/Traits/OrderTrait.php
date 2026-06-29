@@ -498,15 +498,18 @@ trait OrderTrait
                         $service_types = ['on_demand', 'rental'];
                         if(@in_array($dispatch_domain['service_type'], $service_types))
                         {
+                            if (empty($cus_address)) {
+                                \Log::warning('OrderTrait: cus_address is null for order ' . $order->id . ' address_id=' . $order->address_id);
+                            }
                             $tasks[] = array(
                                 'task_type_id' => 2,
-                                'latitude' => $cus_address->latitude ?? '',
-                                'longitude' => $cus_address->longitude ?? '',
+                                'latitude' => ($cus_address && $cus_address->latitude) ? $cus_address->latitude : '',
+                                'longitude' => ($cus_address && $cus_address->longitude) ? $cus_address->longitude : '',
                                 'short_name' => '',
-                                'address' => $cus_address->address ?? '',
-                                'post_code' => $cus_address->pincode ?? '',
+                                'address' => ($cus_address && $cus_address->address) ? $cus_address->address : '',
+                                'post_code' => ($cus_address && $cus_address->pincode) ? $cus_address->pincode : '',
                                 'barcode' => '',
-                                'flat_no' => $cus_address->house_number ?? null,
+                                'flat_no' => ($cus_address && $cus_address->house_number) ? $cus_address->house_number : null,
                                 'email' => $customer->email ?? null,
                                 'phone_number' => ($customer->dial_code . $customer->phone_number) ?? null,
                             );
