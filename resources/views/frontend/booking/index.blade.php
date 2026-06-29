@@ -191,9 +191,10 @@
             background-color: #fff;
             left: 0;
             height: 100%;
+            max-height: 100vh;
             /* height: auto; */
             overflow-x: hidden;
-            overflow-y: scroll;
+            overflow-y: auto;
             width: 100%;
             padding-bottom:30px;
         }
