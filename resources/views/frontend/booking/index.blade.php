@@ -172,7 +172,7 @@
         }
 
         #alTaxiBookingWrapper {
-            height: calc(100vh - 120px);
+            height: calc(100vh - 185px);
             position: relative;
         }
 
@@ -186,6 +186,8 @@
             top: 0;
             left: 0;
             height: 100%;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
         }
 
