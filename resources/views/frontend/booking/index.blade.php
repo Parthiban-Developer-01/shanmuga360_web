@@ -171,12 +171,21 @@
             display: block
         }
 
+        #alTaxiBookingWrapper {
+            height: calc(100vh - 120px);
+            position: relative;
+        }
+
+        #alTaxiBookingWrapper .alFullMapArea {
+            height: 100% !important;
+        }
+
         .alFullMapForm {
             max-width: 450px !important;
             margin-left: 15px !important;
-            top: 50px;
+            top: 0;
             left: 0;
-            max-height: calc(100vh - 50px);
+            height: 100%;
             overflow: hidden;
         }
 
@@ -193,12 +202,11 @@
             background-color: #fff;
             left: 0;
             height: 100%;
-            max-height: 100vh;
             /* height: auto; */
             overflow-x: hidden;
             overflow-y: auto;
             width: 100%;
-            padding-bottom:30px;
+            padding-bottom: 80px;
         }
 
         .slick_bid_ride .slick-items{
