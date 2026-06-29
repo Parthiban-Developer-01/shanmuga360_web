@@ -176,6 +176,8 @@
             margin-left: 15px !important;
             top: 50px;
             left: 0;
+            max-height: calc(100vh - 50px);
+            overflow: hidden;
         }
 
         body .alFullMapForm .scheduled-footer .btn {
