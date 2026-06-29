@@ -204,11 +204,16 @@
             background-color: #fff;
             left: 0;
             height: 100%;
-            /* height: auto; */
             overflow-x: hidden;
             overflow-y: auto;
             width: 100%;
             padding-bottom: 80px;
+        }
+
+        /* Let booking-experienceNew handle scrolling — don't constrain cab-outer inside it */
+        .booking-experienceNew .cab-outer {
+            height: auto !important;
+            overflow: visible !important;
         }
 
         .slick_bid_ride .slick-items{
