@@ -406,7 +406,7 @@
 
         var latitude = $('#add_edit_address_form #latitude').val();
         var longitude = $('#add_edit_address_form #longitude').val();
-        if(latitude!='' && longitude!='')
+        if(latitude!='' && longitude!='' && parseFloat(latitude) != 0 && parseFloat(longitude) != 0)
         {
             $("#add_edit_address_form").submit();
         }else{
@@ -453,6 +453,18 @@
         let address_id = $('#add_edit_address_form #address_id').val();
         let extra_info = $('#add_edit_address_form #extra_instruction').val();
         let house_number = $('#add_edit_address_form #house_number').val();
+
+        if(latitude=='' || longitude=='' || parseFloat(latitude)==0 || parseFloat(longitude)==0) {
+            Swal.fire({
+                title: "Warning!",
+                text: "Please select address from suggessions or from map.",
+                icon: "warning",
+                button: "OK",
+            });
+            $(".showMapHeader").click();
+            return;
+        }
+
         $.ajax({
             type: "post",
             url: update_address_url.replace(':id', address_id),
