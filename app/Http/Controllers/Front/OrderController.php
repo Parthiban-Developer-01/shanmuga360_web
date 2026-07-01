@@ -1571,6 +1571,9 @@ class OrderController extends FrontController
             $address = UserAddress::where('user_id', $user->id)->where('id', $address_id)->first();
         } else {
             $address = UserAddress::where('user_id', $user->id)->where('is_primary', 1)->first();
+            if(empty($address)){
+                $address = UserAddress::where('user_id', $user->id)->first();
+            }
             $address_id = ($address) ? $address->id : 0;
         }
         $latitude = ($address) ? $address->latitude : '';
@@ -1792,7 +1795,6 @@ class OrderController extends FrontController
 
     public function placeOrder(Request $request, $domain = '')
     {
-
         $primaryCurrency = ClientCurrency::where('is_primary', '=', 1)->first();
         if ($request->payment_option_id == '52') {
             if ($primaryCurrency->currency->iso_code != 'QAR') {
@@ -3902,11 +3904,14 @@ class OrderController extends FrontController
 
     // place Request To Dispatch
     public function placeRequestToDispatch($order, $vendor, $dispatch_domain)
-    {
+    { 
         try {
             $order = Order::find($order);
             $customer = User::find($order->user_id);
             $cus_address = UserAddress::find($order->address_id);
+            if(empty($cus_address)){
+               $cus_address = UserAddress::where('user_id', $customer->id)->first(); 
+            }
             $tasks = array();
 
             $dynamic = uniqid($order->id . $vendor);
