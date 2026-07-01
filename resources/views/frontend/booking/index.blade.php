@@ -172,7 +172,6 @@
         }
 
         #alTaxiBookingWrapper {
-            height: calc(100vh - 185px);
             position: relative;
         }
 
@@ -185,10 +184,19 @@
             margin-left: 15px !important;
             top: 0;
             left: 0;
-            height: 100%;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+        }
+
+        /* On large desktops: fix wrapper to viewport height so map fills screen */
+        @media (min-width: 1200px) {
+            #alTaxiBookingWrapper {
+                height: calc(100vh - 185px);
+            }
+            .alFullMapForm {
+                height: 100%;
+            }
         }
 
         body .alFullMapForm .scheduled-footer .btn {
