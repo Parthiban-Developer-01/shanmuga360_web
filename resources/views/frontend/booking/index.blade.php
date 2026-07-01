@@ -186,7 +186,7 @@
             left: 0;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            overflow: visible;
         }
 
         /* On large desktops: fix wrapper to viewport height so map fills screen */
