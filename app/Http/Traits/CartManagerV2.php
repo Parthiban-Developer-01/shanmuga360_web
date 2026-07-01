@@ -1659,7 +1659,7 @@ trait CartManagerV2
             $scheduled = (object)array(
                 'scheduled_date_time' => (($cart->scheduled_slot) ? date('Y-m-d', strtotime($cart->scheduled_date_time)) : $cart->scheduled_date_time), 'slot' => $cart->scheduled_slot,
             );
-            $cart->deliver_status = $delivery_status;
+            $cart->deliver_status = (session()->get('vendorType') == 'consultant') ? 1 : $delivery_status;
             $cart->vendorCnt = $cartData->count();
             $cart->scheduled = $scheduled;
             $cart->is_recurring_booking = $is_recurring_booking;

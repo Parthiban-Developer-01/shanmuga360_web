@@ -2099,7 +2099,42 @@ class CartController extends BaseController
             $slot = $slots;
         }
 
-        $data = ['data'=>$slots];
+        // Filter out fully-booked slots for consultant delivery type
+        if ($delivery === 'consultant' && !empty($slot) && !empty($request->date)) {
+            $vendorForSlot = Vendor::where('id', $vendorId)->select('orders_per_slot')->first();
+            $ordersPerSlot = $vendorForSlot->orders_per_slot ?? 0;
+
+            // For consultant, default to 1 booking per slot when no limit is configured
+            if ($ordersPerSlot === 0) {
+                $ordersPerSlot = 1;
+            }
+            if ($ordersPerSlot > 0) {
+                $clientTimezone = Client::select('timezone')->first()->timezone ?? 'UTC';
+                $startUTC = Carbon::parse($request->date, $clientTimezone)->startOfDay()->utc()->format('Y-m-d H:i:s');
+                $endUTC   = Carbon::parse($request->date, $clientTimezone)->endOfDay()->utc()->format('Y-m-d H:i:s');
+
+                $orderIds = OrderVendor::where('vendor_id', $vendorId)->pluck('order_id');
+                $bookedCounts = Order::whereIn('id', $orderIds)
+                    ->whereBetween('scheduled_date_time', [$startUTC, $endUTC])
+                    ->whereNotNull('scheduled_slot')
+                    ->selectRaw('scheduled_slot, COUNT(*) as cnt')
+                    ->groupBy('scheduled_slot')
+                    ->pluck('cnt', 'scheduled_slot');
+
+                $slot = array_values(array_filter($slot, function ($item) use ($bookedCounts, $ordersPerSlot) {
+                    $booked = $bookedCounts->get($item['value'] ?? '', 0);
+                    return $booked < $ordersPerSlot;
+                }));
+            }
+        }
+
+       $vendor = Vendor::where('id', $vendorId)->select('show_slot')->with(['slot', 'slotDate'])->first();
+        $is_vendor_closed = 0;
+        if ($vendor && $vendor->show_slot == 0) {
+            $is_vendor_closed = ($vendor->slot->isEmpty() && $vendor->slotDate->isEmpty()) ? 1 : 0;
+        }
+
+        $data = ['data' => $slot, 'is_vendor_closed' => $is_vendor_closed];
 
         return response()->json($data);
     }

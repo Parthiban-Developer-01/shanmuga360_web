@@ -243,6 +243,19 @@ class ClientPreference extends Model
       return $values;
     }
 
+    public function getconsultanticonAttribute($value)
+    {
+      if (!empty($value)) {
+        $ex = checkImageExtension($value);
+        return [
+          'proxy_url'  => \Config::get('app.IMG_URL1'),
+          'image_path' => \Config::get('app.IMG_URL2').'/'.\Storage::disk('s3')->url($value).$ex,
+          'image_fit'  => \Config::get('app.FIT_URl'),
+        ];
+      }
+      return '';
+    }
+
     public function client_detail()
     {
       return $this->belongsTo('App\Models\Client','client_code','code');

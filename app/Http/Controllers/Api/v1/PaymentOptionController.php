@@ -49,6 +49,12 @@ class PaymentOptionController extends BaseController
             //Till here
             $payment_options = PaymentOption::whereIn('code', $code)->where('status', 1)->get(['id', 'code', 'credentials', 'title', 'off_site']);
         }
+        // Consultant service: only online payment, no COD (Pay After Service)
+        if ($request->service_type == 'consultant') {
+            $payment_options = $payment_options->reject(function ($option) {
+                return $option->code == 'cod';
+            })->values();
+        }
         foreach ($payment_options as $option) {
             if ($option->code == 'stripe') {
                 $option->title = __('Credit/Debit Card (Stripe)');

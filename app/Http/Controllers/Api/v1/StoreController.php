@@ -504,6 +504,7 @@ class StoreController extends BaseController
 							'category_type' => $product->product->category->categoryDetail->type->title ?? '',
 							'product_id' => $product->product_id,
 	    				    'title' => isset($product->translation)?$product->translation->title:$product->product_name,
+										'slug' => $product->product->slug ?? null,
 							'category_name' => (!empty($product->product->categoryName->name))?$product->product->categoryName->name:''
 	    				);
 

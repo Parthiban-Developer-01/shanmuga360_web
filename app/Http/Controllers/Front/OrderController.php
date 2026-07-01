@@ -3045,10 +3045,9 @@ class OrderController extends FrontController
             $order->scheduled_date_time = $cart->schedule_type == 'schedule' ? $cart->scheduled_date_time : null;
 
             $order->scheduled_slot = (($cart->scheduled_slot) ? $cart->scheduled_slot : null);
-            if ($order->scheduled_slot) {
-                $scheduled_time =    explode("-", $order->scheduled_slot);
-                // dd($scheduled_time);
-                $schedule_dt =  date('Y-m-d', strtotime($order->scheduled_date_time));
+            if ($order->scheduled_slot && !empty($order->scheduled_date_time) && strtotime($order->scheduled_date_time) > 0) {
+                $scheduled_time = explode("-", $order->scheduled_slot);
+                $schedule_dt = date('Y-m-d', strtotime($order->scheduled_date_time));
                 $schedule_dt = date('Y-m-d H:i:s', strtotime($schedule_dt . " " . $scheduled_time[0]));
                 $order->scheduled_date_time = Carbon::parse($schedule_dt, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
             }

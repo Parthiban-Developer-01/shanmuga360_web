@@ -1430,28 +1430,31 @@ class AuthController extends BaseController
             $currentTime = Carbon::now()->toDateTimeString();
             $message = 'Account verified successfully.';
 
-            if ($user->phone_token != $request->verifyToken) {
-                return $this->errorResponse(__('OTP is not valid'), 404);
-            }
-            if ($currentTime > $user->phone_token_valid_till) {
-                return $this->errorResponse(__('OTP has been expired.'), 404);
-            }
+            $preferences = ClientPreference::select('sms_credentials')->first();
+            $isStaticOtp = !getUserToken($preferences)['status'];
 
-            if($currentTime <= $user->phone_token_valid_till && $user->phone_token == $request->verifyToken){
-                if($user->status==0)
-                {
-                    User::where('id', $user->id)->update(['status' => 1]);
+            if ($isStaticOtp) {
+                if ($request->verifyToken != '123456') {
+                    return $this->errorResponse(__('OTP is not valid'), 404);
                 }
-                if($user->status==2)
-                {
-                    return $this->errorResponse(__('User is Blocked.'), 404);
+            } else {
+                if ($user->phone_token != $request->verifyToken) {
+                    return $this->errorResponse(__('OTP is not valid'), 404);
                 }
-                if($user->status==3)
-                {
-                    return $this->errorResponse(__('User is Inactive.'), 404);
+                if ($currentTime > $user->phone_token_valid_till) {
+                    return $this->errorResponse(__('OTP has been expired.'), 404);
                 }
             }
 
+            if ($user->status == 0) {
+                User::where('id', $user->id)->update(['status' => 1]);
+            }
+            if ($user->status == 2) {
+                return $this->errorResponse(__('User is Blocked.'), 404);
+            }
+            if ($user->status == 3) {
+                return $this->errorResponse(__('User is Inactive.'), 404);
+            }
 
             $request->request->add(['phone_number' => $phone_number]);
             return $this->proceedToPhoneLogin($request);

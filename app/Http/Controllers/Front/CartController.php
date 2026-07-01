@@ -968,7 +968,7 @@ class CartController extends FrontController
                 $slotsCnt = 0;
                 $PromoFreeDeliver = 0;
 
-                if (!empty($user)) {
+                if (!empty($user) && !empty($vendorData->scheduled_date_time)) {
                     $scheduledDateTime = dateTimeInUserTimeZone($vendorData->scheduled_date_time, $user->timezone);
                     $vendorData->scheduled_date_time = date('Y-m-d', strtotime($scheduledDateTime));
                 }
@@ -1756,8 +1756,34 @@ class CartController extends FrontController
         $delivery = $request->delivery ?? 'delivery';
         $option = "";
         //type must be a : delivery , takeaway,dine_in
-        $duration = Vendor::where('id', $vendorId)->select('slot_minutes')->first();
-        $slots = (object)showSlot($request->date, $vendorId, $delivery, $duration->slot_minutes, 0);
+        $vendorData = Vendor::where('id', $vendorId)->select('slot_minutes', 'consultant', 'orders_per_slot')->first();
+        $slots = showSlot($request->date, $vendorId, $delivery, $vendorData->slot_minutes, 0);
+
+        // Filter out fully-booked slots for consultant vendors
+        if (!empty($vendorData->consultant) && !empty($slots) && !empty($request->date)) {
+            $ordersPerSlot = $vendorData->orders_per_slot ?? 0;
+            if ($ordersPerSlot === 0) {
+                $ordersPerSlot = 1;
+            }
+            $clientTimezone = Client::select('timezone')->first()->timezone ?? 'UTC';
+            $startUTC = Carbon::parse($request->date, $clientTimezone)->startOfDay()->utc()->format('Y-m-d H:i:s');
+            $endUTC   = Carbon::parse($request->date, $clientTimezone)->endOfDay()->utc()->format('Y-m-d H:i:s');
+
+            $orderIds = OrderVendor::where('vendor_id', $vendorId)->pluck('order_id');
+            $bookedCounts = Order::whereIn('id', $orderIds)
+                ->whereBetween('scheduled_date_time', [$startUTC, $endUTC])
+                ->whereNotNull('scheduled_slot')
+                ->selectRaw('scheduled_slot, COUNT(*) as cnt')
+                ->groupBy('scheduled_slot')
+                ->pluck('cnt', 'scheduled_slot');
+
+            $slots = array_values(array_filter($slots, function ($item) use ($bookedCounts, $ordersPerSlot) {
+                $booked = $bookedCounts->get($item['value'] ?? '', 0);
+                return $booked < $ordersPerSlot;
+            }));
+        }
+
+        $slots = (object)$slots;
         $option = "<option value=''>" . __("Select Slot") . "</option>";
         if (count((array)$slots) <= 0) {
             $message = 'Slot not found.';
@@ -2737,24 +2763,23 @@ class CartController extends FrontController
                 $cart_detail = Cart::where('unique_identifier', $new_session_token)->first();
             }
 
-            $productIds = CartProduct::where('cart_id', $cart_detail->id)->whereHas('cartProduct', function ($q) {
-                $q->where('pharmacy_check', 1);
-            })->pluck('product_id');
+            if ($request->check_prescription == 1) {
+                $productIds = CartProduct::where('cart_id', $cart_detail->id)->whereHas('cartProduct', function ($q) {
+                    $q->where('pharmacy_check', 1);
+                })->pluck('product_id');
 
-
-            if (count($productIds) > 0) {
-
-                $presciptionProducts = [];
-                foreach ($productIds as $product_id) {
-
-                    $cartProductPrescription =  CartProductPrescription::where(['cart_id' => $cart_detail->id, 'product_id' => $product_id])->first('product_id');
-                    if (!isset($cartProductPrescription)) {
-                        array_push($presciptionProducts, $product_id);
+                if (count($productIds) > 0) {
+                    $prescriptionProducts = [];
+                    foreach ($productIds as $product_id) {
+                        $cartProductPrescription = CartProductPrescription::where(['cart_id' => $cart_detail->id, 'product_id' => $product_id])->first('product_id');
+                        if (!isset($cartProductPrescription)) {
+                            array_push($prescriptionProducts, $product_id);
+                        }
                     }
-                }
 
-                if (count($presciptionProducts)) {
-                    return response()->json(['status' => 'error_prescription', 'presciptionProducts' => $presciptionProducts]);
+                    if (count($prescriptionProducts)) {
+                        return response()->json(['status' => 'error_prescription', 'prescriptionProducts' => $prescriptionProducts]);
+                    }
                 }
             }
 
@@ -2865,15 +2890,17 @@ class CartController extends FrontController
                 if ($request->task_type == 'now') {
                     $time = Carbon::now()->format('Y-m-d H:i:s');
                 } else {
-                    if ($request->schedule_dt) {
-                        if (isset($request->slot)) {
+                    if ($request->schedule_dt && strtotime($request->schedule_dt) > 0) {
+                        if (isset($request->slot) && !empty($request->slot)) {
                             //->setTimezone('UTC') (in case slot is comming then schedule_dt coming only date and we no need to convart date to ny UTC time  )
                             $time = Carbon::parse($request->schedule_dt, $user->timezone)->format('Y-m-d H:i:s');
                             $slot = $request->slot;
                         } else {
-
-                            if (isset($request->schedule_dt) && !empty($request->schedule_dt))
-                                $time = Carbon::parse($request->schedule_dt, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                            $time = Carbon::parse($request->schedule_dt, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                        }
+                        // Discard epoch/invalid dates
+                        if (strtotime($time) <= 0) {
+                            $time = null;
                         }
                     }
                 }

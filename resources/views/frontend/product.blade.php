@@ -868,13 +868,15 @@ $category_name =  ($category->translation->first()) ? $category->translation->fi
                                                 @endphp
                                                 {{-- @dd($product->variant[0]->quantity) --}}
                                                 @if($is_available == 1)
-                                                <button type="button" data-toggle="modal" data-target="#addtocart" class="btn btn-solid addToCart  {{ (($checkSlot == 0  && $vendor_info->is_vendor_closed == 1) || ($product->variant[0]->quantity <= $product_quantity_in_cart && $product->has_inventory)) ? 'btn-disabled' : '' }}" id="add_to_cart_btn">{{__('Add To Cart')}}</button>
+                                                <button type="button" data-toggle="modal" data-target="#addtocart" class="btn btn-solid addToCart  {{ ((Session::get('vendorType') != 'consultant' && $checkSlot == 0  && $vendor_info->is_vendor_closed == 1) || ($product->variant[0]->quantity <= $product_quantity_in_cart && $product->has_inventory)) ? 'btn-disabled' : '' }}" id="add_to_cart_btn">{{__('Add To Cart')}}</button>
                                                 @endif
 
+                                                    @if(Session::get('vendorType') != 'consultant')
                                                     @if($vendor_info->is_vendor_closed == 1 && $checkSlot == 0)
                                                     <p class="text-danger">{{getNomenclatureName('Vendors', true) . __(' is not accepting orders right now.')}}</p>
                                                     @elseif($vendor_info->is_vendor_closed == 1 && $vendor_info->closed_store_order_scheduled == 1)
                                                     <p class="text-danger">{{ __('We are not accepting orders right now. You can schedule this for '). $checkSlot}}.</p>
+                                                    @endif
                                                     @endif
                                                 @else
                                                     <a href="#" data-toggle="modal" data-target="#inquiry_form" class="btn btn-solid inquiry_mode">{{ __('Inquire Now')}}</a>

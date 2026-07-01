@@ -169,18 +169,33 @@ $order_is_long_term = $order->is_long_term;
 
                                             @endif
 
-                                            @if(isset($product->scheduled_date_time))
+                                            @php
+                                                $rawDT   = !empty($product->scheduled_date_time) ? $product->scheduled_date_time : (!empty($vendor->scheduled_date_time) ? $vendor->scheduled_date_time : null);
+                                                $schedDT   = ($rawDT && strtotime($rawDT) > 0) ? $rawDT : null;
+                                                $schedSlot = !empty($product->schedule_slot) ? $product->schedule_slot : (!empty($vendor->schedule_slot) ? $vendor->schedule_slot : '');
+                                            @endphp
+                                            @if(!empty($schedDT) || !empty($schedSlot))
                                                 <hr class="my-2" style="width:100%;  display: block !important;">
                                                 <div class="spa_order_detail_slot">
                                                     <div class="sch_slot py-1">
                                                         <h6 class="m-0 pl-0">{{__('Scheduled slot')}}</h6>
                                                         <p class="p-0 m-0 float-right product_slot"><span>
-                                                            {{ date('F d, Y',strtotime(dateTimeInUserTimeZone($product->scheduled_date_time, $timezone))) }}
-                                                        @if($product->schedule_slot!='')  {{' ; '. $product->schedule_slot }}  @endif
+                                                            @if(!empty($schedDT) && strtotime($schedDT) > 0)
+                                                                {{ date('F d, Y', strtotime(dateTimeInUserTimeZone($schedDT, $timezone))) }}
+                                                            @endif
+                                                            @if(!empty($schedSlot))
+                                                                @php
+                                                                    $sp = explode('-', $schedSlot);
+                                                                    $nd = date('Y-m-d');
+                                                                    $slotFormatted = (count($sp) == 2)
+                                                                        ? date('h:i A', strtotime($nd . ' ' . trim($sp[0]))) . ' - ' . date('h:i A', strtotime($nd . ' ' . trim($sp[1])))
+                                                                        : $schedSlot;
+                                                                @endphp
+                                                                {{ $slotFormatted }}
+                                                            @endif
                                                         </span></p>
                                                     </div>
                                                 </div>
-
                                             @endif
                                             @if($order_is_long_term ==1)
                                                 @include('frontend.order.longTermDetails')
@@ -320,7 +335,23 @@ $order_is_long_term = $order->is_long_term;
                                     <li class="col-md-8"><span>{{__('Order Date')}}:</span><span> {{ date('F d, Y', strtotime($order->created_at)) }} {{ convertDateTimeInTimeZone($order->created_at, $timezone, 'H:i')}}</span></li>
                                     @if (!empty($order->scheduled_date_time))
                                     <li class="col-md-8"><span>{{__('Scheduled Date')}}:</span><span> {{ date('F d, Y', strtotime($order->scheduled_date_time)) }} {{ convertDateTimeInTimeZone($order->scheduled_date_time, $timezone, 'H:i')}}</span></li>
-                                    {{-- <li class="col-8"><span>{{__('Scheduled Date')}}:</span><span> {{ date('F d, Y', strtotime($order->scheduled_date_time)) }} {{ date("H:i",strtotime($order->scheduled_date_time ))}}</span></li> --}}
+                                    @else
+                                        @foreach($order->vendors as $sv)
+                                            @if(!empty($sv->scheduled_date_time) && strtotime($sv->scheduled_date_time) > 0)
+                                            <li class="col-md-8"><span>{{__('Scheduled Date')}}:</span><span> {{ date('F d, Y', strtotime(dateTimeInUserTimeZone($sv->scheduled_date_time, $timezone))) }}</span></li>
+                                            @endif
+                                            @if(!empty($sv->schedule_slot))
+                                            @php
+                                                $slotParts = explode('-', $sv->schedule_slot);
+                                                $nowDate = date('Y-m-d');
+                                                $slotDisplay = (count($slotParts) == 2)
+                                                    ? date('h:i A', strtotime($nowDate . ' ' . trim($slotParts[0]))) . ' - ' . date('h:i A', strtotime($nowDate . ' ' . trim($slotParts[1])))
+                                                    : $sv->schedule_slot;
+                                            @endphp
+                                            <li class="col-md-8"><span>{{__('Scheduled Slot')}}:</span><span> {{ $slotDisplay }}</span></li>
+                                            @endif
+                                            @break
+                                        @endforeach
                                     @endif
                                 </ul>
                                 <ul class="order-detail row">

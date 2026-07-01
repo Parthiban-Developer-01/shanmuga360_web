@@ -98,7 +98,7 @@
         </span>
     </div>
 </div>
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="gifting" class="mr-2 mb-0">{{ __('Gifting') }}<small
                 class="d-block pr-5">{{ __('Enable option to mark an Order to be gift wrapped.') }}</small></label>
@@ -319,7 +319,7 @@
             name="update_order_product_price" id="update_order_product_price" />
     </div>
 </div>
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_order_bid_switch" class="mr-2 mb-0">{{ __('Enable Bidding') }}<small
                 class="d-block pr-5">{{ __('Enable to allow customers to bid on orders.') }}</small></label>
@@ -332,7 +332,7 @@
     </div>
 </div>
 
-<div class="col-md-4" id="slots_with_service_area_div">
+<div class="col-md-4 d-none" id="slots_with_service_area_div">
 <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
     <label for="slots_with_service_area"
         class="mr-2 mb-0">{{ __('Food Truck Service') }}<small
@@ -458,7 +458,7 @@
     </div>
 </div>
 
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_seller_module_switch" class="mr-2 mb-0">{{ __('Show Seller Module') }}<small
                 class="d-block pr-5">{{ __('Enable to show Seller Module') }}</small></label>
@@ -473,7 +473,7 @@
 </div>
 
 
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_gift_card_switch" class="mr-2 mb-0">{{ __('Gift Card') }}<small
                 class="d-block pr-5">{{ __('Enable to allow Gift Card.') }}</small></label>
@@ -485,7 +485,7 @@
             id="is_gift_card" />
     </div>
 </div>
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_cab_pooling_switch" class="mr-2 mb-0">{{ __('Cab Pooling') }}<small
                 class="d-block pr-5">{{ __('Enable to allow customers to book Cab Pooling.') }}</small></label>
@@ -608,7 +608,7 @@
             name="is_enable_compare_product" id="is_enable_compare_product" />
     </div>
 </div>
-<div class="col-md-4">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_service_product_price_from_dispatch_switch"
             class="mr-2 mb-0">{{ __('Freelancer Mod for Service Booking') }}<small
@@ -662,7 +662,7 @@
             name="is_particular_driver" id="is_particular_driver" />
     </div>
 </div>
-<div class="col-md-4 ">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_recurring_booking" class="mr-2 mb-0">{{ __('Recurring Booking') }}<small
                 class="d-block pr-5">{{ __('Enable Recurring Booking.') }}</small></label>
@@ -676,7 +676,7 @@
     </div>
 </div>
 
-<div class="col-md-4 ">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_rental_weekly_monthly_price" class="mr-2 mb-0">{{__('Rental Weekly Monthly Price')}}<small class="d-block pr-5">{{__("Enable to add weekly and monthly price for product in rental.")}}</small></label>
         <span> <input type="checkbox" data-plugin="switchery" name="is_rental_weekly_monthly_price" id="is_rental_weekly_monthly_price_switch" class="form-control checkbox_change" data-className="is_rental_weekly_monthly_price"  data-color="#43bee1" @if(@$getAdditionalPreference['is_rental_weekly_monthly_price'] == 1) checked='checked' @endif>
@@ -684,7 +684,7 @@
         <input type="hidden"  @if(@$getAdditionalPreference['is_rental_weekly_monthly_price'] == 1) value="1" @else value="0" @endif  name="is_rental_weekly_monthly_price"  id="is_rental_weekly_monthly_price"/>
     </div>
 </div>
-<div class="col-md-4 ">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_share_ride_users" class="mr-2 mb-0">{{ __('Share Ride Users') }}<small
                 class="d-block pr-5">{{ __('.') }}</small></label>
@@ -698,7 +698,7 @@
     </div>
 </div>
 
-<div class="col-md-4 ">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_enable_curb_side" class="mr-2 mb-0">{{ __('Curb Side') }}<small
                 class="d-block pr-5">{{ __('Enable Curb Side Notification To Vendor.') }}</small></label>
@@ -765,7 +765,7 @@
         name="is_hourly_pickup_rental" id="is_hourly_pickup_rental" />
 </div>
 </div>
-<div class="col-md-4 ">
+<div class="col-md-4 d-none">
     <div class="form-group d-flex justify-content-between mb-3 alCustomToggleColor">
         <label for="is_vendor_marg_configuration" class="mr-2 mb-0">{{ __('Car Rental') }}<small
                 class="d-block pr-5">{{ __('Enable For Rental Protection,Booking Options and for Destination.') }}</small></label>
