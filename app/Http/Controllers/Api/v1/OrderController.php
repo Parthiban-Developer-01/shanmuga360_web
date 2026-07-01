@@ -2424,8 +2424,8 @@ class OrderController extends BaseController
                     ->orWhere(function($q3) {
                         $q3->where('orders.is_postpay', 1) //1 for order is post paid
                             ->whereNotIn('orders.payment_option_id', [1, 38]);
-                    });
-
+                    })
+                    ->orWhere('orders.luxury_option_id', 6); // on_demand (ambulance) — payment collected after service
                 });
             })
             ->orderBy('id', 'Desc')
@@ -2628,8 +2628,8 @@ class OrderController extends BaseController
                     ->orWhere(function($q3) {
                         $q3->where('orders.is_postpay', 1) //1 for order is post paid
                             ->whereNotIn('orders.payment_option_id', [1, 38]);
-                    });
-
+                    })
+                    ->orWhere('orders.luxury_option_id', 6); // on_demand (ambulance) — payment collected after service
                 });
             })
             ->whereHas('products.orderProductStatus', function ($q1) {
