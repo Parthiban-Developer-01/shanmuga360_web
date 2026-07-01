@@ -417,7 +417,7 @@ a.vehical-view-box.active {
             <input id="starting_rental_price" type="hidden" value="">
 
         </div>
-        <div class="alFullMapForm col-md-12 p-0 position-absolute">
+        <div class="alFullMapForm col-md-12 p-0 position-absolute" style="overflow-y:scroll">
             <div class="booking-experienceNew">
                 <div class="address-form">
                     @if (isset($client_preference_detail) && $client_preference_detail->book_for_friend == 1)
