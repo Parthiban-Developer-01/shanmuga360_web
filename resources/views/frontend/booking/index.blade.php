@@ -173,30 +173,23 @@
 
         #alTaxiBookingWrapper {
             position: relative;
+            height: calc(100vh - 190px);
         }
 
         #alTaxiBookingWrapper .alFullMapArea {
             height: 100% !important;
         }
 
+        /* Panel overlay — fixed height so inner content can scroll */
         .alFullMapForm {
             max-width: 450px !important;
             margin-left: 15px !important;
             top: 0;
             left: 0;
+            height: 100%;
             display: flex;
             flex-direction: column;
-            overflow: visible;
-        }
-
-        /* On large desktops: fix wrapper to viewport height so map fills screen */
-        @media (min-width: 1200px) {
-            #alTaxiBookingWrapper {
-                height: calc(100vh - 185px);
-            }
-            .alFullMapForm {
-                height: 100%;
-            }
+            overflow: hidden;
         }
 
         body .alFullMapForm .scheduled-footer .btn {
@@ -207,18 +200,18 @@
             border: 1px solid var(--theme-deafult)
         }
 
-        /* body .alFullMapForm .scheduled-footer .btn:hover{ } */
+        /* Scrollable area — flex: 1 fills remaining height after address bar */
         .booking-experienceNew {
             background-color: #fff;
             left: 0;
-            max-height: calc(100vh - 215px);
+            flex: 1;
+            min-height: 0;
             overflow-x: hidden;
-            overflow-y: scroll;
+            overflow-y: auto;
             width: 100%;
             padding-bottom: 80px;
         }
 
-        /* Don't constrain cab-outer inside scrollable panel */
         .booking-experienceNew .cab-outer {
             height: auto !important;
             overflow: visible !important;
