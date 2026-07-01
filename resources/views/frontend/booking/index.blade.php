@@ -172,15 +172,14 @@
         }
 
         #alTaxiBookingWrapper {
+            height: calc(100vh - 185px);
             position: relative;
-            height: calc(100vh - 190px);
         }
 
         #alTaxiBookingWrapper .alFullMapArea {
             height: 100% !important;
         }
 
-        /* Panel overlay — fixed height so inner content can scroll */
         .alFullMapForm {
             max-width: 450px !important;
             margin-left: 15px !important;
@@ -200,18 +199,21 @@
             border: 1px solid var(--theme-deafult)
         }
 
+        /* body .alFullMapForm .scheduled-footer .btn:hover{ } */
         .booking-experienceNew {
             background-color: #fff;
             left: 0;
-            width: 100%;
-        }
-
-        /* Only the vehicle detail panel scrolls — address bar stays fixed */
-        .booking-experienceNew .cab-outer {
-            max-height: calc(100vh - 330px);
+            height: 100%;
             overflow-x: hidden;
             overflow-y: auto;
+            width: 100%;
             padding-bottom: 80px;
+        }
+
+        /* Let booking-experienceNew handle scrolling — don't constrain cab-outer inside it */
+        .booking-experienceNew .cab-outer {
+            height: auto !important;
+            overflow: visible !important;
         }
 
         .slick_bid_ride .slick-items{
