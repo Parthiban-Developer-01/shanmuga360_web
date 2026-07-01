@@ -200,21 +200,18 @@
             border: 1px solid var(--theme-deafult)
         }
 
-        /* Scrollable area — flex: 1 fills remaining height after address bar */
         .booking-experienceNew {
             background-color: #fff;
             left: 0;
-            flex: 1;
-            min-height: 0;
-            overflow-x: hidden;
-            overflow-y: auto;
             width: 100%;
-            padding-bottom: 80px;
         }
 
+        /* Only the vehicle detail panel scrolls — address bar stays fixed */
         .booking-experienceNew .cab-outer {
-            height: auto !important;
-            overflow: visible !important;
+            max-height: calc(100vh - 330px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding-bottom: 80px;
         }
 
         .slick_bid_ride .slick-items{
