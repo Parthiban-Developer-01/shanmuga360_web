@@ -211,14 +211,14 @@
         .booking-experienceNew {
             background-color: #fff;
             left: 0;
-            height: 100%;
+            max-height: calc(100vh - 215px);
             overflow-x: hidden;
-            overflow-y: auto;
+            overflow-y: scroll;
             width: 100%;
             padding-bottom: 80px;
         }
 
-        /* Let booking-experienceNew handle scrolling — don't constrain cab-outer inside it */
+        /* Don't constrain cab-outer inside scrollable panel */
         .booking-experienceNew .cab-outer {
             height: auto !important;
             overflow: visible !important;
