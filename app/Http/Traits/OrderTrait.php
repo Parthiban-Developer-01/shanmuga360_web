@@ -459,6 +459,14 @@ trait OrderTrait
                         $schedule_time = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $selectedDate . ' ' . $slotTime, $user->timezone)
                             ->setTimezone('UTC')
                             ->format('Y-m-d H:i:s');
+                        \Log::info('[DISPATCH_SCHEDULE_DEBUG]', [
+                            'raw_scheduled_date_time' => $product->scheduled_date_time,
+                            'raw_schedule_slot'       => $product->schedule_slot,
+                            'user_timezone'           => $user->timezone,
+                            'selectedDate'            => $selectedDate,
+                            'slotTime'                => $slotTime,
+                            'schedule_time_sent'      => $schedule_time,
+                        ]);
                     }
                     $rejectable_order = isset($dispatch_domain['rejectable_order'])? $dispatch_domain['rejectable_order'] : 0;
 
