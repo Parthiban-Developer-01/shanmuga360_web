@@ -1361,7 +1361,8 @@ class PickupDeliveryController extends FrontController{
                 }
                 $schedule_datetime_del = NULL;
                 if (isset($request->schedule_time) && !empty($request->schedule_time)) {
-                    $schedule_datetime_del = $request->schedule_time;//Carbon::parse($request->schedule_time, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                    $userTz = $user->timezone ?? 'Asia/Kolkata';
+                    $schedule_datetime_del = Carbon::parse($request->schedule_time, $userTz)->setTimezone('UTC')->format('Y-m-d H:i:s');
                 }
 
                 $client_preferences_addional = ClientPreferenceAdditional::pluck('key_value','key_name');
