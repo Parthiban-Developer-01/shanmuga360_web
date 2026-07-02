@@ -767,13 +767,6 @@ class PickupDeliveryController extends FrontController{
                 $given->setTimezone(new DateTimeZone("UTC"));
                 $request->merge(['schedule_time' => $given->format("Y-m-d H:i:s")]);
             }
-            elseif(isset($request->schedule_time) && !empty($request->schedule_time))
-            {
-                $timezone = $request->time_zone ?? $request->order_time_zone ?? 'Asia/Kolkata';
-                $given = new DateTime($request->schedule_time, new DateTimeZone($timezone));
-                $given->setTimezone(new DateTimeZone("UTC"));
-                $request->merge(['schedule_time' => $given->format("Y-m-d H:i:s")]);
-            }
 
             $product = Product::find($request->product_id);
             if($product && $product->available_seats < $request->seats){
@@ -1368,7 +1361,7 @@ class PickupDeliveryController extends FrontController{
                 }
                 $schedule_datetime_del = NULL;
                 if (isset($request->schedule_time) && !empty($request->schedule_time)) {
-                    $schedule_datetime_del = $request->schedule_time;
+                    $schedule_datetime_del = $request->schedule_time;//Carbon::parse($request->schedule_time, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
                 }
 
                 $client_preferences_addional = ClientPreferenceAdditional::pluck('key_value','key_name');
