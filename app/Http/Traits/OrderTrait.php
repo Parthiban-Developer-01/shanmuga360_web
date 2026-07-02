@@ -450,12 +450,15 @@ trait OrderTrait
                     $team_tag = $unique . "_" . $vendor;
                     if (!empty($product->scheduled_date_time) && $product->scheduled_date_time > 0) {
                         $task_type = 'schedule';
+                        $user = Auth::user();
                         $slot = trim(explode("-", $product->schedule_slot)[0]);
 
                         $slotTime = date('H:i:s', strtotime("$slot"));
                         $selectedDate = date('Y-m-d', strtotime($product->scheduled_date_time));
-                        $scheduleDateTime = $selectedDate . ' ' . $slotTime;
-                        $schedule_time =  $scheduleDateTime ?? null;
+                        // schedule_slot stores IST; dispatch expects UTC — convert before sending
+                        $schedule_time = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $selectedDate . ' ' . $slotTime, $user->timezone)
+                            ->setTimezone('UTC')
+                            ->format('Y-m-d H:i:s');
                     }
                     $rejectable_order = isset($dispatch_domain['rejectable_order'])? $dispatch_domain['rejectable_order'] : 0;
 
@@ -1467,12 +1470,15 @@ trait OrderTrait
                  $team_tag = $unique . "_" . $vendor;
                  if (!empty($product->scheduled_date_time) && $product->scheduled_date_time > 0) {
                      $task_type = 'schedule';
+                     $user = Auth::user();
                      $slot = trim(explode("-", $product->schedule_slot)[0]);
 
                      $slotTime = date('H:i:s', strtotime("$slot"));
                      $selectedDate = date('Y-m-d', strtotime($product->scheduled_date_time));
-                     $scheduleDateTime = $selectedDate . ' ' . $slotTime;
-                     $schedule_time =  $scheduleDateTime ?? null;
+                     // schedule_slot stores IST; dispatch expects UTC — convert before sending
+                     $schedule_time = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $selectedDate . ' ' . $slotTime, $user->timezone)
+                         ->setTimezone('UTC')
+                         ->format('Y-m-d H:i:s');
                  }
 
                  $task_type_id = $dispatch_domain['service_type'] == 'appointment' ?  3 : 1;
