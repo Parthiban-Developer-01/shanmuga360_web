@@ -767,6 +767,13 @@ class PickupDeliveryController extends FrontController{
                 $given->setTimezone(new DateTimeZone("UTC"));
                 $request->merge(['schedule_time' => $given->format("Y-m-d H:i:s")]);
             }
+            elseif(isset($request->schedule_time) && !empty($request->schedule_time))
+            {
+                $timezone = $request->time_zone ?? $request->order_time_zone ?? 'Asia/Kolkata';
+                $given = new DateTime($request->schedule_time, new DateTimeZone($timezone));
+                $given->setTimezone(new DateTimeZone("UTC"));
+                $request->merge(['schedule_time' => $given->format("Y-m-d H:i:s")]);
+            }
 
             $product = Product::find($request->product_id);
             if($product && $product->available_seats < $request->seats){
@@ -1361,10 +1368,7 @@ class PickupDeliveryController extends FrontController{
                 }
                 $schedule_datetime_del = NULL;
                 if (isset($request->schedule_time) && !empty($request->schedule_time)) {
-                    $userTz = ($user && $user->timezone) ? $user->timezone : 'Asia/Kolkata';
-                    $given = new \DateTime($request->schedule_time, new \DateTimeZone($userTz));
-                    $given->setTimezone(new \DateTimeZone('UTC'));
-                    $schedule_datetime_del = $given->format('Y-m-d H:i:s');
+                    $schedule_datetime_del = $request->schedule_time;
                 }
 
                 $client_preferences_addional = ClientPreferenceAdditional::pluck('key_value','key_name');
@@ -1438,7 +1442,6 @@ class PickupDeliveryController extends FrontController{
 
 
                 //use Guzzle for send request at other panel
-                \Log::info('[DISPATCH_POSTDATA_SCHEDULE]', ['schedule_datetime_del' => $schedule_datetime_del, 'raw_schedule_time' => $request->schedule_time]);
                 $endPoints = '/api/task/create';
                 $response = $this->guzzlePost($endPoints,$dispatch_domain,$postdata);
 
