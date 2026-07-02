@@ -1194,7 +1194,7 @@ class PickupDeliveryController extends BaseController{
 
                 $schedule_datetime_del = NULL;
                 if (isset($request->schedule_time) && !empty($request->schedule_time)) {
-                    $schedule_datetime_del = $request->schedule_time;
+                    $schedule_datetime_del = date('Y-m-d H:i:s', strtotime($request->schedule_time));
                 }
                 if(empty($request->task_type) && !empty($request->schedule_time)){
                     $task_type = 'schedule';
