@@ -1193,10 +1193,10 @@ class PickupDeliveryController extends BaseController{
                 $tasks = array();
 
                 $schedule_datetime_del = NULL;
-                if (isset($request->schedule_time) && !empty($request->schedule_time)) {
-                    $schedule_datetime_del = date('Y-m-d H:i:s', strtotime($request->schedule_time));
+                if (!empty($order->scheduled_date_time)) {
+                    $schedule_datetime_del = $order->scheduled_date_time;
                 }
-                if(empty($request->task_type) && !empty($request->schedule_time)){
+                if(empty($request->task_type) && !empty($order->scheduled_date_time)){
                     $task_type = 'schedule';
                 }else{
                     $task_type = 'now';
