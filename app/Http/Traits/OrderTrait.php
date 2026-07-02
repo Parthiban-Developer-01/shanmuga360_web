@@ -450,12 +450,10 @@ trait OrderTrait
                     $team_tag = $unique . "_" . $vendor;
                     if (!empty($product->scheduled_date_time) && $product->scheduled_date_time > 0) {
                         $task_type = 'schedule';
-                        $user = Auth::user();
-                        $selectedDate = dateTimeInUserTimeZone($product->scheduled_date_time, $user->timezone);
                         $slot = trim(explode("-", $product->schedule_slot)[0]);
 
                         $slotTime = date('H:i:s', strtotime("$slot"));
-                        $selectedDate = date('Y-m-d', strtotime($selectedDate));
+                        $selectedDate = date('Y-m-d', strtotime($product->scheduled_date_time));
                         $scheduleDateTime = $selectedDate . ' ' . $slotTime;
                         $schedule_time =  $scheduleDateTime ?? null;
                     }
@@ -1469,12 +1467,10 @@ trait OrderTrait
                  $team_tag = $unique . "_" . $vendor;
                  if (!empty($product->scheduled_date_time) && $product->scheduled_date_time > 0) {
                      $task_type = 'schedule';
-                     $user = Auth::user();
-                     $selectedDate = dateTimeInUserTimeZone($product->scheduled_date_time, $user->timezone);
                      $slot = trim(explode("-", $product->schedule_slot)[0]);
 
                      $slotTime = date('H:i:s', strtotime("$slot"));
-                     $selectedDate = date('Y-m-d', strtotime($selectedDate));
+                     $selectedDate = date('Y-m-d', strtotime($product->scheduled_date_time));
                      $scheduleDateTime = $selectedDate . ' ' . $slotTime;
                      $schedule_time =  $scheduleDateTime ?? null;
                  }
