@@ -1438,6 +1438,7 @@ class PickupDeliveryController extends FrontController{
 
 
                 //use Guzzle for send request at other panel
+                \Log::info('[DISPATCH_POSTDATA_SCHEDULE]', ['schedule_datetime_del' => $schedule_datetime_del, 'raw_schedule_time' => $request->schedule_time]);
                 $endPoints = '/api/task/create';
                 $response = $this->guzzlePost($endPoints,$dispatch_domain,$postdata);
 
