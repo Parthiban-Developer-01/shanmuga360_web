@@ -3059,14 +3059,15 @@ class OrderController extends FrontController
             // echo " Total payable_amount 3=".$payable_amount."; <br>";
             if ($cart->schedule_type == 'schedule') {
                 $order->scheduled_date_time = $cart->scheduled_date_time;
+            } elseif (!empty($vendor_cart_product->scheduled_date_time)) {
+                // For appointment/lab-test orders, schedule is stored on cart_product, not cart
+                $order->scheduled_date_time = $vendor_cart_product->scheduled_date_time;
             } else {
-                $first_cart_product = $cart_products->first();
-                $order->scheduled_date_time = ($first_cart_product && !empty($first_cart_product->scheduled_date_time))
-                    ? $first_cart_product->scheduled_date_time
-                    : null;
+                $order->scheduled_date_time = null;
             }
 
-            $order->scheduled_slot = (($cart->scheduled_slot) ? $cart->scheduled_slot : null);
+            $order->scheduled_slot = $cart->scheduled_slot
+                ?? ($vendor_cart_product->schedule_slot ?? null);
             if ($order->scheduled_slot && !empty($order->scheduled_date_time) && strtotime($order->scheduled_date_time) > 0) {
                 $scheduled_time = explode("-", $order->scheduled_slot);
                 $schedule_dt = date('Y-m-d', strtotime($order->scheduled_date_time));
