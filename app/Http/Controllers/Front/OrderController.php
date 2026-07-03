@@ -43,6 +43,8 @@ use App\Models\OrderProductAddon;
 use App\Models\NotificationTemplate;
 use App\Models\CartProductPrescription;
 use App\Models\OrderProductPrescription;
+use App\Models\OrderPrescription;
+use App\Models\PrescriptionImage;
 use App\Models\SubscriptionInvoicesUser;
 use App\Models\UserRegistrationDocuments;
 use App\Models\DriverRegistrationDocument;
@@ -2041,13 +2043,24 @@ class OrderController extends FrontController
 
             /* Updating order prescription if any */
             $cart_prescriptions = CartProductPrescription::where('cart_id', $cart->id)->get();
-            foreach ($cart_prescriptions as $cart_prescription) {
-                $order_prescription = new OrderProductPrescription();
-                $order_prescription->order_id = $order->id;
-                $order_prescription->vendor_id = $cart_prescription->vendor_id;
-                $order_prescription->product_id = $cart_prescription->product_id;
-                $order_prescription->prescription = $cart_prescription->getRawOriginal('prescription');
-                $order_prescription->save();
+            if ($cart_prescriptions->isNotEmpty()) {
+                $orderPrescription = OrderPrescription::firstOrCreate(
+                    ['order_id' => $order->id],
+                    ['type' => 1]
+                );
+                foreach ($cart_prescriptions as $cart_prescription) {
+                    $order_prescription = new OrderProductPrescription();
+                    $order_prescription->order_id = $order->id;
+                    $order_prescription->vendor_id = $cart_prescription->vendor_id;
+                    $order_prescription->product_id = $cart_prescription->product_id;
+                    $order_prescription->prescription = $cart_prescription->getRawOriginal('prescription');
+                    $order_prescription->save();
+
+                    $prescriptionImage = new PrescriptionImage();
+                    $prescriptionImage->prescription_id = $orderPrescription->id;
+                    $prescriptionImage->image_path = $cart_prescription->getRawOriginal('prescription');
+                    $prescriptionImage->save();
+                }
             }
 
             /* Getting subscripton details */
