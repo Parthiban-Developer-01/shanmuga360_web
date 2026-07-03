@@ -457,7 +457,8 @@ trait OrderTrait
                         $slotTime = date('H:i:s', strtotime("$slot"));
                         $selectedDate = date('Y-m-d', strtotime($selectedDate));
                         $scheduleDateTime = $selectedDate . ' ' . $slotTime;
-                        $schedule_time =  $scheduleDateTime ?? null;
+                        // Convert slot time (user timezone) to UTC before sending to dispatch
+                        $schedule_time = Carbon::parse($scheduleDateTime, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
                     }
                     $rejectable_order = isset($dispatch_domain['rejectable_order'])? $dispatch_domain['rejectable_order'] : 0;
 
