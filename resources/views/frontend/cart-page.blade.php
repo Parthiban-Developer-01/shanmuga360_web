@@ -446,16 +446,17 @@
                                                 </div>
                                             @elseif(($serviceType == 'appointment') || ($is_service_product_price_from_dispatch_forOnDemand ==1))
                                                 <div class="col-10 col-md-4 text-md-center order-md-3">
-                                                    1
+                                                    <span class="d-block">1</span>
                                                     @if ($vendor_product->product->pharmacy_check == 1)
                                                         <button type="button"
-                                                            class="float-left btn btn-solid prescription_btn validate_prescription mt-2"
+                                                            class="btn btn-solid prescription_btn validate_prescription mt-2"
+                                                            style="font-size:12px;padding:5px 10px;"
                                                             data-cart="{{ $vendor_product->cart_id }}"
                                                             data-product="{{ $vendor_product->product->id }}"
                                                             data-vendor_id="{{ $vendor_product->vendor_id }}"
                                                             data-cart_product_prescription="{{ $vendor_product->cart_product_prescription??0 }}">{{ __('Add Prescription') }}</button>
                                                         @if ($vendor_product->cart_product_prescription > 0)
-                                                            <h4 class="mt-0 mb-1" style="word-wrap: break-word; line-height:20px;float: left;">
+                                                            <h4 class="mt-1 mb-0" style="word-wrap: break-word; line-height:20px;">
                                                                 <strong>{{ $vendor_product->cart_product_prescription }} {{ __('Prescription Added') }}</strong></h4>
                                                         @endif
                                                     @endif
