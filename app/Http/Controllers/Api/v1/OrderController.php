@@ -1140,8 +1140,14 @@ class OrderController extends BaseController
 
                     }
                     $order->loyalty_membership_id = $loyalty_points_earned['loyalty_card_id'];
-                    $order->scheduled_date_time = $cart->schedule_type == 'schedule' ? $cart->scheduled_date_time : null;
-                    $order->scheduled_slot = $cart->scheduled_slot ?? null;
+                    if ($cart->schedule_type == 'schedule' && !empty($cart->scheduled_date_time)) {
+                        $order->scheduled_date_time = $cart->scheduled_date_time;
+                    } elseif (!empty($vendor_cart_product->scheduled_date_time)) {
+                        $order->scheduled_date_time = $vendor_cart_product->scheduled_date_time;
+                    } else {
+                        $order->scheduled_date_time = null;
+                    }
+                    $order->scheduled_slot = $cart->scheduled_slot ?? ($vendor_cart_product->schedule_slot ?? null);
                     $order->dropoff_scheduled_slot = (($cart->dropoff_scheduled_slot)?$cart->dropoff_scheduled_slot:null);
                     $order->subscription_discount = $total_subscription_discount;
                     $order->luxury_option_id = $luxury_option->id;
