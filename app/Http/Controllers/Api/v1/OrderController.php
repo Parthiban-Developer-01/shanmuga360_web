@@ -27,6 +27,8 @@ use App\Http\Controllers\Client\BorzoeDeliveryController;
 use App\Models\{Order, OrderProduct,UserDocs, SmsTemplate, UserRegistrationDocuments,OrderTax, Cart, CartAddon, CartProduct, CartProductPrescription, TempCart, TempCartProduct, TempCartAddon, Product, OrderProductAddon, ClientPreference, ClientCurrency, ClientLanguage, OrderVendor, OrderProductPrescription, UserAddress, CartCoupon, CartDeliveryFee, VendorOrderStatus, VendorOrderDispatcherStatus, OrderStatusOption, Vendor, LoyaltyCard, NotificationTemplate, User, Payment, SubscriptionInvoicesUser, UserDevice, Client, UserVendor, LuxuryOption, EmailTemplate, ProductVariantSet,CaregoryKycDoc,CategoryKycDocuments, VerificationOption,OrderLongTermServices,OrderLongTermServicesAddon,OrderLongTermServiceSchedule, WebStylingOption,Bid, CartBookingOption, CartRentalProtection, Notification, OrderDriverRating, OrderNotificationsLogs, ProcessorProduct,OrderFiles, OrderVendorProduct, ProductAvailability, VendorMargConfig};
 
 use App\Models\AutoRejectOrderCron;
+use App\Models\OrderPrescription;
+use App\Models\PrescriptionImage;
 
 use App\Models\{VendorOrderCancelReturnPayment};
 class OrderController extends BaseController
@@ -327,13 +329,24 @@ class OrderController extends BaseController
 
                     /* Updating order prescription if any */
                     $cart_prescriptions = CartProductPrescription::where('cart_id', $cart->id)->get();
-                    foreach ($cart_prescriptions as $cart_prescription) {
-                        $order_prescription = new OrderProductPrescription();
-                        $order_prescription->order_id = $order->id;
-                        $order_prescription->vendor_id = $cart_prescription->vendor_id;
-                        $order_prescription->product_id = $cart_prescription->product_id;
-                        $order_prescription->prescription = $cart_prescription->getRawOriginal('prescription');
-                        $order_prescription->save();
+                    if ($cart_prescriptions->isNotEmpty()) {
+                        $orderPrescription = OrderPrescription::firstOrCreate(
+                            ['order_id' => $order->id],
+                            ['type' => 1]
+                        );
+                        foreach ($cart_prescriptions as $cart_prescription) {
+                            $order_prescription = new OrderProductPrescription();
+                            $order_prescription->order_id = $order->id;
+                            $order_prescription->vendor_id = $cart_prescription->vendor_id;
+                            $order_prescription->product_id = $cart_prescription->product_id;
+                            $order_prescription->prescription = $cart_prescription->getRawOriginal('prescription');
+                            $order_prescription->save();
+
+                            $prescriptionImage = new PrescriptionImage();
+                            $prescriptionImage->prescription_id = $orderPrescription->id;
+                            $prescriptionImage->image_path = $cart_prescription->getRawOriginal('prescription');
+                            $prescriptionImage->save();
+                        }
                     }
 
                     $total_fixed_fee_amount =0.00;
@@ -2652,7 +2665,7 @@ class OrderController extends BaseController
             $preferences = ClientPreference::first();
 
             if ($vendor_id) {
-                $order = Order::with(['driver_rating','vendors.products.Routes','reports','prescription','prescription.prescriptionMedicines',
+                $order = Order::with(['driver_rating','vendors.products.Routes','reports','prescription','prescription.prescriptionMedicines','prescription.prescriptionImages',
                     // 'vendors' => function ($q) use ($vendor_id) {
                     //     $q->where('vendor_id', $vendor_id);
 
@@ -2705,7 +2718,7 @@ class OrderController extends BaseController
                     [
                         'driver_rating',
                         'reports',
-                        'vendors.vendor','prescription','prescription.prescriptionMedicines',
+                        'vendors.vendor','prescription','prescription.prescriptionMedicines','prescription.prescriptionImages',
                         'vendors.products.Routes',
                         'vendors.products.translation' => function ($q) use ($language_id) {
                             $q->select('id', 'product_id', 'title', 'body_html', 'meta_title', 'meta_keyword', 'meta_description');
