@@ -3057,10 +3057,10 @@ class OrderController extends FrontController
             $order->booking_option_price = $bookingOptionPrice;
             // echo " total_service_fee=".$total_service_fee." total_delivery_fee=".$total_delivery_fee;
             // echo " Total payable_amount 3=".$payable_amount."; <br>";
-            if ($cart->schedule_type == 'schedule') {
+            if ($cart->schedule_type == 'schedule' && !empty($cart->scheduled_date_time)) {
                 $order->scheduled_date_time = $cart->scheduled_date_time;
             } elseif (!empty($vendor_cart_product->scheduled_date_time)) {
-                // For appointment/lab-test orders, schedule is stored on cart_product, not cart
+                // For appointment/lab-test orders, schedule is on cart_product, not cart
                 $order->scheduled_date_time = $vendor_cart_product->scheduled_date_time;
             } else {
                 $order->scheduled_date_time = null;
