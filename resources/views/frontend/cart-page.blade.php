@@ -421,7 +421,7 @@
                                                         </div>
 
                                                     </div>
-                                                    @if ($cart_details->pharmacy_check == 1)
+                                                    @if ($cart_details->pharmacy_check == 1 || $vendor_product->product->pharmacy_check == 1)
                                                     @php
                                                         $class = '';
                                                         if($vendor_product->product->pharmacy_check == 1){
@@ -480,7 +480,7 @@
                                                         </div>
                                                     </div>
 
-                                                    @if ($cart_details->pharmacy_check == 1)
+                                                    @if ($cart_details->pharmacy_check == 1 || $vendor_product->product->pharmacy_check == 1)
 
                                                         @if ($vendor_product->product->pharmacy_check == 1)
                                                             <button type="button"
