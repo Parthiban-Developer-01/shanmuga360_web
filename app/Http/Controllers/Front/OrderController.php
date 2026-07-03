@@ -3057,7 +3057,14 @@ class OrderController extends FrontController
             $order->booking_option_price = $bookingOptionPrice;
             // echo " total_service_fee=".$total_service_fee." total_delivery_fee=".$total_delivery_fee;
             // echo " Total payable_amount 3=".$payable_amount."; <br>";
-            $order->scheduled_date_time = $cart->schedule_type == 'schedule' ? $cart->scheduled_date_time : null;
+            if ($cart->schedule_type == 'schedule') {
+                $order->scheduled_date_time = $cart->scheduled_date_time;
+            } else {
+                $first_cart_product = $cart_products->first();
+                $order->scheduled_date_time = ($first_cart_product && !empty($first_cart_product->scheduled_date_time))
+                    ? $first_cart_product->scheduled_date_time
+                    : null;
+            }
 
             $order->scheduled_slot = (($cart->scheduled_slot) ? $cart->scheduled_slot : null);
             if ($order->scheduled_slot && !empty($order->scheduled_date_time) && strtotime($order->scheduled_date_time) > 0) {
