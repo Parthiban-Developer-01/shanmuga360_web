@@ -96,6 +96,15 @@ function cancelRide(order) {
 }
 
 function getOrderDriverDetails(dispatch_traking_url,order_id,product_image) {
+    if (!dispatch_traking_url) {
+        // No dispatch task yet (waiting for vendor acceptance) — poll order status only
+        $.post(order_tracking_details_url, {order_id: order_id, new_dispatch_traking_url: ''}, function(response) {
+            if (response && response.data && response.data.order_details && response.data.order_details.dispatcher_status) {
+                $("#dispatcher_status_show").html(response.data.order_details.dispatcher_status);
+            }
+        }, 'json');
+        return;
+    }
     var new_dispatch_traking_url = dispatch_traking_url.replace('/order/','/order-details/');
     $.ajax({
         type:"POST",

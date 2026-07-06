@@ -68,7 +68,9 @@ class BookingController extends FrontController
             $order = Order::where('id',$order_id)->where('user_id',Auth::id())->first();
           
             $order['product_image'] = $order->products->first()->image['image_fit'].'300/300'.$order->products->first()->image['image_path'];
-            $order['dispatch_traking_url'] = $order->vendors->first()->dispatch_traking_url ?? null;
+            $orderVendor = $order->vendors->first();
+            $order['dispatch_traking_url'] = $orderVendor->dispatch_traking_url ?? null;
+            $order['vendor_order_status_option_id'] = $orderVendor->order_status_option_id ?? 1;
             $data = [];
             $data['status'] = 200;
             $data['message'] =  'Order Details';

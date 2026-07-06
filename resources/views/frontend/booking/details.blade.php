@@ -126,13 +126,15 @@
                 </div>
                 <div class="cab-location-details mt-2" id="searching_main_div">
 
-                    <h6 class="text-center"><b> <% if(result.scheduled_date_time != null){%>
+                    <h6 class="text-center"><b> <% if(result.vendor_order_status_option_id == 1){%>
+                        {{__('Waiting for vendor acceptance')}}
+                        <%} else if(result.scheduled_date_time != null){%>
                         {{__('Ride Scheduled')}}
                         <%} else {%>
                             {{getNomenclatureName('Searching For Nearby Drivers',true)}}
                         <%}%>
                     </b></h6>
-                    <% if(result.scheduled_date_time == null){%>
+                    <% if(result.vendor_order_status_option_id == 1 || result.scheduled_date_time == null){%>
                         <div class="new-loader"></div>
                     <%}%>
                 </div>

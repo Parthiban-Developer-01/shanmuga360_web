@@ -59,6 +59,14 @@ class PickupDeliveryController extends FrontController{
     public function getOrderTrackingDetails(Request $request, $domain = ''){
 
         $order = OrderVendor::with('orderDetail')->where('order_id',$request->order_id)->select('*','dispatcher_status_option_id as dispatcher_status')->first()->toArray();
+
+        // Vendor hasn't accepted yet — no dispatch task created
+        if (!empty($order) && $order['order_status_option_id'] == 1) {
+            $order['dispatcher_status'] = __('Waiting for vendor acceptance');
+            $response = ['tasks' => [], 'agent_location' => null, 'order_details' => $order, 'order_driver_rating' => null];
+            return $this->successResponse($response);
+        }
+
        $response = Http::get($request->new_dispatch_traking_url);
 
         if(count($order) > 0) {
