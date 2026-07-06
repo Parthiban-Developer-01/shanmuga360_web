@@ -1563,6 +1563,13 @@ class PickupDeliveryController extends BaseController{
         $order->payable_amount = $order->payable_amount;
         $dispatch_traking_url = ($request->has('new_dispatch_traking_url') && !empty($request->new_dispatch_traking_url)) ? $request->new_dispatch_traking_url : $order->dispatch_traking_url;
         $dispatch_traking_url = str_replace('/order/', '/order-details/', $dispatch_traking_url);
+
+        // Vendor hasn't accepted yet — no dispatch task created
+        if ($order->order_status_option_id == 1) {
+            $order->dispatcher_status = __('Waiting for vendor acceptance');
+            return $this->successResponse(['order_details' => $order, 'tasks' => [], 'agent_location' => null, 'order_driver_rating' => null, 'tips' => []]);
+        }
+
         $response = Http::get($dispatch_traking_url, [
             'headers' => [
                 'timezone' => $user->timezone
