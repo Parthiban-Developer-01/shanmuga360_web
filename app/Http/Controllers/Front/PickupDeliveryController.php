@@ -930,6 +930,7 @@ class PickupDeliveryController extends FrontController{
                     return $request_to_dispatch;
                 }
             }
+           }
 
         }catch(\Exception $e){
             return response()->json([
