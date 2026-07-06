@@ -125,7 +125,7 @@
                                                         <td>
                                                             <div class="form-group mb-0">
                                                                 @if (empty($wish['product']['deleted_at']))
-                                                                    @if ($wish['product']['variant'][0]['quantity'] > 0)
+                                                                    @if ($wish['product']['variant'][0]['quantity'] > 0 || !$wish['product']['track_inventory'])
                                                                         <div class="custom-control custom-checkbox">
                                                                             <input type="checkbox"
                                                                                 class="custom-control-input"
