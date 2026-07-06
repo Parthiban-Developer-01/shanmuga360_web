@@ -2215,7 +2215,11 @@ class OrderController extends FrontController
                 $vendor_service_fee_percentage_amount = 0;
                 // $addonArray = [];
                 $datesInRange = [];
+                $last_scheduled_cart_product = null;
                 foreach ($vendor_cart_products as $vendor_cart_product) {
+                    if (!empty($vendor_cart_product->scheduled_date_time)) {
+                        $last_scheduled_cart_product = $vendor_cart_product;
+                    }
 
                     if (!empty($vendor_cart_product->slot_price)) {
                         $slot_based_price += $vendor_cart_product->slot_price;
@@ -3060,8 +3064,11 @@ class OrderController extends FrontController
             if ($cart->schedule_type == 'schedule' && !empty($cart->scheduled_date_time)) {
                 $order->scheduled_date_time = $cart->scheduled_date_time;
             } elseif (!empty($vendor_cart_product->scheduled_date_time)) {
-                // For appointment/lab-test orders, schedule is on cart_product, not cart
                 $order->scheduled_date_time = $vendor_cart_product->scheduled_date_time;
+            } elseif (!empty($last_scheduled_cart_product->scheduled_date_time)) {
+                // Last product is instant — fall back to previous scheduled product
+                $order->scheduled_date_time = $last_scheduled_cart_product->scheduled_date_time;
+                $vendor_cart_product = $last_scheduled_cart_product;
             } else {
                 $order->scheduled_date_time = null;
             }

@@ -411,7 +411,11 @@ class OrderController extends BaseController
                         $order_vendor->subscription_invoices_vendor_id = $vendor_subcription_lnvoices_id;
                         $order_vendor->vendor_dinein_table_id = $vendor_cart_products->unique('vendor_dinein_table_id')->first()->vendor_dinein_table_id;
                         $order_vendor->save();
+                        $last_scheduled_cart_product = null;
                         foreach ($vendor_cart_products as $vendor_cart_product) {
+                            if (!empty($vendor_cart_product->scheduled_date_time)) {
+                                $last_scheduled_cart_product = $vendor_cart_product;
+                            }
                             // @dd($vendor_cart_product->productVariantByRoles);
                             if( !empty($vendor_cart_product->slot_price) ) {
                                 $slot_based_price += $vendor_cart_product->slot_price;
@@ -1144,6 +1148,10 @@ class OrderController extends BaseController
                         $order->scheduled_date_time = $cart->scheduled_date_time;
                     } elseif (!empty($vendor_cart_product->scheduled_date_time)) {
                         $order->scheduled_date_time = $vendor_cart_product->scheduled_date_time;
+                    } elseif (!empty($last_scheduled_cart_product->scheduled_date_time)) {
+                        // Last product is instant — fall back to previous scheduled product
+                        $order->scheduled_date_time = $last_scheduled_cart_product->scheduled_date_time;
+                        $vendor_cart_product = $last_scheduled_cart_product;
                     } else {
                         $order->scheduled_date_time = null;
                     }
