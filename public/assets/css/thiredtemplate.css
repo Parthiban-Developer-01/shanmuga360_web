@@ -1533,7 +1533,10 @@ li.grand_total.d-flex.align-items-center.justify-content-between label.m-0 {
         transform: translate(-5px, 57px);
     }
     .al_mobile_banner{display:none !important;}
-    
+    .booking-experience {
+        overflow-y: scroll;
+        height: 350px;
+    }
 }
 
 @media (max-width:320px) {
@@ -1558,6 +1561,8 @@ li.grand_total.d-flex.align-items-center.justify-content-between label.m-0 {
         position: absolute;
         width: 400px;
         top: 50px;
+        height: 472px;
+        overflow-y: scroll;
     }
 
     .al_body_template_three .cab-image-box {
