@@ -632,23 +632,28 @@ class PickupDeliveryController extends BaseController{
 
 
 
+            $api_vendor_auto_accept = \App\Models\Vendor::where('id', $request->vendor_id)->value('auto_accept_order');
+
             if($order_place && $order_place['status'] == 200){
                 if (($request->payment_option_id == 1) || ($request->payment_option_id == 42) || (( $request->has('transaction_id') ) && (!empty($request->transaction_id))) || (( $request->has('is_postpay')) && ($request->is_postpay==1))){
                     $data = [];
                     $order = $order_place['data'];
-                    $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
-                    if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
-                        // DB::commit();
-                        $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
+                    if ($api_vendor_auto_accept == 1) {
+                        $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
+                        if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
+                            // DB::commit();
+                            $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
 
 
-                    }else{
-                        DB::rollback();
-                        return $request_to_dispatch;
+                        }else{
+                            DB::rollback();
+                            return $request_to_dispatch;
+                        }
                     }
                 }else if($request->payment_option_id == 48){
                     $order = $order_place['data'];
-                    $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
+                    if ($api_vendor_auto_accept == 1) {
+                        $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
                     if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
                         // DB::commit();
                         $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
@@ -662,6 +667,7 @@ class PickupDeliveryController extends BaseController{
                         DB::rollback();
                         return $request_to_dispatch;
                     }
+                    } // end auto_accept check
                 }
             }
             else{

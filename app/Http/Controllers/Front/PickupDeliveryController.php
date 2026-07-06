@@ -797,38 +797,44 @@ class PickupDeliveryController extends FrontController{
                 ]);
             }
 
+            $vendor_auto_accept = \App\Models\Vendor::where('id', $request->vendor_id)->value('auto_accept_order');
+
             if( ( $order_place && $order_place['status'] == 200 && ($request->payment_option_id == 1) ) || (( $request->has('transaction_id') ) && (!empty($request->transaction_id))) ){
                 $data = [];
                 $order = $order_place['data'];
-                $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
-                if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
-                    $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
-                    // $order_place['data']['invalid_agent'] = $request_to_dispatch['invalid_agent'];
-                    $order_place['data']['user_name'] = $user->email;
-                    $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
+                if ($vendor_auto_accept == 1) {
+                    $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
+                    if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
+                        $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
+                        // $order_place['data']['invalid_agent'] = $request_to_dispatch['invalid_agent'];
+                        $order_place['data']['user_name'] = $user->email;
+                        $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
 
 
-                    // return  $order_place;
-                }
-                else{
-                    DB::rollback();
-                    return $request_to_dispatch;
+                        // return  $order_place;
+                    }
+                    else{
+                        DB::rollback();
+                        return $request_to_dispatch;
+                    }
                 }
             }else if($order_place && $order_place['status'] == 200 && ($request->payment_option_id == 48 || $request->payment_option_id == 59 ) ){
                 $data = [];
                 $order = $order_place['data'];
-                $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
-                if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
+                if ($vendor_auto_accept == 1) {
+                    $request_to_dispatch = $this->placeRequestToDispatch($request, $order, $request->vendor_id);
+                    if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
 
-                    $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
-                    $order_place['data']['user_name'] = $user->email;
-                    $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
+                        $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
+                        $order_place['data']['user_name'] = $user->email;
+                        $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
 
 
-                }
-                else{
-                    DB::rollback();
-                    return $request_to_dispatch;
+                    }
+                    else{
+                        DB::rollback();
+                        return $request_to_dispatch;
+                    }
                 }
             }
 
@@ -910,19 +916,21 @@ class PickupDeliveryController extends FrontController{
                 $payment->type = 'pickup_delivery';
                 $payment->save();
             }
-            $request_to_dispatch = $this->placeRequestToDispatch($request,$order,$request->vendor_id);
+            $vendor_auto_accept_pay = \App\Models\Vendor::where('id', $request->vendor_id)->value('auto_accept_order');
+            if ($vendor_auto_accept_pay == 1) {
+                $request_to_dispatch = $this->placeRequestToDispatch($request,$order,$request->vendor_id);
 
-            if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
-                $user = User::find($order->user_id);
-                $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
-                $order_place['data']['user_name'] = $user->email;
-                $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
-                return  $order_place;
-            }else{
-                return $request_to_dispatch;
+                if($request_to_dispatch && isset($request_to_dispatch['task_id']) && $request_to_dispatch['task_id'] > 0){
+                    $user = User::find($order->user_id);
+                    $order_place['data']['dispatch_traking_url'] = $request_to_dispatch['dispatch_traking_url'];
+                    $order_place['data']['user_name'] = $user->email;
+                    $order_place['data']['phone_number'] = '+'.$user->dial_code.''.$user->phone_number;
+                    return  $order_place;
+                }else{
+                    return $request_to_dispatch;
+                }
             }
 
-        }
         }catch(\Exception $e){
             return response()->json([
                 'status' => 'error',

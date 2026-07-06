@@ -3914,6 +3914,24 @@ class OrderController extends BaseController
                     }
                     $orderData->accepted_by = auth()->id();
                     $orderData->save();
+
+                    // For pickup/delivery orders (ambulance, cab, etc.) — trigger dispatch on manual vendor acceptance
+                    $orderLocation = \App\Models\OrderLocations::where('order_id', $request->order_id)->first();
+                    if ($orderLocation) {
+                        $dispatchRequest = new \Illuminate\Http\Request();
+                        $dispatchRequest->merge([
+                            'product_id'       => $orderLocation->product_id,
+                            'vendor_id'        => $orderLocation->vendor_id,
+                            'phone_number'     => $orderLocation->phone_number,
+                            'email'            => $orderLocation->email,
+                            'tasks'            => $orderLocation->tasks ? json_decode($orderLocation->tasks, true) : [],
+                            'payment_option_id'=> $orderData->orderDetail->payment_option_id ?? 1,
+                            'schedule_time'    => null,
+                        ]);
+                        $pickupOrder = \App\Models\Order::find($request->order_id);
+                        $pdController = new \App\Http\Controllers\Api\v1\PickupDeliveryController();
+                        $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
+                    }
                 }
 
                 if ($request->order_status_option_id == 4 && $orderData->shipping_delivery_type=='L'){
