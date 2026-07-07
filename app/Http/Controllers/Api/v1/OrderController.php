@@ -3926,6 +3926,7 @@ class OrderController extends BaseController
                     $orderLocation = \App\Models\OrderLocations::where('order_id', $request->order_id)->first();
                     if ($orderLocation) {
                         $dispatchRequest = new \Illuminate\Http\Request();
+                        $pickupOrder = \App\Models\Order::find($request->order_id);
                         $dispatchRequest->merge([
                             'product_id'       => $orderLocation->product_id,
                             'vendor_id'        => $orderLocation->vendor_id,
@@ -3933,9 +3934,8 @@ class OrderController extends BaseController
                             'email'            => $orderLocation->email,
                             'tasks'            => $orderLocation->tasks ? json_decode($orderLocation->tasks, true) : [],
                             'payment_option_id'=> $orderData->orderDetail->payment_option_id ?? 1,
-                            'schedule_time'    => null,
+                            'schedule_time'    => $pickupOrder->scheduled_date_time ?? null,
                         ]);
-                        $pickupOrder = \App\Models\Order::find($request->order_id);
                         $pdController = new \App\Http\Controllers\Api\v1\PickupDeliveryController();
                         $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
                     }
