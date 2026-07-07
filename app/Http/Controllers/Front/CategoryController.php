@@ -497,22 +497,11 @@ class CategoryController extends FrontController{
             }
 
             $clientCurrency = ClientCurrency::where('currency_id', Session::get('customerCurrency'))->first();
-
-            \Log::info('[CategoryController@listData] START', [
-                'category_id'       => $category_id,
-                'type'              => $type,
-                'vendorIds_passed'  => $vendorIds,
-                'session_vendorType'=> Session::get('vendorType'),
-                'session_vendors'   => Session::get('vendors'),
-                'session_latitude'  => Session::get('latitude'),
-                'session_longitude' => Session::get('longitude'),
-            ]);
-
+ 
             $vendors =  $vendorIds;
             if(count($vendorIds)==0){
                 if(Session::has('vendors')){
-                    $vendors = Session::get('vendors');
-                    \Log::info('[CategoryController@listData] vendors loaded from session', ['vendors' => $vendors]);
+                    $vendors = Session::get('vendors'); 
                 }
             }
             // If vendors is still empty (e.g. session vendorType filtered out this category's
@@ -522,40 +511,20 @@ class CategoryController extends FrontController{
                 $vendors = VendorCategory::where('category_id', $category_id)
                     ->where('status', 1)
                     ->pluck('vendor_id')
-                    ->toArray();
-                \Log::info('[CategoryController@listData] vendors empty after session fallback – using VendorCategory fallback', [
-                    'category_id'       => $category_id,
-                    'vendors_from_cat'  => $vendors,
-                ]);
+                    ->toArray(); 
             }
 
-            \Log::info('[CategoryController@listData] final vendor list before product query', [
-                'vendors' => $vendors,
-                'vendor_count' => count($vendors),
-            ]);
+            
 
             // --- Deep diagnostics: find where the products actually live ---
 
             // 1. Direct category_id match on products table
-            $rawCount = Product::where('category_id', $category_id)->where('is_live', 1)->count();
-            \Log::info('[CategoryController@listData] raw product count in category (no vendor filter)', [
-                'category_id' => $category_id,
-                'count'       => $rawCount,
-            ]);
+            $rawCount = Product::where('category_id', $category_id)->where('is_live', 1)->count(); 
 
             // 2. Check product_categories pivot table
-            $pivotCount = \DB::table('product_categories')->where('category_id', $category_id)->count();
-            \Log::info('[CategoryController@listData] product_categories pivot count', [
-                'category_id' => $category_id,
-                'pivot_count' => $pivotCount,
-            ]);
-
+            $pivotCount = \DB::table('product_categories')->where('category_id', $category_id)->count(); 
             // 3. Child categories of this parent
-            $childCategories = \App\Models\Category::where('parent_id', $category_id)->pluck('id', 'slug')->toArray();
-            \Log::info('[CategoryController@listData] child categories', [
-                'parent_category_id' => $category_id,
-                'children'           => $childCategories,
-            ]);
+            $childCategories = \App\Models\Category::where('parent_id', $category_id)->pluck('id', 'slug')->toArray(); 
 
             // 4. Products in child categories
             if (!empty($childCategories)) {
@@ -563,10 +532,7 @@ class CategoryController extends FrontController{
                 // flip: pluck returns slug=>id, we want id list
                 $childIds = array_values($childCategories);
                 $childProductCount = Product::whereIn('category_id', $childIds)->where('is_live', 1)->count();
-                \Log::info('[CategoryController@listData] products in child categories', [
-                    'child_ids'   => $childIds,
-                    'count'       => $childProductCount,
-                ]);
+              
             }
 
             // 5. Sample products from vendors 61 & 100 (session vendors) – what category are they in?
@@ -574,20 +540,14 @@ class CategoryController extends FrontController{
                 ->where('is_live', 1)
                 ->select('id', 'vendor_id', 'category_id', 'sku')
                 ->limit(10)
-                ->get();
-            \Log::info('[CategoryController@listData] sample products from session vendors 61 & 100', [
-                'products' => $sampleProducts->toArray(),
-            ]);
+                ->get(); 
 
             // 6. Show what the category_ids from those products actually are
             $distinctCatIds = Product::whereIn('vendor_id', [61, 100])
                 ->where('is_live', 1)
                 ->distinct()
                 ->pluck('category_id')
-                ->toArray();
-            \Log::info('[CategoryController@listData] distinct category_ids used by vendors 61 & 100', [
-                'category_ids' => $distinctCatIds,
-            ]);
+                ->toArray(); 
 
             // 7. Look up those categories to see their name/slug/type
             $actualCategories = \App\Models\Category::whereIn('id', $distinctCatIds)
@@ -603,10 +563,7 @@ class CategoryController extends FrontController{
                         'name'     => $c->translationLatest ? $c->translationLatest->name : '(no translation)',
                         'type'     => $c->type ? $c->type->redirect_to : null,
                     ];
-                });
-            \Log::info('[CategoryController@listData] actual categories for those products', [
-                'categories' => $actualCategories->toArray(),
-            ]);
+                }); 
 
             $products = Product::with(['vendor','media.image', 'category', 'ProductAttribute',
                         'translation' => function($q) use($langId){
@@ -628,12 +585,7 @@ class CategoryController extends FrontController{
             $maxPrice = 0;
             $products = $products->paginate($pagiNate);
 
-            \Log::info('[CategoryController@listData] product query result', [
-                'total'    => $products->total(),
-                'per_page' => $products->perPage(),
-                'vendor_filter_applied' => !in_array(strtolower($type), ['rental service', 'p2p']),
-                'vendors_used' => $vendors,
-            ]);
+             
 
             if(!empty($products)){
                 foreach ($products as $key => $value) {
