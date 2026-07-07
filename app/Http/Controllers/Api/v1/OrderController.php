@@ -2814,6 +2814,13 @@ class OrderController extends BaseController
                     } else {
                         $vendor->current_status = null;
                     }
+                    // Include dispatch tracking URL once vendor has accepted the order
+                    $orderVendorRow = OrderVendor::where('order_id', $order_id)->where('vendor_id', $vendor->vendor->id)->first();
+                    if ($orderVendorRow && $orderVendorRow->order_status_option_id >= 2 && !empty($orderVendorRow->dispatch_traking_url)) {
+                        $vendor->dispatch_traking_url = $orderVendorRow->dispatch_traking_url;
+                    } else {
+                        $vendor->dispatch_traking_url = null;
+                    }
                     $couponData = [];
                     $payable_amount = 0;
                     $total_container_charges = 0;
