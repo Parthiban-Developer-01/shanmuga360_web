@@ -3927,6 +3927,15 @@ class OrderController extends BaseController
                     if ($orderLocation) {
                         $dispatchRequest = new \Illuminate\Http\Request();
                         $pickupOrder = \App\Models\Order::find($request->order_id);
+                        // scheduled_date_time is stored as UTC; dispatch expects local time (same as original request)
+                        $scheduleTimeLocal = null;
+                        if (!empty($pickupOrder->scheduled_date_time)) {
+                            $orderUser = \App\Models\User::find($pickupOrder->user_id);
+                            $userTz = $orderUser->timezone ?? 'Asia/Kolkata';
+                            $scheduleTimeLocal = \Carbon\Carbon::parse($pickupOrder->scheduled_date_time, 'UTC')
+                                ->setTimezone($userTz)
+                                ->format('Y-m-d H:i:s');
+                        }
                         $dispatchRequest->merge([
                             'product_id'       => $orderLocation->product_id,
                             'vendor_id'        => $orderLocation->vendor_id,
@@ -3934,7 +3943,7 @@ class OrderController extends BaseController
                             'email'            => $orderLocation->email,
                             'tasks'            => $orderLocation->tasks ? json_decode($orderLocation->tasks, true) : [],
                             'payment_option_id'=> $orderData->orderDetail->payment_option_id ?? 1,
-                            'schedule_time'    => $pickupOrder->scheduled_date_time ?? null,
+                            'schedule_time'    => $scheduleTimeLocal,
                         ]);
                         $pdController = new \App\Http\Controllers\Api\v1\PickupDeliveryController();
                         $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
