@@ -3921,38 +3921,6 @@ class OrderController extends BaseController
                     }
                     $orderData->accepted_by = auth()->id();
                     $orderData->save();
-
-                    // For pickup/delivery orders (ambulance, cab, etc.) — trigger dispatch on manual vendor acceptance
-                    $orderLocation = \App\Models\OrderLocations::where('order_id', $request->order_id)->first();
-                    \Log::info('[manual-accept-dispatch] order_id=' . $request->order_id . ' orderLocation=' . ($orderLocation ? 'found' : 'null'));
-                    if ($orderLocation) {
-                        $dispatchRequest = new \Illuminate\Http\Request();
-                        $pickupOrder = \App\Models\Order::find($request->order_id);
-                        // scheduled_date_time is stored as UTC; dispatch expects local time (same as original request)
-                        $scheduleTimeLocal = null;
-                        if (!empty($pickupOrder->scheduled_date_time)) {
-                            $orderUser = \App\Models\User::find($pickupOrder->user_id);
-                            $userTz = $orderUser->timezone ?? 'Asia/Kolkata';
-                            $scheduleTimeLocal = \Carbon\Carbon::parse($pickupOrder->scheduled_date_time, 'UTC')
-                                ->setTimezone($userTz)
-                                ->format('Y-m-d H:i:s');
-                            \Log::info('[manual-accept-dispatch] scheduled_date_time(UTC)=' . $pickupOrder->scheduled_date_time . ' userTz=' . $userTz . ' scheduleTimeLocal=' . $scheduleTimeLocal);
-                        } else {
-                            \Log::info('[manual-accept-dispatch] no scheduled_date_time — now order');
-                        }
-                        $dispatchRequest->merge([
-                            'product_id'       => $orderLocation->product_id,
-                            'vendor_id'        => $orderLocation->vendor_id,
-                            'phone_number'     => $orderLocation->phone_number,
-                            'email'            => $orderLocation->email,
-                            'tasks'            => $orderLocation->tasks ? json_decode($orderLocation->tasks, true) : [],
-                            'payment_option_id'=> $orderData->orderDetail->payment_option_id ?? 1,
-                            'schedule_time'    => $scheduleTimeLocal,
-                        ]);
-                        $pdController = new \App\Http\Controllers\Api\v1\PickupDeliveryController();
-                        $dispatchResult = $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
-                        \Log::info('[manual-accept-dispatch] placeRequestToDispatch result=' . json_encode($dispatchResult));
-                    }
                 }
 
                 if ($request->order_status_option_id == 4 && $orderData->shipping_delivery_type=='L'){
