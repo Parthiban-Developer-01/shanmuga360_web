@@ -1826,7 +1826,16 @@ class PickupDeliveryController extends BaseController{
             $request->request->add(['product_id' => $order_product->product_id]);
             $request->request->add(['tags_amount' => $product_tags_price]);
             $request->request->add(['tollamount' => $product_toll_fee]);
-            $request->request->add(['schedule_time' => $order->scheduled_date_time]);
+            // scheduled_date_time is stored as UTC; convert to user local time before passing to dispatch
+            $scheduleTimeLocal = null;
+            if (!empty($order->scheduled_date_time)) {
+                $orderUser = \App\Models\User::find($order->user_id);
+                $userTz = $orderUser->timezone ?? 'Asia/Kolkata';
+                $scheduleTimeLocal = \Carbon\Carbon::parse($order->scheduled_date_time, 'UTC')
+                    ->setTimezone($userTz)
+                    ->format('Y-m-d H:i:s');
+            }
+            $request->request->add(['schedule_time' => $scheduleTimeLocal]);
             $request->request->add(['payment_option_id' => $order->payment_option_id]);
             $request->request->add(['task_type' => $order->task_type]);
             $request->request->add(['order_time' => $order->task_type]);
