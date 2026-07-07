@@ -3924,6 +3924,7 @@ class OrderController extends BaseController
 
                     // For pickup/delivery orders (ambulance, cab, etc.) — trigger dispatch on manual vendor acceptance
                     $orderLocation = \App\Models\OrderLocations::where('order_id', $request->order_id)->first();
+                    \Log::info('[manual-accept-dispatch] order_id=' . $request->order_id . ' orderLocation=' . ($orderLocation ? 'found' : 'null'));
                     if ($orderLocation) {
                         $dispatchRequest = new \Illuminate\Http\Request();
                         $pickupOrder = \App\Models\Order::find($request->order_id);
@@ -3935,6 +3936,9 @@ class OrderController extends BaseController
                             $scheduleTimeLocal = \Carbon\Carbon::parse($pickupOrder->scheduled_date_time, 'UTC')
                                 ->setTimezone($userTz)
                                 ->format('Y-m-d H:i:s');
+                            \Log::info('[manual-accept-dispatch] scheduled_date_time(UTC)=' . $pickupOrder->scheduled_date_time . ' userTz=' . $userTz . ' scheduleTimeLocal=' . $scheduleTimeLocal);
+                        } else {
+                            \Log::info('[manual-accept-dispatch] no scheduled_date_time — now order');
                         }
                         $dispatchRequest->merge([
                             'product_id'       => $orderLocation->product_id,
@@ -3946,7 +3950,8 @@ class OrderController extends BaseController
                             'schedule_time'    => $scheduleTimeLocal,
                         ]);
                         $pdController = new \App\Http\Controllers\Api\v1\PickupDeliveryController();
-                        $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
+                        $dispatchResult = $pdController->placeRequestToDispatch($dispatchRequest, $pickupOrder, $orderLocation->vendor_id);
+                        \Log::info('[manual-accept-dispatch] placeRequestToDispatch result=' . json_encode($dispatchResult));
                     }
                 }
 
