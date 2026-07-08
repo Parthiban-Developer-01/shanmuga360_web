@@ -705,6 +705,21 @@ class PickupDeliveryController extends BaseController{
                    }
                }
 
+               // Notify vendor and admin on pickup/delivery order placed
+               try {
+                   $orderController = new \App\Http\Controllers\Api\v1\OrderController();
+                   $placed_order = $order_place['data'];
+                   $placed_order_id = is_object($placed_order) ? $placed_order->id : $placed_order['id'];
+                   $vendor_order_detail = $orderController->minimize_orderDetails_for_notification($placed_order_id, $request->vendor_id);
+                   $user_vendors = \App\Models\UserVendor::where('vendor_id', $request->vendor_id)->pluck('user_id');
+                   $orderController->sendOrderPushNotificationVendors($user_vendors, $vendor_order_detail);
+                   $admin_order_detail = $orderController->minimize_orderDetails_for_notification($placed_order_id);
+                   $super_admin = \App\Models\User::where('is_superadmin', 1)->pluck('id');
+                   $orderController->sendOrderPushNotificationVendors($super_admin, $admin_order_detail);
+               } catch(\Exception $notifEx) {
+                   \Log::error('Pickup delivery vendor/admin notification failed: '.$notifEx->getMessage());
+               }
+
                return  $order_place;
 
         }
