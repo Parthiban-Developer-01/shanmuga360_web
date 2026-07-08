@@ -3044,6 +3044,10 @@ class OrderController extends BaseController
                     $order['order_data'] = $response;
                 }
             }
+            if (!$order) {
+                return $this->errorResponse('Order not found', 404);
+            }
+
             $user_id = $order->user_id ?? '';
 
             //$user_docs = UserDocs::where('user_id', $order->user_id)->get();
