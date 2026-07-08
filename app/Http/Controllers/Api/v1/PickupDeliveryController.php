@@ -1693,6 +1693,20 @@ class PickupDeliveryController extends BaseController{
             $response['order_details'] = $order->toArray();
             $response['order_driver_rating'] = $order_driver_rating;
             $response['user_address'] = $order->orderDetail->address ?? null;
+
+            // For pick & drop orders include both pickup and dropoff addresses
+            if (!empty($order->orderDetail) && $order->orderDetail->luxury_option_id == 5) {
+                $tasks = $order->orderDetail->orderLocation ? json_decode($order->orderDetail->orderLocation->tasks, true) : [];
+                $pickup  = collect($tasks)->firstWhere('task_type_id', 1);
+                $dropoff = collect($tasks)->firstWhere('task_type_id', 2);
+                $response['pickup_address']    = $pickup  ? ($pickup['address']   ?? null) : null;
+                $response['dropoff_address']   = $dropoff ? ($dropoff['address']  ?? null) : null;
+                $response['pickup_latitude']   = $pickup  ? ($pickup['latitude']  ?? null) : null;
+                $response['pickup_longitude']  = $pickup  ? ($pickup['longitude'] ?? null) : null;
+                $response['dropoff_latitude']  = $dropoff ? ($dropoff['latitude'] ?? null) : null;
+                $response['dropoff_longitude'] = $dropoff ? ($dropoff['longitude']?? null) : null;
+            }
+
             return $this->successResponse($response);
         }else{
             return $this->errorResponse('', 400, $response);
