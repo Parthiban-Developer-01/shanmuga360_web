@@ -1413,6 +1413,15 @@ class PickupDeliveryController extends FrontController{
                     $payment_mode = PaymentOption::find($order->payment_option_id)->title ?? 'Cash On Delivery';
                 }
 
+                // Fallback: if tasks not in request, load from order_locations
+                $dispatch_tasks = $request->tasks ?? null;
+                if (empty($dispatch_tasks)) {
+                    $savedLocation = \App\Models\OrderLocations::where('order_id', $order->id)->first();
+                    if ($savedLocation && !empty($savedLocation->tasks)) {
+                        $dispatch_tasks = json_decode($savedLocation->tasks, true);
+                    }
+                }
+
                 $postdata =  [
                     'order_number' =>  $order->order_number,
                     //'order_type' =>  $order->type,
@@ -1421,7 +1430,7 @@ class PickupDeliveryController extends FrontController{
                     'notify_all' => $request->send_to_all ?1: 0,
                     'barcode' => '',
                     'allocation_type' => @$request->unique_id ? 'notify' : 'a',
-                    'task' => $request->tasks??null,
+                    'task' => $dispatch_tasks,
                     'order_team_tag' => $team_tag,
                     'task_type' => $task_type,
                     'order_agent_tag' => $order_agent_tag,
