@@ -3012,6 +3012,20 @@ class OrderController extends BaseController
                 }
                 $order->luxury_option_name = $luxury_option_name;
                 $order->order_item_count = $order_item_count;
+
+                // For pick & drop orders send both pickup and dropoff addresses
+                if ($order->luxury_option_id == 5) {
+                    $orderLocation = \App\Models\OrderLocations::where('order_id', $order->id)->first();
+                    $tasks = $orderLocation ? json_decode($orderLocation->tasks, true) : [];
+                    $pickup  = collect($tasks)->firstWhere('task_type_id', 1);
+                    $dropoff = collect($tasks)->firstWhere('task_type_id', 2);
+                    $order->pickup_address    = $pickup  ? ($pickup['address']   ?? null) : null;
+                    $order->dropoff_address   = $dropoff ? ($dropoff['address']  ?? null) : null;
+                    $order->pickup_latitude   = $pickup  ? ($pickup['latitude']  ?? null) : null;
+                    $order->pickup_longitude  = $pickup  ? ($pickup['longitude'] ?? null) : null;
+                    $order->dropoff_latitude  = $dropoff ? ($dropoff['latitude'] ?? null) : null;
+                    $order->dropoff_longitude = $dropoff ? ($dropoff['longitude']?? null) : null;
+                }
             }
             // 12345
             if (isset($request->new_dispatch_traking_url) && !empty($request->new_dispatch_traking_url)) {
