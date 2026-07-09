@@ -209,6 +209,32 @@ class OrderController extends BaseController
                 $luxury_option = LuxuryOption::where('title', $action)->first();
                 $cart = Cart::where('user_id', $user->id)->with(['editingOrder.orderStatusVendor', 'cartvendor'])->first();
 
+                // Sync API-supplied schedule to cart and all cart products before order creation
+                if ($cart && $request->schedule_type == 'schedule' && !empty($request->scheduled_date_time)) {
+                    $apiSlot     = $request->schedule_slot ?? null;
+                    $apiDateTime = $request->scheduled_date_time;
+
+                    if (!empty($apiSlot)) {
+                        $slotParts = explode("-", $apiSlot);
+                        $startTime = trim($slotParts[0]);
+                        $cpDt      = date('Y-m-d', strtotime($apiDateTime)) . ' ' . $startTime;
+                        $cpDtUtc   = \Carbon\Carbon::parse($cpDt, $timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                    } else {
+                        $cpDtUtc = \Carbon\Carbon::parse($apiDateTime, $timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                    }
+
+                    CartProduct::where('cart_id', $cart->id)->update([
+                        'schedule_type'       => 'schedule',
+                        'scheduled_date_time' => $cpDtUtc,
+                        'schedule_slot'       => $apiSlot,
+                    ]);
+
+                    $cart->update([
+                        'schedule_type'       => 'schedule',
+                        'scheduled_date_time' => $cpDtUtc,
+                        'scheduled_slot'      => $apiSlot,
+                    ]);
+                }
 
                 if ($cart) {
 
@@ -4132,7 +4158,10 @@ class OrderController extends BaseController
                     'body'  => $notification_content->content,
                     'data' => $orderData,
                     'order_id' => $orderData->id,
-                    'type' => "order_created"
+                    'type' => "order_created",
+                    'auto_accept_order' => !empty($orderData->vendors[0]->vendor_id)
+                        ? (int) \App\Models\Vendor::where('id', $orderData->vendors[0]->vendor_id)->value('auto_accept_order')
+                        : 0,
                 ],
                 "priority" => "high"
             ];
