@@ -2938,6 +2938,26 @@ class CartController extends FrontController
 
                 CartProduct::where('id', $request->productid)->update(['specific_instruction' => $request->specific_instructions]);
 
+                // Sync shared schedule to ALL cart products (for appointment/on_demand single-slot carts)
+                if ($request->task_type == 'schedule' && !empty($request->schedule_dt) && strtotime($request->schedule_dt) > 0) {
+                    $sharedSlot = $slot ?? null;
+                    if (!empty($sharedSlot)) {
+                        $slotParts = explode("-", $sharedSlot);
+                        $startTime = trim($slotParts[0]);
+                        $cpDt = date('Y-m-d', strtotime($request->schedule_dt)) . ' ' . $startTime;
+                        $cpDtUtc = Carbon::parse($cpDt, $user->timezone)->setTimezone('UTC')->format('Y-m-d H:i:s');
+                    } else {
+                        $cpDtUtc = $time ?? null;
+                    }
+                    if (!empty($cpDtUtc)) {
+                        CartProduct::where('cart_id', $cart_detail->id)->update([
+                            'schedule_type'      => 'schedule',
+                            'scheduled_date_time' => $cpDtUtc,
+                            'schedule_slot'      => $sharedSlot,
+                        ]);
+                    }
+                }
+
                 DB::commit();
                 if ($user) {
                     $checkpreference = ClientPreference::select('verify_email', 'verify_phone', 'third_party_accounting')->first();
