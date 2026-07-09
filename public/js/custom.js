@@ -1195,15 +1195,20 @@ $(document).on("click", "#order_placed_btn", async function () {
         return false;
     }
 
-    var vendorScheduleDatetime = $('.vendor_schedule_datetime').length
+    var vendorScheduleDatetime = $('.vendor_schedule_datetime:visible').length
     if (vendorScheduleDatetime > 0) {
-        $(".vendor_schedule_datetime").each(function () {
+        var slotMissing = false;
+        $(".vendor_schedule_datetime:visible").each(function () {
             var scheduleTime = $(this).closest('.vendor_slot_cart').find('select').find(':selected').val();
             if (scheduleTime == '') {
-                success_error_alert('error', error_Slot_is_required, ".cart_response");
+                slotMissing = true;
                 return false;
             }
         });
+        if (slotMissing) {
+            success_error_alert('error', error_Slot_is_required, ".cart_response");
+            return false;
+        }
     }
 
     //$('.alert-danger').html('');
