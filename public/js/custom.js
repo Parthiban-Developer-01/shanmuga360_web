@@ -4892,6 +4892,15 @@ $(document).on('click', '.selected-time', function () {
         }
     });
 
+    // Apply same date/time to all other cart products (shared slot for multi-product carts)
+    var allCartIds = [];
+    try { allCartIds = JSON.parse($('#all_cart_product_ids_data').val() || '[]'); } catch(e) {}
+    allCartIds.forEach(function(otherId) {
+        if (otherId != cart_product_id) {
+            $.post(update_cart_product_schedule, { task_type: task_type, schedule_dt: schedule_dt, schedule_time: selected_time, cart_product_id: otherId });
+        }
+    });
+
 });
 
 $(document).delegate('#specific_instructions', 'blur focusout', function () {

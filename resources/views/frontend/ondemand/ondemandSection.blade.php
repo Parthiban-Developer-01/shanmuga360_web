@@ -450,7 +450,11 @@ if($getOnDemandPricingRule['is_price_from_freelancer']==1){
                                    @php
                                    $lastKey = count($cartData) - 1;
                                    $last_cart_product_id = '';
+                                   $allCartProductIds = [];
+                                   foreach ($cartData as $cp) { $allCartProductIds[] = $cp->id; }
+                                   $firstScheduleProduct = true;
                                    @endphp
+                                   <input type="hidden" id="all_cart_product_ids_data" value="{{ json_encode($allCartProductIds) }}">
                                    {{ Arr::last($cartData)}}
                                     @foreach ($cartData as $cd => $cart_data)
                                         @php
@@ -465,7 +469,8 @@ if($getOnDemandPricingRule['is_price_from_freelancer']==1){
                                                 @endphp
 
                                                
-                                            <div  id="date_time_set_div{{$cart_data->id}}" class="booking_date_section">
+                                            <div id="date_time_set_div{{$cart_data->id}}" class="booking_date_section" @if(!$firstScheduleProduct) style="display:none" @endif>
+                                                @php $firstScheduleProduct = false; @endphp
 
                                                 <h4 class="mb-2" ><b>{{ __('When would you like your service?')}}</b></h4>
                                                 @if(count($cart_data->period)>0)
