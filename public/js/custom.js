@@ -1058,7 +1058,10 @@ async function checkSlotValidation() {
     $returnVal = 1;
     var product_schedule_slot = document.getElementsByClassName("vendor_product_schedule_slot");
     await $.each(product_schedule_slot, function (index, value) {
-
+        // skip slots inside hidden containers (e.g. per-product divs hidden for appointment/on_demand)
+        if (!$(value).is(':visible')) {
+            return true;
+        }
         var sel_val = $(value).val();
         if (sel_val == '') {
             $returnVal = 0;
