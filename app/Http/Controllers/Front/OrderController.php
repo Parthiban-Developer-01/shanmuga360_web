@@ -2012,6 +2012,16 @@ class OrderController extends FrontController
                 $order->address_id = $cart->address_id ?? null;
                 $latitude = Session::get('latitude');
                 $longitude = Session::get('longitude');
+                // Fallback: if still no address, use the user's primary/first saved address
+                if (empty($order->address_id)) {
+                    $fallback_address = UserAddress::where('user_id', $user->id)->where('is_primary', 1)->first()
+                                     ?? UserAddress::where('user_id', $user->id)->first();
+                    if ($fallback_address) {
+                        $order->address_id = $fallback_address->id;
+                        $latitude = $fallback_address->latitude ?? $latitude;
+                        $longitude = $fallback_address->longitude ?? $longitude;
+                    }
+                }
             }
 
             if ($action == 'appointment') { // no need to check serviceArea in appointment
