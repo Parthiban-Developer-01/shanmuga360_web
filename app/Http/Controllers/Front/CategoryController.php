@@ -362,24 +362,15 @@ class CategoryController extends FrontController{
                     $addos = 1;
                 }
                if($addos == 1){
-                $name = \Request::route()->getName();
                 $new_url = $request->path()."?step=1&addons=1";
                 return redirect($new_url);
                }else{
-                $name = \Request::route()->getName();
-                $new_url = $request->path()."?step=2&dataset=1";
+                $new_url = $request->path()."?step=3";
                 return redirect($new_url);
                }
             }
-            if($request->step == 2 && empty($request->addons))
-            {
-                if ($request->session()->has('skip_addons')) {
-                   // pr($cartDataGet['period']->toArray());
-                    $clientCurrency = ClientCurrency::where('currency_id', Session::get('customerCurrency'))->first();
-                    return view('frontend.ondemand.index')->with(['maxPrice'=>$maxPrice,'clientCurrency' => $clientCurrency,'time_slots' =>  $cartDataGet['time_slots'], 'period' =>  $cartDataGet['period'] ,'cartData' => $cartDataGet['cartData'], 'addresses' => $cartDataGet['addresses'], 'countries' => $cartDataGet['countries'], 'subscription_features' => $cartDataGet['subscription_features'], 'guest_user'=>$cartDataGet['guest_user'],'listData' => $listData, 'category' => $category,'navCategories' => $navCategories]);
-                }
-                $request->session()->put('skip_addons', '1');
-                $new_url = $request->path()."?step=2";
+            if($request->step == 2){
+                $new_url = $request->path()."?step=3";
                 return redirect($new_url);
             }
             $clientCurrency = ClientCurrency::where('currency_id', $curId)->first();

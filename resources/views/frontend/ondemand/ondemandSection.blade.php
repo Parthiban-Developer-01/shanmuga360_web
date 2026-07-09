@@ -778,26 +778,12 @@ if($getOnDemandPricingRule['is_price_from_freelancer']==1){
                         </div>
                         <div class="footer-card">
                             @if((app('request')->input('step') == '1' || empty(app('request')->input('step'))) && empty(app('request')->input('addons')))
-                                <a href="?step=2" id="next-button-ondemand-2" style="display: none;"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
+                                <a href="?step=3" id="next-button-ondemand-2" style="display: none;"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
                                 @elseif(app('request')->input('step') == '1' && app('request')->input('addons') == '1')
                                     <a href="?step=1"><span class="btn btn-solid float-left"><</span></a>
-                                    <a href="?step=2&dateset=1&addons=1" id="next-button-ondemand-2"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
-                                @elseif(app('request')->input('step') == '2' && empty(app('request')->input('addons')))
-                                    <a href="?step=1"><span class="btn btn-solid float-left"><</span></a>
-                                    @if(Auth::guest())
-                                        <a href="{{route('customer.login')}}" id="next-button-ondemand-3"><span class="btn btn-solid float-right">Continue</span></a>
-                                    @else
-                                        <a href="#" id="next-button-ondemand-3"><span class="btn btn-solid float-right">Continue</span></a>
-                                    @endif
-                                @elseif(app('request')->input('step') == '2' && !empty(app('request')->input('dateset')))
-                                        <a href="?step=1"><span class="btn btn-solid float-left"><</span></a>
-                                        @if(Auth::guest())
-                                            <a href="{{route('customer.login')}}" id="next-button-ondemand-3" ><span class="btn btn-solid float-right">Continue</span></a>
-                                        @else
-                                            <a href="#" id="next-button-ondemand-3"><span class="btn btn-solid float-right">Continue</span></a>
-                                        @endif
+                                    <a href="?step=3" id="next-button-ondemand-2"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
                                 @elseif(app('request')->input('step') == '3')
-                                    <a href="?step=2"><span class="btn btn-solid"><</span></a>
+                                    <a href="?step=1"><span class="btn btn-solid"><</span></a>
                                     <a href="?step=3" id="next-button-ondemand-4"><span class="btn btn-solid float-right">Continue</span></a>
                                 @else
                             @endif
