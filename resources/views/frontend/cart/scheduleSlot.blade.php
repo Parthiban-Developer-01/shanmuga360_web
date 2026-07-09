@@ -2,8 +2,7 @@
 
     @if ($cart_details->is_long_term_service != 1 &&
         ($cart_details->closed_store_order_scheduled == 1 || $client_preference_detail->off_scheduling_at_cart != 1) &&
-        $cart_details->vendorCnt == 1 &&
-        !in_array($serviceType, ['appointment', 'on_demand']))
+        $cart_details->vendorCnt == 1)
         @if ($client_preference_detail->business_type != 'laundry')
             <div class="row arabic-lng position-relative my-3" id="dateredio">
                 <div class=" col-md-12 mb-2 mb-md-0 text-right">
@@ -45,7 +44,7 @@
                         </ul>
                         <div class=" col-sm-12 p-0 pull-right datenow d-flex align-items-center justify-content-end text-right mr-1 {{ $cart_details->schedule_type.'  '.$cart_details->is_vendor_closed }}"
                             id="schedule_div"
-                            style="{{ ($serviceType == 'consultant' || ($cart_details->schedule_type == 'schedule' && $cart_details->is_vendor_closed == 1)) ? '' : 'display:none!important' }}">
+                            style="{{ ($serviceType == 'consultant' || ($cart_details->schedule_type == 'schedule' && $cart_details->is_vendor_closed == 1) || in_array($serviceType, ['appointment', 'on_demand'])) ? '' : 'display:none!important' }}">
 
 
                             @if ($cart_details->slotsCnt == 0)
