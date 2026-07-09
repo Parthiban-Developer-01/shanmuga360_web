@@ -3992,31 +3992,52 @@ class OrderController extends FrontController
                 $task_type = 'now';
             }
 
-            $tasks[] = array(
-                'task_type_id' => 1,
-                'latitude' => $vendor_details->latitude ?? '',
-                'longitude' => $vendor_details->longitude ?? '',
-                'short_name' => '',
-                'address' => $vendor_details->address ?? '',
-                'post_code' => '',
-                'barcode' => '',
-                'flat_no' => null,
-                'email' => $vendor_details->email ?? null,
-                'phone_number' => $vendor_details->phone_no ?? null
-            );
+            // For pick & drop, locations are user-defined (stored in order_locations), not vendor/customer address
+            if ($order->luxury_option_id == 5) {
+                $savedLocation = \App\Models\OrderLocations::where('order_id', $order->id)->first();
+                if ($savedLocation && !empty($savedLocation->tasks)) {
+                    $savedTasks = json_decode($savedLocation->tasks, true) ?? [];
+                    foreach ($savedTasks as $t) {
+                        $tasks[] = [
+                            'task_type_id' => $t['task_type_id'],
+                            'latitude'     => $t['latitude'] ?? null,
+                            'longitude'    => $t['longitude'] ?? null,
+                            'short_name'   => null,
+                            'address'      => $t['address'] ?? null,
+                            'post_code'    => null,
+                            'barcode'      => null,
+                            'email'        => $t['task_type_id'] == 1 ? ($vendor_details->email ?? null) : ($customer->email ?? null),
+                            'phone_number' => $t['task_type_id'] == 1 ? ($vendor_details->phone_no ?? null) : ($customerno ?? null),
+                        ];
+                    }
+                }
+            } else {
+                $tasks[] = array(
+                    'task_type_id' => 1,
+                    'latitude' => $vendor_details->latitude ?? '',
+                    'longitude' => $vendor_details->longitude ?? '',
+                    'short_name' => '',
+                    'address' => $vendor_details->address ?? '',
+                    'post_code' => '',
+                    'barcode' => '',
+                    'flat_no' => null,
+                    'email' => $vendor_details->email ?? null,
+                    'phone_number' => $vendor_details->phone_no ?? null
+                );
 
-            $tasks[] = array(
-                'task_type_id' => 2,
-                'latitude' => $cus_address->latitude ?? '',
-                'longitude' => $cus_address->longitude ?? '',
-                'short_name' => '',
-                'address' => $cus_address->address ?? '',
-                'post_code' => $cus_address->pincode ?? '',
-                'barcode' => '',
-                'flat_no' => $cus_address->house_number ?? null,
-                'email' => $customer->email ?? null,
-                'phone_number' => ($customer->dial_code . $customer->phone_number) ?? null
-            );
+                $tasks[] = array(
+                    'task_type_id' => 2,
+                    'latitude' => $cus_address->latitude ?? '',
+                    'longitude' => $cus_address->longitude ?? '',
+                    'short_name' => '',
+                    'address' => $cus_address->address ?? '',
+                    'post_code' => $cus_address->pincode ?? '',
+                    'barcode' => '',
+                    'flat_no' => $cus_address->house_number ?? null,
+                    'email' => $customer->email ?? null,
+                    'phone_number' => ($customer->dial_code . $customer->phone_number) ?? null
+                );
+            }
             if ($customer->dial_code == "971") {
                 // $customerno = '+' . $customer->dial_code . "0" . $customer->phone_number;
                 $customerno = "0" . $customer->phone_number;
