@@ -25,12 +25,12 @@
                                     class="custom-control-input check taskschedulebtn"
                                     id="taskschedule" name="tasktype" value=""
                                     {{( $cart_details->schedule_type == 'schedule' || $cart_details->is_vendor_closed != 1 ) ? 'checked' : '' }}
-                                    style="{{ ( $cart_details->schedule_type == 'schedule' || $cart_details->is_vendor_closed != 1 ) ? '' : 'display:none!important' }}">
+                                    style="{{ ( ($cart_details->schedule_type == 'schedule' || $cart_details->is_vendor_closed != 1) && !in_array($serviceType, ['appointment', 'on_demand']) ) ? '' : 'display:none!important' }}">
                                 <label class="btn btn-solid mb-0 taskschedulebtn"
                                     for="taskschedule"
-                                    style="{{ ( $cart_details->schedule_type == 'schedule' || $cart_details->is_vendor_closed != 1 ) ? '' : 'display:none!important' }}">{{ __('Schedule') }}</label>
+                                    style="{{ ( ($cart_details->schedule_type == 'schedule' || $cart_details->is_vendor_closed != 1) && !in_array($serviceType, ['appointment', 'on_demand']) ) ? '' : 'display:none!important' }}">{{ __('Schedule') }}</label>
                             </li>
-                            @if ($cart_details->closed_store_order_scheduled != 1 && $cart_details->deliver_status == 0)
+                            @if (($cart_details->closed_store_order_scheduled != 1 && $cart_details->deliver_status == 0) || in_array($serviceType, ['appointment', 'on_demand']))
                                 <li class="close-window">
                                     <i class="fa fa-times cross" aria-hidden="true"></i>
                                 </li>
