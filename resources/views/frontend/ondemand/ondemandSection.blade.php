@@ -778,10 +778,10 @@ if($getOnDemandPricingRule['is_price_from_freelancer']==1){
                         </div>
                         <div class="footer-card">
                             @if((app('request')->input('step') == '1' || empty(app('request')->input('step'))) && empty(app('request')->input('addons')))
-                                <a href="?step=3" id="next-button-ondemand-2" style="display: none;"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
+                                <a href="{{ route('showCart') }}" id="next-button-ondemand-2" style="display: none;"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
                                 @elseif(app('request')->input('step') == '1' && app('request')->input('addons') == '1')
                                     <a href="?step=1"><span class="btn btn-solid float-left"><</span></a>
-                                    <a href="?step=3" id="next-button-ondemand-2"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
+                                    <a href="{{ route('showCart') }}" id="next-button-ondemand-2"><span class="btn btn-solid float-right">{{__('Next')}}</span></a>
                                 @elseif(app('request')->input('step') == '3')
                                     <a href="?step=1"><span class="btn btn-solid"><</span></a>
                                     <a href="?step=3" id="next-button-ondemand-4"><span class="btn btn-solid float-right">Continue</span></a>
