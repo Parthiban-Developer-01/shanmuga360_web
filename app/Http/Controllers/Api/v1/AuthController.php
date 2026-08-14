@@ -1340,8 +1340,7 @@ class AuthController extends BaseController
                 // }
                 $deleteUserDevice = UserDevice::where('user_id', $user->id)->delete();
 
-                $deviceToken = !empty($request->fcm_token) ? $request->fcm_token : $request->device_token;
-                \Log::info('device_token', [$deviceToken]);
+                $deviceToken = !empty($request->fcm_token) ? $request->fcm_token : $request->device_token; 
                 
                 $device = UserDevice::create([
                     'device_token' => $deviceToken,
