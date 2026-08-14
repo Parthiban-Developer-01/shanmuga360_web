@@ -211,7 +211,9 @@ class OrderController extends BaseController
 
                 // Sync API-supplied schedule to cart and all cart products before order creation
                 if ($cart && $request->schedule_type == 'schedule' && !empty($request->scheduled_date_time)) {
-                    $apiSlot     = $request->schedule_slot ?? null;
+                    // Fall back to cart's existing slot if mobile doesn't send one,
+                    // so the slot-time correction at order creation still runs correctly.
+                    $apiSlot     = $request->schedule_slot ?? $cart->scheduled_slot ?? null;
                     $apiDateTime = $request->scheduled_date_time;
 
                     if (!empty($apiSlot)) {
@@ -234,6 +236,9 @@ class OrderController extends BaseController
                         'scheduled_date_time' => $cpDtUtc,
                         'scheduled_slot'      => $apiSlot,
                     ]);
+
+                    // Refresh in-memory cart so order creation reads the updated values
+                    $cart = $cart->fresh();
                 }
 
                 if ($cart) {
