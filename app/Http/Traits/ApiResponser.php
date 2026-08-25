@@ -310,7 +310,7 @@ trait ApiResponser
 				}
 			}
 		}
-		$total_payable_amount = $total_subscription_discount = $total_discount_amount = $total_discount_percent = $total_taxable_amount = 0.00;
+		$total_payable_amount = $total_subscription_discount = $total_discount_amount = $total_discount_percent = $total_taxable_amount = $total_deliver_charges = 0.00;
 		if ($cartData) {
 			$delivery_status = 1;
 			foreach ($cartData as $ven_key => $vendorData) {
@@ -370,6 +370,21 @@ trait ApiResponser
 						}
 					}
 				}
+				// Static delivery fee: recalculate using full vendor product subtotal after all products are summed.
+				if ($pharmacy->static_delivey_fee == 1 && isset($vendorData->vendor->order_amount_for_delivery_fee) && $vendorData->vendor->order_amount_for_delivery_fee != 0) {
+					$product_subtotal = $payable_amount - $taxable_amount;
+					$static_fee = ($product_subtotal >= (float)$vendorData->vendor->order_amount_for_delivery_fee)
+						? (float)$vendorData->vendor->delivery_fee_maximum * $customerCurrency->doller_compare
+						: (float)$vendorData->vendor->delivery_fee_minimum * $customerCurrency->doller_compare;
+					$delivery_fee_charges = decimal_format($static_fee);
+					$total_deliver_charges += $static_fee;
+					$payable_amount = $payable_amount + $static_fee;
+					CartDeliveryFee::updateOrCreate(
+						['cart_id' => $cart->id, 'vendor_id' => $vendorData->vendor_id],
+						['delivery_fee' => $static_fee, 'shipping_delivery_type' => 'D', 'courier_id' => '0']
+					);
+				}
+
 				if ($vendorData->coupon) {
 					if ($vendorData->coupon->promo->promo_type_id == 2) {
 						$total_discount_percent = $vendorData->coupon->promo->amount;
@@ -443,6 +458,7 @@ trait ApiResponser
 			$cart->total_payable_amount = decimal_format($total_payable_amount);
 			$cart->total_discount_amount = decimal_format($total_discount_amount);
 			$cart->total_taxable_amount = decimal_format($total_taxable_amount);
+			$cart->total_deliver_charges = decimal_format($total_deliver_charges);
 			$cart->tip_5_percent = decimal_format(0.05 * $total_payable_amount);
 			$cart->tip_10_percent = decimal_format(0.1 * $total_payable_amount);
 			$cart->tip_15_percent = decimal_format(0.15 * $total_payable_amount);
