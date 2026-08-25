@@ -1528,6 +1528,20 @@ class CartController extends BaseController
                     }*/
                 }
 
+                // Static delivery fee: recalculate using full vendor product subtotal after all products are summed,
+                // because $if_previousdeliveryfee_added freezes it at the first product's partial total.
+                if ($preferences->static_delivey_fee == 1 && !empty($vendorData->vendor->order_amount_for_delivery_fee) && in_array($action, ['delivery', 'on_demand'])) {
+                    $recalcDeliveries = $this->getDeliveryOptions($vendorData, $preferences, $payable_amount, $address);
+                    if (!empty($recalcDeliveries[0])) {
+                        $vendorTotalDeliveryFee = $recalcDeliveries[0]['rate'];
+                        $vendorData->delivery_types = $recalcDeliveries;
+                        CartDeliveryFee::updateOrCreate(
+                            ['cart_id' => $cart->id, 'vendor_id' => $vendorData->vendor->id],
+                            ['delivery_fee' => $vendorTotalDeliveryFee, 'shipping_delivery_type' => 'D', 'courier_id' => '0']
+                        );
+                    }
+                }
+
                 $vendorData->isDeliverable = 1;
                 if ((isset($preferences->is_hyperlocal)) && ($preferences->is_hyperlocal == 1)&&($action == 'delivery')) {
                     if (isset($serviceArea)) {
