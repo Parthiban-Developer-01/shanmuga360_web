@@ -1305,6 +1305,20 @@ trait CartManagerV2
 
             $sub_total = $sub_total_vendor;
 
+            // Static delivery fee must be recalculated after all products are totalled,
+            // because $if_previousdeliveryfee_added=1 freezes it at the first product's partial total.
+            if ($preferences->static_delivey_fee == 1 && isset($vendorData->vendor->order_amount_for_delivery_fee) && $vendorData->vendor->order_amount_for_delivery_fee != 0) {
+                $staticDeliveryFee = ($payable_amount >= (float)$vendorData->vendor->order_amount_for_delivery_fee)
+                    ? decimal_format($vendorData->vendor->delivery_fee_maximum)
+                    : decimal_format($vendorData->vendor->delivery_fee_minimum);
+                $vendorTotalDeliveryFee = $staticDeliveryFee;
+                $deliveryCharges_real = $vendorTotalDeliveryFee * $doller_compare;
+                CartDeliveryFee::updateOrCreate(
+                    ['cart_id' => $cart->id, 'vendor_id' => $vendorData->vendor->id],
+                    ['delivery_fee' => $vendorTotalDeliveryFee, 'shipping_delivery_type' => 'D', 'courier_id' => '0']
+                );
+            }
+
                         // if (isset($vendorData->coupon) && !empty($vendorData->coupon) ) {
                         //     if (isset($vendorData->coupon->promo) && !empty($vendorData->coupon->promo)) {
                         //         if($vendorData->coupon->promo->restriction_on == 0 || $vendorData->coupon->promo->restriction_on == 1)
