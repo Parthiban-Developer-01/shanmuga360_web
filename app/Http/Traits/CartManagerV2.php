@@ -1313,6 +1313,7 @@ trait CartManagerV2
                     : decimal_format($vendorData->vendor->delivery_fee_minimum);
                 $vendorTotalDeliveryFee = $staticDeliveryFee;
                 $deliveryCharges_real = $vendorTotalDeliveryFee * $doller_compare;
+                $select = '<option value="D_0" selected>' . $staticDeliveryFee . '</option>';
                 CartDeliveryFee::updateOrCreate(
                     ['cart_id' => $cart->id, 'vendor_id' => $vendorData->vendor->id],
                     ['delivery_fee' => $vendorTotalDeliveryFee, 'shipping_delivery_type' => 'D', 'courier_id' => '0']
