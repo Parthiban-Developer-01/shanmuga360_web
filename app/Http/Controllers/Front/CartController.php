@@ -2567,12 +2567,11 @@ class CartController extends FrontController
                         }
                     }
                 } elseif ($preferences->static_delivey_fee == 1 &&  $vendorData->vendor->order_amount_for_delivery_fee != 0) {
-                    # for static fees
+                    # for static fees: above threshold → minimum (discounted) fee; below threshold → maximum (full) fee
                     if ($payable_amount >= (float)($vendorData->vendor->order_amount_for_delivery_fee)) {
-
-                        $deliveryCharges = decimal_format($vendorData->vendor->delivery_fee_maximum);
-                    } elseif ($payable_amount < (float)($vendorData->vendor->order_amount_for_delivery_fee)) {
                         $deliveryCharges = decimal_format($vendorData->vendor->delivery_fee_minimum);
+                    } elseif ($payable_amount < (float)($vendorData->vendor->order_amount_for_delivery_fee)) {
+                        $deliveryCharges = decimal_format($vendorData->vendor->delivery_fee_maximum);
                     }
 
                     $option[] = array(
