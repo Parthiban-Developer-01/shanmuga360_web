@@ -428,10 +428,8 @@ trait OrderTrait
 
             $order_vendor = OrderVendor::with(['products.product.categoryName', 'products.order_product_status'])->where(['order_id' => $request->order_id, 'vendor_id' => $request->vendor_id])->first();
 
-            foreach( $order_vendor->products as $product){
-                \Log::info($product->dispatcher_status_option_id);
-                if( $product->dispatcher_status_option_id < 2) {
-                    \Log::info('log 11');
+            foreach( $order_vendor->products as $product){ 
+                if( $product->dispatcher_status_option_id < 2) { 
 
                     $allocation_type = 'a';
                     $agent = '';
@@ -601,9 +599,7 @@ trait OrderTrait
                                 ]
                             ]);
 
-                            $url = $dispatch_domain['service_key_url'];
-                            \Log::info($url);
-                            \Log::info($postdata);
+                            $url = $dispatch_domain['service_key_url']; 
                             $res = $client->post(
                                 $url . '/api/task/create',
                                 ['form_params' => ($postdata)]
