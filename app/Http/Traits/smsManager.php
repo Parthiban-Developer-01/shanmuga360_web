@@ -16,7 +16,31 @@ trait smsManager{
             $api_url = "http://msg.mtalkz.com/V2/http-api.php";
             $to_number = substr($to, 1);
             $endpoint = $api_url.'?apikey='.$crendentials->api_key.'&senderid='.$crendentials->sender_id.'&number='.$to_number.'&message='.$message.'&format=json&template_id='.$templates_id;
-            $response=$this->getGuzzle($endpoint);
+
+            // Log request (mask api_key for security)
+            $safe_endpoint = $api_url.'?apikey=***MASKED***&senderid='.$crendentials->sender_id.'&number='.$to_number.'&message='.urlencode($message).'&format=json&template_id='.$templates_id;
+            Log::info('[mTalkz] Sending SMS', [
+                'to'          => $to_number,
+                'sender_id'   => $crendentials->sender_id,
+                'template_id' => $templates_id,
+                'message'     => $message,
+                'endpoint'    => $safe_endpoint,
+            ]);
+
+            $response = $this->getGuzzle($endpoint);
+
+            // Log response
+            try {
+                $status_code  = $response ? $response->getStatusCode() : 'null';
+                $body         = $response ? (string) $response->getBody() : 'null';
+                Log::info('[mTalkz] Response', [
+                    'http_status' => $status_code,
+                    'body'        => $body,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('[mTalkz] Failed to read response: ' . $e->getMessage());
+            }
+
             return $response;
     }
 
