@@ -440,9 +440,11 @@ class StoreController extends BaseController
 					$q1->orWhere('luxury_option_id', 11);
 				});
 				if($vendor_type == 1){
-					$order_list = $order_list->where('luxury_option_id',11)->orderBy('id', 'DESC')->paginate($limit, $page);
+					// Consultant-type vendor — show only consultant (call/chat) orders
+					$order_list = $order_list->where('luxury_option_id', 11)->orderBy('id', 'DESC')->paginate($limit, $page);
 				}else{
-					$order_list = $order_list->whereNotIn('luxury_option_id',[11])->orderBy('id', 'DESC')->paginate($limit, $page);
+					// Regular vendor — show all their orders including consultant orders (call/chat bookings)
+					$order_list = $order_list->orderBy('id', 'DESC')->paginate($limit, $page);
 				}
 
 			foreach ($order_list as $order) {
