@@ -1206,7 +1206,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                             {!! Form::label('title', __('Return/Replace Days'),['class' => 'control-label']) !!}
                             {!! Form::number('return_days', $product->return_days, ['class'=>'form-control', 'id' => 'return_days', 'placeholder' => '0', 'min' => '1', 'onkeypress' => 'return isNumberKey(event)']) !!}
                         </div>
-                        @if($product->category->categoryDetail->slug == 'yacht')
+                        @if(optional($product->category->categoryDetail)->slug == 'yacht')
                             <div class="col-md-6 mb-2">
                                 {!! Form::label('title', __('Select Destination'),['class' => 'control-label']) !!}
                                 {!! Form::select('destination_id', [], $product->destination_id ,['class'=>'form-control', 'id' => 'destination_id']) !!}
@@ -1220,7 +1220,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                             <label for="title" class="control-label">{{ __("Drop Date") }}</label>
                             <input class="form-control" id="drop_time" name="drop_time" type="datetime-local" value="{{ $product->drop_time ?? ''}}">
                         </div>
-                        @if($product->category->categoryDetail->slug == 'rental')
+                        @if(optional($product->category->categoryDetail)->slug == 'rental')
                             <div class="col-md-6 mb-2">
                                 {!! Form::label('title', __('Select Booking Option'),['class' => 'control-label']) !!}
                                 <select class="form-control select2-multiple" name="booking_option[]" data-toggle="select2" multiple="multiple" placeholder="Select booking option...">
@@ -1247,7 +1247,7 @@ if($client_preference_detail->appointment_check == 1 && ($client_preference_deta
                             </div>
                         @endif
 
-                        @if($product->category->categoryDetail->slug == 'yacht')
+                        @if(optional($product->category->categoryDetail)->slug == 'yacht')
                             <div class="col-md-6 mb-2">
                                 {!! Form::label('captain_name', __('Captain Name'),['class' => 'control-label']) !!}
                                 <input class="form-control" id="captain_name" name="captain_name" type="text" value="{{ $product->captain_name ?? ''}}">

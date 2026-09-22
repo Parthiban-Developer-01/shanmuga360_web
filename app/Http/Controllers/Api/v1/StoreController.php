@@ -436,6 +436,8 @@ class StoreController extends BaseController
 					$q1->orWhere(function ($q2) {
 						$q2->whereIn('payment_option_id', [1, 38]);
 					});
+					// Consultant (call/chat) orders may not have payment confirmed yet — always show them
+					$q1->orWhere('luxury_option_id', 11);
 				});
 				if($vendor_type == 1){
 					$order_list = $order_list->where('luxury_option_id',11)->orderBy('id', 'DESC')->paginate($limit, $page);
