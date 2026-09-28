@@ -645,11 +645,8 @@ trait OrderTrait
             }
             return $return_response;
         } catch (\Exception $e) {
-            // dd('ssfsd');
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ]);
+            \Log::error('[placeRequestToDispatchSingleProduct] ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return 2; // caller checks for == 1; returning JsonResponse here causes "could not be converted to int"
         }
     }
 
@@ -1063,11 +1060,8 @@ trait OrderTrait
 
             return 1;
         } catch (\Exception $e) {
-            //return 2;
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ]);
+            \Log::error('[OrderTrait dispatch helper] ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return 2;
         }
     }
 
@@ -1618,11 +1612,8 @@ trait OrderTrait
 
              return $return_response;
          } catch (\Exception $e) {
-             //return 2;
-             return response()->json([
-                 'status' => 'error',
-                 'message' => $e->getMessage()
-             ]);
+             \Log::error('[OrderTrait placeRequestToDispatchSingleProductUpdate] ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+             return 2;
          }
      }
 
