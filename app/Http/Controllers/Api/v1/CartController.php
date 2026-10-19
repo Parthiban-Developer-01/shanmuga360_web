@@ -1312,7 +1312,7 @@ class CartController extends BaseController
                             }
                             $prod->taxdata = $taxData;
                             // if($prod->product->)
-                            if ( (in_array($action,['delivery','on_demand']) )  && ( $is_service_product_price_from_dispatch !=1 )) {
+                            if ( (in_array($action,['delivery','on_demand','appointment']) )  && ( $is_service_product_price_from_dispatch !=1 )) {
 
                                 $checkLastMile = 0;
                                 $product_tags = '';
@@ -1530,7 +1530,7 @@ class CartController extends BaseController
 
                 // Static delivery fee: recalculate using full vendor product subtotal after all products are summed,
                 // because $if_previousdeliveryfee_added freezes it at the first product's partial total.
-                if ($preferences->static_delivey_fee == 1 && !empty($vendorData->vendor->order_amount_for_delivery_fee) && in_array($action, ['delivery', 'on_demand'])) {
+                if ($preferences->static_delivey_fee == 1 && !empty($vendorData->vendor->order_amount_for_delivery_fee) && in_array($action, ['delivery', 'on_demand', 'appointment'])) {
                     $recalcDeliveries = $this->getDeliveryOptions($vendorData, $preferences, $payable_amount, $address);
                     if (!empty($recalcDeliveries[0])) {
                         $vendorTotalDeliveryFee = $recalcDeliveries[0]['rate'];
